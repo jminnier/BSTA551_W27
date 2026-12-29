@@ -86,7 +86,7 @@ A team is planning a study of infusion reactions. They expect about 2 reactions 
 
 . . .
 
-They have no data yet, so they can't look at the log-likelihood. They need to know, from the model alone, how much each patient-month will tell them about the rate.
+They have no data yet, so there is no log-likelihood to plot. Instead, they have to use the model to work out how much information about the rate to expect from each patient-month.
 
 . . .
 
@@ -206,7 +206,7 @@ If the support does not depend on $\theta$, it is also the variance of the score
 
 -   $-\ell''(\theta)$ is the **curvature** of the log-likelihood. The information is its average over possible observations.
 -   It depends on $\theta$ and on the model. It does not depend on the data, because we have taken an expectation.
--   If the score varies a lot from one observation to the next, single observations can point strongly toward larger or smaller values of $\theta$, and we learn more from each one.
+-   When the score varies a lot from one observation to the next, each observation is more informative about $\theta$.
 
 ## Example: Fisher information for the Poisson
 
@@ -312,7 +312,7 @@ sd(rates)
 
 . . .
 
-**What if the true rate is 3?** The information per patient-month is $1/3$ instead of $1/2$, and the study would need $3/0.04 = 75$ patient-months. A sample size calculation is only as good as the assumed parameter value, so teams usually repeat it for several values.
+**What if the true rate is 3?** The information per patient-month is $1/3$ instead of $1/2$, and the study would need $3/0.04 = 75$ patient-months. Because the answer depends on the rate that we assume, it is common to repeat the calculation for several plausible values.
 
 ## Observed and expected information
 

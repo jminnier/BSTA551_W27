@@ -43,6 +43,8 @@ website:
             text: Calculus toolkit
           - href: readings/probability_bridge.qmd
             text: Probability bridge
+          - href: readings/choosing_an_estimator.qmd
+            text: Choosing an estimator
 
 execute:
   freeze: auto

@@ -123,7 +123,7 @@ Because `optim()` minimizes, we give it the **negative log-likelihood**, $-\ell(
 
 . . .
 
-The optimizer only sees the function values it calculates. It has no way to know whether another, higher peak exists somewhere else.
+The optimizer uses only the function values that it calculates, so it can stop at one peak when there is a higher one somewhere else.
 
 ## Fitting the gamma model with `optim()`
 
@@ -168,7 +168,7 @@ The MLEs are a shape of 21.9 and a rate of 3.23 per day, close to the starting v
 
 . . .
 
-The first check is necessary but not enough. A code of 0 means that the algorithm stopped normally, and it can do that far from the maximum. We will see an example shortly.
+We need all three checks. A code of 0 means only that the algorithm stopped normally, which can happen far from the maximum. We will see an example shortly.
 
 ## The path of the optimizer {.nostretch}
 
@@ -202,7 +202,7 @@ Starting from a shape of 8 and a rate of 4, `optim()` reaches the maximum (red) 
 
 ## Keeping the parameters positive
 
-A shape and a rate must be positive, but `optim()` doesn't know that. If it tries a negative value, `dgamma()` returns `NaN` with a warning.
+A shape and a rate must be positive, but `optim()` may try negative values during its search. When that happens, `dgamma()` returns `NaN` with a warning.
 
 . . .
 

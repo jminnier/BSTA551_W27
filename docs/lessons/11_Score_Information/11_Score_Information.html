@@ -249,7 +249,7 @@ Jessica Minnier
 <p>A team is planning a study of infusion reactions. They expect about 2 reactions per patient-month, and they want the standard error of the estimated rate to be at most 0.2.</p>
 <p><strong>How many patient-months of follow-up do they need?</strong></p>
 <div class="fragment">
-<p>They have no data yet, so they can’t look at the log-likelihood. They need to know, from the model alone, how much each patient-month will tell them about the rate.</p>
+<p>They have no data yet, so there is no log-likelihood to plot. Instead, they have to use the model to work out how much information about the rate to expect from each patient-month.</p>
 </div>
 <div class="fragment">
 <p>The <strong>Fisher information</strong> measures this. We will use it for:</p>
@@ -394,7 +394,7 @@ Optional derivation
 <ul>
 <li><span class="math inline">\(-\ell''(\theta)\)</span> is the <strong>curvature</strong> of the log-likelihood. The information is its average over possible observations.</li>
 <li>It depends on <span class="math inline">\(\theta\)</span> and on the model. It does not depend on the data, because we have taken an expectation.</li>
-<li>If the score varies a lot from one observation to the next, single observations can point strongly toward larger or smaller values of <span class="math inline">\(\theta\)</span>, and we learn more from each one.</li>
+<li>When the score varies a lot from one observation to the next, each observation is more informative about <span class="math inline">\(\theta\)</span>.</li>
 </ul>
 </div>
 </section>
@@ -535,7 +535,7 @@ Optional derivation
 </div>
 </div>
 <div class="fragment">
-<p><strong>What if the true rate is 3?</strong> The information per patient-month is <span class="math inline">\(1/3\)</span> instead of <span class="math inline">\(1/2\)</span>, and the study would need <span class="math inline">\(3/0.04 = 75\)</span> patient-months. A sample size calculation is only as good as the assumed parameter value, so teams usually repeat it for several values.</p>
+<p><strong>What if the true rate is 3?</strong> The information per patient-month is <span class="math inline">\(1/3\)</span> instead of <span class="math inline">\(1/2\)</span>, and the study would need <span class="math inline">\(3/0.04 = 75\)</span> patient-months. Because the answer depends on the rate that we assume, it is common to repeat the calculation for several plausible values.</p>
 </div>
 </section>
 <section id="observed-and-expected-information" class="slide level2">

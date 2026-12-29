@@ -1,0 +1,128 @@
+---
+title: "Module 16: Choosing and Defending an Estimator"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w5d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 16 - Choosing an Estimator
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+You will choose an estimator for a real problem, and defend your choice to the class.
+
+**You will practice**
+
+1.  Writing down a model and the quantity you want to estimate.
+2.  Proposing at least two estimators.
+3.  Comparing them by bias, variance and mean squared error, with algebra or a simulation.
+4.  Explaining a recommendation to a clinical colleague.
+
+There is no new theory in this module.
+
+**Handout:** [Choosing an estimator](../../readings/choosing_an_estimator.qmd)
+
+**R code for this module:** <a href="code_16_Estimation_Workshop.qmd" download>code_16_Estimation_Workshop.qmd</a>, with the data for each brief and a simulation to adapt
+
+## Questions to ask when you choose an estimator
+
+1.  **What are we estimating?** Write it as a function of the parameters: a mean, a median, a probability.
+2.  **What model is reasonable?** Does its support depend on the parameter?
+3.  **What are the candidates?** Try the method of moments, maximum likelihood, and what people in the field usually do.
+4.  **Does each candidate use a sufficient statistic?** If not, it does not use all of the information in the sample.
+5.  **How large are the bias and the variance** at your sample size? Large-sample results may not be accurate with 15 patients.
+6.  **What would go wrong if the model is wrong?**
+7.  **What are the consequences of an error?** Overestimating may be more or less serious than underestimating.
+
+## What we have so far
+
+| Tool | What it gives you | Module |
+|:-------------------------------|:-----------------------------------------------------------|:------:|
+| Bias, variance, MSE | a way to compare any two estimators at your $n$ | 03-04 |
+| Consistency | whether the estimator approaches the truth as $n$ grows | 05 |
+| Method of moments | a quick estimator, often a good starting value | 06 |
+| Maximum likelihood | a general method with good large-sample behavior | 07-10 |
+| Information, Cramér-Rao bound | the smallest variance an unbiased estimator can have | 11-12 |
+| Large-sample theorem, delta method | an approximate standard error | 13 |
+| Sufficiency, Rao-Blackwell | what to keep, and how to improve an unbiased estimator | 14-15 |
+
+## The three briefs {.activity background-color="#E4D422"}
+
+::: act-box
+**A. A rare adverse event.** None of the 60 patients in a trial had a serious infection. The consent form for the next trial has to give an estimate of the risk $p$. The investigator doesn't want to write "0%".
+
+**B. A biomarker with a detection limit.** An inflammation marker is right-skewed. The assay can't measure values below 0.5, and 11 of 40 patients are reported as "< 0.5". The lab usually replaces these with 0.25. You need an estimate of the **median**.
+
+**C. Time to readmission.** Patients can't be readmitted until they leave a step-down unit, after an unknown fixed number of days $\theta$. After that, the time to readmission is Exponential with rate $\lambda$. You have 15 readmission times and need an estimate of $\theta$.
+:::
+
+## Your task {.activity background-color="#E4D422"}
+
+::: act-box
+**In your group (25 minutes)**
+
+1.  Write down the model and what you are estimating.
+2.  Propose at least two estimators. Calculate each one from the data in the R file.
+3.  Compare their bias, variance and MSE. Use algebra where it is short, and adapt the simulation in the R file otherwise. Try more than one value of the true parameter.
+4.  Choose one. Decide what you would tell a clinical colleague about its main weakness.
+
+**Report (about 4 minutes per group)**
+
+-   The problem, and the estimators you compared
+-   One table or plot
+-   Your recommendation, in words that the investigator would understand
+
+While the other groups present, think of one question about their choice. We will finish with what the three problems have in common.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   Start with the quantity you want to estimate, and then compare several estimators of it.
+-   The MLE is a good default. With small samples, or when the support depends on the parameter, check its bias.
+-   A biased estimator can be a reasonable choice if its MSE is smaller where you expect the parameter to be.
+-   A simulation at your own sample size is often the most convincing comparison.
+-   When you recommend an estimator, explain which assumptions the recommendation depends on.
+
+**Next:** Module 17, least squares as an estimator.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 5 (due `r library(here); source(here('class_dates.R')); format(hw5, '%a %b %d')`) uses this module for:
+
+-   There is no separate problem for the workshop. Problem 2 (Rao-Blackwell) uses the same steps: propose, predict, simulate and compare.
+
+
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/16_Estimation_Workshop/16_Estimation_Workshop.html lessons/16_Estimation_Workshop/16_Estimation_Workshop.pdf
+```

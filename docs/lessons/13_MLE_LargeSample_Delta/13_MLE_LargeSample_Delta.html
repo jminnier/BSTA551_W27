@@ -386,7 +386,7 @@ Jessica Minnier
 <p><strong>The support condition</strong></p>
 </div>
 <div class="callout-content">
-<p>For Uniform<span class="math inline">\((0, \theta)\)</span> the support depends on <span class="math inline">\(\theta\)</span>, so the theorem does not apply. The MLE is <span class="math inline">\(\max(X_i)\)</span> (Module 09), which can never exceed <span class="math inline">\(\theta\)</span>. Its distribution piles up just below <span class="math inline">\(\theta\)</span> and is not approximately normal for any <span class="math inline">\(n\)</span>.</p>
+<p>For Uniform<span class="math inline">\((0, \theta)\)</span> the support depends on <span class="math inline">\(\theta\)</span>, so the theorem does not apply. The MLE is <span class="math inline">\(\max(X_i)\)</span> (Module 09), which can never exceed <span class="math inline">\(\theta\)</span>. Most of its distribution is just below <span class="math inline">\(\theta\)</span>, and it is not approximately normal for any <span class="math inline">\(n\)</span>.</p>
 </div>
 </div>
 </div>
@@ -409,7 +409,7 @@ Jessica Minnier
 <p>By invariance (module 09) the MLE of <span class="math inline">\(g(\theta)\)</span> is <span class="math inline">\(g(\hat{\theta})\)</span>: <span class="math inline">\(\hat{S}(12) = e^{-12\hat{\lambda}} =\)</span> 0.421.</p>
 </div>
 <div class="fragment">
-<p>We still need its standard error.</p>
+<p>To report this estimate we also need its standard error, which we can get with the delta method.</p>
 </div>
 </section>
 <section id="the-delta-method-1" class="slide level2">
@@ -580,8 +580,8 @@ Jessica Minnier
 </table>
 <ol type="1">
 <li>Write down your guess and one reason (2 minutes).</li>
-<li>Run the simulation for your model in the R file. Describe what goes wrong at small <span class="math inline">\(n\)</span>.</li>
-<li>Which feature of your model made it slow or fast to become normal?</li>
+<li>Run the simulation for your model in the R file. Describe how the distribution differs from a normal distribution when <span class="math inline">\(n\)</span> is small.</li>
+<li>Which features of your model could explain why it needed a small or a large <span class="math inline">\(n\)</span>?</li>
 <li>Change the true parameter value and run it again. Does your answer change?</li>
 </ol>
 <p><strong>Three groups, 12 minutes.</strong> Each group reports its guess, its answer and one reason.</p>
@@ -594,7 +594,7 @@ Jessica Minnier
 <li>How large <span class="math inline">\(n\)</span> has to be depends on the model. Skewed data, discrete data and parameters near a boundary need more. Check by simulation.</li>
 <li><strong>Delta method:</strong> <span class="math inline">\(\widehat{SE}[g(\hat{\theta})] = |g'(\hat{\theta})|\, \widehat{SE}(\hat{\theta})\)</span>. Use it for survival probabilities, means and log odds.</li>
 </ul>
-<p><strong>Next:</strong> Module 14, sufficient statistics. <strong>Later:</strong> Module 21 builds Wald intervals from these standard errors, and Module 22 shows where they fail.</p>
+<p><strong>Next:</strong> Module 14, sufficient statistics. <strong>Later:</strong> Module 21 builds Wald intervals from these standard errors, and Module 22 looks at situations where those intervals perform poorly.</p>
 </section>
 
 <section>

@@ -242,7 +242,7 @@ ggplot(curves, aes(x = value, y = loglik)) +
   labs(x = NULL, y = "Log-likelihood")
 ```
 
-The green points are the same model: a rate of 0.05 per month is a mean of 20 months, so the likelihood of the data is the same. Changing how we label the horizontal axis does not change any heights, and the highest point (red) stays the highest: $\hat{\lambda} = 0.072$ per month on the left, and $\hat{\mu} = 1/0.072 = 13.9$ months on the right.
+The green points are the same model: a rate of 0.05 per month is a mean of 20 months, so the likelihood of the data is the same. Relabeling the horizontal axis does not change the height of any point, so the maximum (red) is the same model in both plots: $\hat{\lambda} = 0.072$ per month on the left, and $\hat{\mu} = 1/0.072 = 13.9$ months on the right.
 
 ## Example: staying out of the hospital for a year
 
@@ -301,7 +301,7 @@ The approach from Module 08 assumes that the log-likelihood is smooth and that i
 
 . . .
 
-In each case the definition of the MLE has not changed: it is the value of $\theta$ with the largest likelihood. **Sketch the likelihood** and look for the maximum directly.
+The definition of the MLE is the same in all of these cases: it is the value of $\theta$ with the largest likelihood. **Sketch the likelihood** and look for the maximum directly.
 
 ## Indicator functions
 

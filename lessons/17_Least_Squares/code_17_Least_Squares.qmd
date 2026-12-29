@@ -1,0 +1,134 @@
+---
+title: "Module 17: Least Squares as an Estimator"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Birth weight and gestational age
+
+```{r}
+#| label: births
+births <- tibble(weeks = 26:35,
+                 grams = c(1060, 1560, 1400, 1910, 1730, 2270, 2020, 2550, 2480, 2850))
+
+ggplot(births, aes(x = weeks, y = grams)) +
+  geom_point(size = 3, color = "steelblue") +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "#D0101A") +
+  labs(x = "Gestational age (weeks)", y = "Birth weight (g)")
+```
+
+The formulas, and the same numbers from `lm()`:
+
+```{r}
+#| label: by-hand
+births |>
+  summarise(xbar = mean(weeks), ybar = mean(grams),
+            Sxx = sum((weeks - xbar)^2),
+            Sxy = sum((weeks - xbar) * (grams - ybar))) |>
+  mutate(slope = Sxy / Sxx, intercept = ybar - slope * xbar)
+
+births_fit <- lm(grams ~ weeks, data = births)
+coef(births_fit)
+```
+
+**Try it:** change the last birth weight from 2850 to 1850. How much does the slope change? Change the fifth one (1730) by the same amount instead, and compare.
+
+## The sum of squares for other lines
+
+```{r}
+#| label: sse
+sse <- \(b0, b1) sum((births$grams - b0 - b1 * births$weeks)^2)
+sse(-3409.03, 176.79)
+sse(-3400, 175)
+```
+
+**Try it:** look for an intercept and slope with a smaller sum of squares than the first line.
+
+## The weights
+
+```{r}
+#| label: weights
+births <- births |>
+  mutate(w = (weeks - mean(weeks)) / sum((weeks - mean(weeks))^2))
+births
+
+births |> summarise(sum_w = sum(w), sum_wx = sum(w * weeks), slope = sum(w * grams))
+```
+
+## Two ways to write the standard error
+
+```{r}
+#| label: two-se
+births |>
+  summarise(s_e = summary(births_fit)$sigma,
+            se_512 = s_e / (sd(weeks) * sqrt(n() - 1)),
+            se_551 = s_e / sqrt(sum((weeks - mean(weeks))^2)),
+            se_lm  = summary(births_fit)$coefficients["weeks", "Std. Error"])
+```
+
+## Three designs
+
+```{r}
+#| label: designs
+simulate_slopes <- \(x, sigma = 150, studies = 4000) {
+  map_dbl(1:studies, \(i) {
+    y <- -3200 + 170 * x + rnorm(length(x), sd = sigma)
+    sum((x - mean(x)) * y) / sum((x - mean(x))^2)
+  })
+}
+
+list(middle = seq(29, 32, length.out = 10),
+     even = 26:35,
+     ends = rep(c(26, 35), each = 5)) |>
+  map(\(x) tibble(mean = mean(simulate_slopes(x)), simulated_SD = sd(simulate_slopes(x)),
+                  formula = 150 / sqrt(sum((x - mean(x))^2)))) |>
+  list_rbind(names_to = "design")
+```
+
+**Try it:** make up your own design with 10 infants between 26 and 35 weeks. Can you find one with a smaller standard error than `ends`?
+
+## Activity: where does the output come from?
+
+```{r}
+#| label: activity-fit
+set.seed(37)
+sbp <- tibble(age = round(seq(30, 80, length.out = 40)),
+              sbp = round(95 + 0.6 * age + rnorm(40, sd = 12)))
+sbp_fit <- lm(sbp ~ age, data = sbp)
+summary(sbp_fit)
+```
+
+```{r}
+#| label: activity-numbers
+sbp |>
+  summarise(n = n(), xbar = mean(age), ybar = mean(sbp),
+            Sxx = sum((age - xbar)^2),
+            Sxy = sum((age - xbar) * (sbp - ybar)),
+            SSE = sum(resid(sbp_fit)^2)) |>
+  as.data.frame()
+```
+
+Use only the numbers in the second table. Type your formulas here:
+
+```{r}
+#| label: activity-formulas
+#| eval: false
+slope <- NA
+intercept <- NA
+residual_se <- NA
+se_slope <- NA
+t_value <- NA
+```

@@ -105,6 +105,7 @@ Wednesdays    10:00 AM -- 12:00 PM PST
 
 -   [Calculus toolkit](readings/calculus_toolkit.qmd): every calculus rule the course uses, on one page
 -   [Probability bridge](readings/probability_bridge.qmd): probability facts this course uses that BSTA 550 did not cover
+-   [Choosing an estimator](readings/choosing_an_estimator.qmd): a one-page guide to the estimation part of the course
 
 #### Supplemental Readings (Optional)
 

@@ -1,0 +1,420 @@
+---
+title: "Module 17: Least Squares as an Estimator"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w5d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 17 - Least Squares
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  State the simple linear regression model and say which parts of it are random.
+2.  Explain where the formulas for the least squares intercept and slope come from.
+3.  Write the slope estimator as a weighted sum of the outcomes, and use this to find its mean and variance.
+4.  Explain where the numbers in a regression output come from.
+
+**Reading:** Devore 12.1, 12.2 (up to "Estimating $\sigma^2$ and $\sigma$") and the start of 12.3; [calculus toolkit](../../readings/calculus_toolkit.qmd)
+
+**R code for this module:** <a href="code_17_Least_Squares.qmd" download>code_17_Least_Squares.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 02**
+
+$Y_1$ and $Y_2$ are independent, and both have variance $\sigma^2$. What are the mean and variance of $a_1Y_1 + a_2Y_2$?
+
+::: fragment
+$$E(a_1Y_1 + a_2Y_2) = a_1E(Y_1) + a_2E(Y_2)$$ $$\text{Var}(a_1Y_1 + a_2Y_2) = \sigma^2(a_1^2 + a_2^2)$$
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 09**
+
+How do we find the values of $a$ and $b$ that minimize a smooth function $g(a, b)$?
+
+::: fragment
+Differentiate with respect to $a$ with $b$ held constant, then with respect to $b$ with $a$ held constant. Set both partial derivatives to zero and solve the two equations together.
+:::
+:::
+::::
+
+## Example: birth weight and gestational age {.nostretch}
+
+```{r}
+#| label: plot-births
+#| code-fold: true
+#| fig-width: 12
+#| fig-height: 4.8
+#| fig-align: center
+births <- tibble(weeks = 26:35,
+                 grams = c(1060, 1560, 1400, 1910, 1730, 2270, 2020, 2550, 2480, 2850))
+
+ggplot(births, aes(x = weeks, y = grams)) +
+  geom_point(size = 4, color = "steelblue") +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "#D0101A") +
+  scale_x_continuous(breaks = 26:35) +
+  labs(x = "Gestational age (weeks)", y = "Birth weight (g)")
+```
+
+Ten preterm infants, one born at each week from 26 to 35. In BSTA 512 you have been fitting lines like this one with `lm()`.
+
+. . .
+
+In this module we treat the slope as an **estimator**, and ask the same questions as for any other estimator. Is it unbiased? What is its standard error? What would make it more precise?
+
+## The model
+
+::: callout-important
+## Simple linear regression model (Devore 12.1)
+
+$$Y_i = \beta_0 + \beta_1x_i + \varepsilon_i, \qquad i = 1, \ldots, n$$
+The errors $\varepsilon_i$ are independent, with $E(\varepsilon_i) = 0$ and $\text{Var}(\varepsilon_i) = \sigma^2$.
+:::
+
+. . .
+
+| Symbol | In the example | Random? |
+|:-------------|:-------------------------------------------------------------|:-------------|
+| $x_i$ | gestational age of infant $i$ | no, we treat it as fixed |
+| $\beta_0, \beta_1, \sigma$ | intercept, slope and SD in the population | no, unknown constants |
+| $\varepsilon_i$ | how far infant $i$ is from the population mean at that age | yes |
+| $Y_i$ | birth weight of infant $i$ | yes, because $\varepsilon_i$ is |
+
+. . .
+
+Devore also assumes that the errors are Normal. We don't need that today, and will add it in Module 18.
+
+## The outcomes are not identically distributed
+
+From the model, because $\beta_0 + \beta_1x_i$ is a constant,
+$$E(Y_i) = \beta_0 + \beta_1x_i, \qquad \text{Var}(Y_i) = \sigma^2$$
+
+. . .
+
+So far we have worked with $X_1, \ldots, X_n$ that are independent and identically distributed. Here the $Y_i$ are independent, but each one has a different mean.
+
+. . .
+
+-   We can't estimate $\beta_1$ with a sample mean, or rely directly on results for iid samples.
+-   The rules for the mean and variance of a sum still apply, because they don't require identical distributions. We will only need those.
+
+. . .
+
+**Fixed $x$:** if the ages were sampled along with the birth weights, we would make the same calculations conditional on the ages we observed.
+
+## The principle of least squares
+
+::: callout-important
+## Least squares (Devore 12.2)
+
+The **least squares estimates** $\hat{\beta}_0$ and $\hat{\beta}_1$ are the values of $b_0$ and $b_1$ that minimize
+$$g(b_0, b_1) = \sum_{i=1}^n\big[y_i - (b_0 + b_1x_i)\big]^2$$
+:::
+
+. . .
+
+Each term is the squared vertical distance from a point to the line.
+
+. . .
+
+**Why squared distances?**
+
+-   Positive and negative distances don't cancel.
+-   The function is smooth, so we can minimize it with calculus.
+-   With Normal errors it is the same as maximum likelihood (Module 18).
+
+Squaring also gives large distances a lot of weight, so a single outlier can move the line.
+
+## Recap: the least squares estimates
+
+You worked through this derivation in BSTA 512. Set both partial derivatives of $g$ to zero:
+$$\frac{\partial g}{\partial b_0} = -2\sum(y_i - b_0 - b_1x_i) = 0, \qquad \frac{\partial g}{\partial b_1} = -2\sum x_i(y_i - b_0 - b_1x_i) = 0$$
+
+. . .
+
+These are the **normal equations**. The expression in parentheses is the residual $e_i$, so the residuals always satisfy two equations, which we will use in Module 18:
+$$\sum e_i = 0 \qquad\text{and}\qquad \sum x_ie_i = 0$$
+
+::: fragment
+::: callout-important
+## Result (Devore 12.2)
+
+$$\hat{\beta}_1 = \frac{\sum(x_i - \bar{x})(y_i - \bar{y})}{\sum(x_i - \bar{x})^2} = \frac{S_{xy}}{S_{xx}}, \qquad\qquad \hat{\beta}_0 = \bar{y} - \hat{\beta}_1\bar{x}$$
+:::
+:::
+
+. . .
+
+The slope is the sample covariance of $x$ and $y$ divided by the sample variance of $x$.
+
+<details>
+<summary>The algebra between the two steps</summary>
+
+The first equation gives $\sum y_i - nb_0 - b_1\sum x_i = 0$, so $b_0 = \bar{y} - b_1\bar{x}$. Substitute this in the second equation:
+$$\sum x_i(y_i - \bar{y}) = b_1\sum x_i(x_i - \bar{x})$$
+We can replace $x_i$ by $x_i - \bar{x}$ in front of each sum, because deviations from a mean add up to zero. Then solve for $b_1$.
+
+</details>
+
+## The same numbers from `lm()`
+
+```{r}
+#| label: by-hand
+births |>
+  summarise(xbar = mean(weeks), ybar = mean(grams),
+            Sxx = sum((weeks - xbar)^2),
+            Sxy = sum((weeks - xbar) * (grams - ybar))) |>
+  mutate(slope = Sxy / Sxx, intercept = ybar - slope * xbar)
+```
+
+. . .
+
+```{r}
+#| label: by-lm
+births_fit <- lm(grams ~ weeks, data = births)
+coef(births_fit)
+```
+
+. . .
+
+Among preterm infants, each additional week of gestation is associated with a birth weight that is about `r round(coef(births_fit)[2])` g higher on average. The intercept is the predicted weight at 0 weeks. We would not interpret it, because 0 weeks is far outside the range of the data.
+
+## The slope is a weighted sum of the outcomes
+
+Because $\sum(x_i - \bar{x})\bar{Y} = 0$, the $\bar{Y}$ in $S_{xy}$ drops out:
+$$\hat{\beta}_1 = \frac{\sum(x_i - \bar{x})Y_i}{S_{xx}} = \sum_{i=1}^n c_iY_i, \qquad c_i = \frac{x_i - \bar{x}}{S_{xx}}$$
+
+. . .
+
+The weights $c_i$ depend only on the $x$ values, so they are constants. For the ten infants, $\bar{x} = 30.5$ and $S_{xx} = 82.5$:
+
+| Week | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 |
+|:------|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
+| $c_i$ | $-0.055$ | $-0.042$ | $-0.030$ | $-0.018$ | $-0.006$ | $0.006$ | $0.018$ | $0.030$ | $0.042$ | $0.055$ |
+
+. . .
+
+Infants far from the mean age have the largest weights. Infants near 30 or 31 weeks have weights close to zero, so they contribute very little to the estimate of the slope.
+
+. . .
+
+**Two facts about the weights:** $\;\sum c_i = 0\;$ and $\;\sum c_ix_i = 1$.
+
+## The slope estimator is unbiased
+
+$$E(\hat{\beta}_1) = E\left(\sum c_iY_i\right) = \sum c_iE(Y_i) = \sum c_i(\beta_0 + \beta_1x_i)$$
+
+. . .
+
+$$= \beta_0\underbrace{\sum c_i}_{0} + \beta_1\underbrace{\sum c_ix_i}_{1} = \beta_1$$
+
+. . .
+
+**What did we assume?** Only that $E(Y_i) = \beta_0 + \beta_1x_i$, meaning that the true relationship is a line. We did not use independence, equal variances or a Normal distribution.
+
+. . .
+
+<details>
+<summary>Why the weights have these two properties</summary>
+
+$\sum c_i = \frac{1}{S_{xx}}\sum(x_i - \bar{x}) = 0$, because deviations from a mean add up to zero.
+
+$\sum c_ix_i = \frac{1}{S_{xx}}\sum(x_i - \bar{x})x_i = \frac{1}{S_{xx}}\sum(x_i - \bar{x})(x_i - \bar{x}) = \frac{S_{xx}}{S_{xx}} = 1$, because $\sum(x_i - \bar{x})\bar{x} = 0$.
+
+</details>
+
+## The variance of the slope
+
+The $Y_i$ are independent with variance $\sigma^2$, so
+$$\text{Var}(\hat{\beta}_1) = \sum c_i^2\,\text{Var}(Y_i) = \sigma^2\sum c_i^2 = \sigma^2\,\frac{\sum(x_i - \bar{x})^2}{S_{xx}^2}$$
+
+::: fragment
+::: callout-important
+## Result (Devore 12.3)
+
+$$E(\hat{\beta}_1) = \beta_1, \qquad \text{Var}(\hat{\beta}_1) = \frac{\sigma^2}{S_{xx}}, \qquad SE(\hat{\beta}_1) = \frac{\sigma}{\sqrt{S_{xx}}}$$
+:::
+:::
+
+. . .
+
+Here we used two more assumptions: **independent** errors and the **same variance** for each one.
+
+. . .
+
+In practice we replace $\sigma$ with the estimate $s_e = \sqrt{\dfrac{\sum e_i^2}{n - 2}}$, called the residual standard error in R. Module 18 explains the $n - 2$.
+
+## The same standard error in BSTA 512
+
+In BSTA 512 this formula uses the sample SD of $x$. The two are equal, because $s_X^2 = S_{xx}/(n-1)$:
+$$\frac{\hat{\sigma}}{s_X\sqrt{n-1}} = \frac{s_e}{\sqrt{S_{xx}}}, \qquad\text{where } \hat{\sigma} \text{ in 512 is our } s_e$$
+
+. . .
+
+```{r}
+#| label: two-se
+births |>
+  summarise(s_e = summary(births_fit)$sigma,
+            se_512 = s_e / (sd(weeks) * sqrt(n() - 1)),
+            se_551 = s_e / sqrt(sum((weeks - mean(weeks))^2)),
+            se_lm  = summary(births_fit)$coefficients["weeks", "Std. Error"])
+```
+
+. . .
+
+From the 512 version we can see that the precision of a slope depends on three things:
+
+-   **Less noise.** Halving $\sigma$ halves the standard error.
+-   **More observations.** With the same spread in $x$, four times as many patients roughly halves the standard error.
+-   **More spread in $x$.** Doubling $s_X$ also halves the standard error, without enrolling anyone else.
+
+## Planning a study: which infants should we measure? {.nostretch}
+
+Suppose $\sigma = 150$ g, and we can measure 10 infants. Three possible designs:
+
+```{r}
+#| label: plot-designs
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 2.4
+#| out-width: "100%"
+designs <- list(`Middle: 29 to 32 weeks` = seq(29, 32, length.out = 10),
+                `Even: 26 to 35 weeks` = 26:35,
+                `Ends: 26 or 35 weeks` = rep(c(26, 35), each = 5))
+
+design_sims <- map(designs, \(x) {
+  tibble(study = 1:4000) |>
+    mutate(slope = map_dbl(study, \(i) {
+      y <- -3200 + 170 * x + rnorm(10, sd = 150)
+      sum((x - mean(x)) * y) / sum((x - mean(x))^2)
+    }))
+}) |>
+  list_rbind(names_to = "design") |>
+  mutate(design = fct_inorder(design))
+
+ggplot(design_sims, aes(x = slope)) +
+  geom_histogram(bins = 50, fill = "steelblue", color = "white") +
+  geom_vline(xintercept = 170, color = "#D0101A", linewidth = 1.2) +
+  facet_wrap(~ design) +
+  labs(x = "Estimated slope (g per week)", y = "Studies (of 4,000)") +
+  theme(strip.text = element_text(size = 20))
+
+design_sims |>
+  group_by(design) |>
+  summarise(`Simulated SD` = sd(slope)) |>
+  mutate(`Standard error from the formula` = map_dbl(designs, \(x) 150 / sqrt(sum((x - mean(x))^2)))) |>
+  pivot_longer(-design, names_to = " ") |>
+  pivot_wider(names_from = design) |>
+  knitr::kable(digits = 1)
+```
+
+All three are unbiased. Spreading out the $x$ values makes $S_{xx}$ larger and the standard error smaller. However, with the third design we could not check whether the relationship is a line.
+
+## Activity: where does the output come from? {.activity background-color="#E4D422"}
+
+:::: columns
+::: {.column width="52%"}
+```{r}
+#| label: activity-fit
+#| code-fold: true
+#| code-summary: "Systolic blood pressure and age in 40 adults"
+set.seed(37)
+sbp <- tibble(age = round(seq(30, 80, length.out = 40)),
+              sbp = round(95 + 0.6 * age + rnorm(40, sd = 12)))
+sbp_fit <- lm(sbp ~ age, data = sbp)
+print(summary(sbp_fit), signif.stars = FALSE)
+```
+:::
+
+::: {.column width="48%"}
+::: act-box
+```{r}
+#| label: activity-numbers
+#| echo: false
+sbp |>
+  summarise(n = n(), xbar = mean(age), ybar = mean(sbp),
+            Sxx = sum((age - xbar)^2),
+            Sxy = sum((age - xbar) * (sbp - ybar)),
+            SSE = sum(resid(sbp_fit)^2)) |>
+  knitr::kable(digits = 2)
+```
+
+Use only these numbers to reproduce:
+
+-   **A:** both estimates. What would they be if age were in decades?
+-   **B:** the standard error and $t$ value of age. What if there were 80 patients, two at each age?
+-   **C:** the residual standard error, then the standard error of age. What if all 40 patients were 50 to 60 years old?
+
+**17 minutes:** 11 to work, 6 to report, with the formula and assumptions you used.
+:::
+:::
+::::
+
+## Your formulas {.workspace}
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   Least squares minimizes $\sum(y_i - b_0 - b_1x_i)^2$, which gives $\hat{\beta}_1 = S_{xy}/S_{xx}$ and $\hat{\beta}_0 = \bar{y} - \hat{\beta}_1\bar{x}$.
+-   The slope is a weighted sum $\sum c_iY_i$, so its mean and variance come from the rules in Module 02.
+-   $\hat{\beta}_1$ is unbiased if the true relationship is a line. The formula $\text{Var}(\hat{\beta}_1) = \sigma^2/S_{xx}$ also needs independent errors with equal variances.
+-   The slope is estimated more precisely with less noise, more observations, or $x$ values that are more spread out.
+
+**Next:** Module 18 asks whether another estimator of the slope could be better.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 5 (due `r library(here); source(here('class_dates.R')); format(hw5, '%a %b %d')`) uses this module for:
+
+-   **Problem 3:** a line through the origin (Devore Exercise 12.28). Derive the least squares estimator, and find its mean and variance.
+
+Optional practice: Devore Exercises 12.24(a), 12.25 and 12.27.
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 12.1-12.3.
+-   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Section 11.3 covers the same material at a more theoretical level.
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/17_Least_Squares/17_Least_Squares.html lessons/17_Least_Squares/17_Least_Squares.pdf
+```

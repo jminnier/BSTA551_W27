@@ -541,7 +541,7 @@ Jessica Minnier
 </div>
 </div>
 </div>
-<p>Both models were fitted by the method of moments, and both have mean 6.8 days. The exponential has one parameter, so it can match the mean but not the spread. It says 23% of patients stay more than 10 days. Plotting the fitted models over the data makes the difference clear.</p>
+<p>Both models were fitted by the method of moments, and both have mean 6.8 days. The exponential has only one parameter, so we can match its mean to the data but not its spread. It would predict that 23% of patients stay more than 10 days. The poor fit is easy to see when we plot the model over the data.</p>
 </section>
 <section id="example-ebola-transmission-devore-example-7.15" class="slide level2">
 <h2>Example: Ebola transmission (Devore Example 7.15)</h2>
@@ -579,7 +579,7 @@ Jessica Minnier
 </tbody>
 </table>
 <div class="fragment">
-<p>The mean is <span class="math inline">\(0.954\)</span> and the variance (divisor <span class="math inline">\(n\)</span>) is <span class="math inline">\(5.79\)</span>. A Poisson model needs them to be equal, so it can’t fit. The <strong>negative binomial</strong> has a second parameter:</p>
+<p>The mean is <span class="math inline">\(0.954\)</span> and the variance (divisor <span class="math inline">\(n\)</span>) is <span class="math inline">\(5.79\)</span>. In a Poisson model the mean and variance are equal, so it is a poor choice for these data. The <strong>negative binomial</strong> has a second parameter:</p>
 <p><span class="math display">\[E(X) = \frac{r(1-p)}{p}, \qquad \text{Var}(X) = \frac{r(1-p)}{p^2}\]</span></p>
 </div>
 <div class="fragment">
@@ -663,7 +663,7 @@ Jessica Minnier
 </div>
 </div>
 <div class="fragment">
-<p>The Poisson expects 59 patients who infect nobody. There were 109. It also expects almost nobody to infect five or more people, and eight patients did.</p>
+<p>Under the Poisson model we would expect 59 patients who infect nobody, but there were 109. We would also expect almost no patients who infect five or more people, and there were eight.</p>
 <p>The negative binomial fits these counts much better.</p>
 </div>
 <div class="fragment">

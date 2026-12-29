@@ -356,7 +356,7 @@ The last two are both unbiased, but twice the mean varies more from study to stu
 
 ## Why the sample variance divides by $n - 1$
 
-We would like the average squared distance from $\mu$. We don't know $\mu$, so we use $\bar{X}$, and the sum of squares around $\bar{X}$ is never larger than the sum of squares around $\mu$, so dividing it by $n$ gives an estimate that is too small on average.
+We would like the average squared distance from $\mu$. We don't know $\mu$, so we use $\bar{X}$, but the sum of squares around $\bar{X}$ is never larger than the sum of squares around $\mu$. If we divide it by $n$, the estimate is too small on average.
 
 ::: fragment
 ::: callout-important

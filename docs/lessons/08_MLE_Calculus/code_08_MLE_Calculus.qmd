@@ -48,7 +48,7 @@ tibble(p = seq(0.01, 0.99, by = 0.002)) |>
 
 **Try it:** set `successes <- 140` and `n <- 200`. The peak stays at 0.70. What happens to its width?
 
-**Try it:** set `successes <- 1400` and `n <- 2000`. Why is the likelihood panel broken, and why is the log-likelihood fine?
+**Try it:** set `successes <- 1400` and `n <- 2000`. Why does the likelihood panel no longer show a curve, when the log-likelihood panel still does?
 
 ## Activity: check your MLE
 

@@ -1,0 +1,46 @@
+---
+title: "Choosing an Estimator"
+subtitle: "BSTA 551: a one-page guide to Modules 03-15"
+date-modified: "today"
+format:
+  html:
+    link-external-newwindow: true
+    toc: true
+  pdf:
+    geometry: margin=0.7in
+    fontsize: 10pt
+---
+
+## A way to work through a problem
+
+1.  **Write down what you want to estimate** as a function of the parameters, such as a mean, a median or a survival probability.
+2.  **Write down a model,** and check whether its support depends on the parameter.
+3.  **Look for a sufficient statistic $T$** with the factorization theorem. In a one-parameter exponential family it is $\sum T(X_i)$.
+    -   If you can find an unbiased estimator that is a function of $T$, and $T$ is complete, it is the **MVUE**.
+    -   If you have an unbiased estimator that is not a function of $T$, improve it with **Rao-Blackwell**.
+    -   If you can't find a useful sufficient statistic, or an unbiased estimator, start with the **MLE**.
+4.  **Compare a few candidates by MSE** at your sample size, including biased ones. Use algebra if it is short, and a simulation if it is not.
+5.  **Find a standard error,** from the variance formula, the Fisher information, or the delta method.
+6.  **Ask what happens if the model is wrong,** and say so in your recommendation.
+
+## Common models
+
+For a random sample of size $n$. "Efficient" means that the variance equals the Cramér-Rao bound.
+
+| Model | Sufficient statistic | MLE | Properties |
+|:---------------------|:-------------|:------------------|:---------------------------------------------|
+| Bernoulli$(p)$ | $\sum X_i$ | $\hat{p} = \bar{X}$ | unbiased, efficient, variance $p(1-p)/n$ |
+| Poisson$(\mu)$ | $\sum X_i$ | $\hat{\mu} = \bar{X}$ | unbiased, efficient, variance $\mu/n$ |
+| Exponential, rate $\lambda$ | $\sum X_i$ | $\hat{\lambda} = 1/\bar{X}$ | biased upward; $(n-1)/\sum X_i$ is unbiased |
+| Exponential, mean $\mu$ | $\sum X_i$ | $\hat{\mu} = \bar{X}$ | unbiased, efficient, variance $\mu^2/n$ |
+| Normal$(\mu, \sigma)$, mean | $\left(\sum X_i, \sum X_i^2\right)$ | $\hat{\mu} = \bar{X}$ | unbiased, efficient, variance $\sigma^2/n$ |
+| Normal$(\mu, \sigma)$, variance | $\left(\sum X_i, \sum X_i^2\right)$ | $\hat{\sigma}^2 = \frac{1}{n}\sum(X_i - \bar{X})^2$ | biased downward; $S^2$ is unbiased |
+| Uniform$(0, \theta)$ | $\max X_i$ | $\hat{\theta} = \max X_i$ | biased downward; $\frac{n+1}{n}\max X_i$ is unbiased |
+
+## Common mistakes
+
+-   Using large-sample results for the MLE when the support depends on the parameter, or when the sample is small.
+-   Assuming that a function of an unbiased estimator is unbiased. $1/\bar{X}$ is a biased estimator of $1/\mu$.
+-   Rejecting every biased estimator, or choosing an unbiased one without looking at its variance.
+-   Reporting an estimate that is impossible, such as a negative variance, or a minimum value that is larger than some of the data.
+-   Leaving out how the data were collected. Values below a detection limit and patients who are still being followed should be included in the likelihood, because they are also informative.

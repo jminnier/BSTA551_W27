@@ -42,7 +42,7 @@ By the end of this module you should be able to:
 1.  State the Cramér-Rao lower bound and the conditions it needs.
 2.  Decide whether an unbiased estimator is efficient, and calculate its efficiency.
 3.  Define the minimum variance unbiased estimator (MVUE).
-4.  Explain what efficiency does and does not tell us about an estimator.
+4.  Explain how the efficiency of an estimator depends on the model, and why an efficient estimator does not always have the smallest MSE.
 
 **Reading:** Devore 7.4, the Cramér-Rao inequality; Devore 7.1, on the MVUE
 
@@ -214,7 +214,7 @@ In this simulation the variances are `r round(bp_var["Mean"], 1)` for the mean a
 
 . . .
 
-An efficiency of 0.64 can be read as a sample size. A trial that uses the median needs about $\pi/2 \approx 1.57$ times as many patients to get the same standard error.
+We can also express efficiency as a difference in sample size. To get the same standard error with the median as with the mean, a trial would need about $\pi/2 \approx 1.57$ times as many patients.
 
 ## Efficiency depends on the model
 
@@ -255,7 +255,7 @@ With $n = 10$ patients the efficiency is 0.80, and with $n = 100$ it is 0.98.
 
 . . .
 
-$\tilde{\lambda}$ is still the MVUE: every other unbiased estimator of $\lambda$ has a larger variance. The bound is a lower limit, and here nothing reaches it. (We will be able to justify this after Module 15.)
+$\tilde{\lambda}$ is still the MVUE: every other unbiased estimator of $\lambda$ has a larger variance. In this model no unbiased estimator has a variance equal to the bound. (We will be able to justify this after Module 15.)
 
 ## Biased estimators can be below the bound
 
@@ -308,7 +308,7 @@ Both variances are far below the false bound (Devore Exercise 7.53). When the su
 2.  Support your answer with a reason, or with a specific example from Modules 03 to 12.
 3.  If it is not true as written, rewrite it so that it is.
 
-**17 minutes:** 11 to work, then 6 to report. Each group presents one statement and its corrected version, and the other groups can object.
+**17 minutes:** 11 to work, then 6 to report. Each group presents one statement and its corrected version, and then the other groups say whether they agree.
 :::
 
 ## Corrected statements {.workspace}
@@ -323,7 +323,7 @@ The estimator based on the proportion above the cutoff has an efficiency of abou
 
 . . .
 
-So about 36% of the information is lost, as if we had left out more than a third of the patients. The loss is larger for cutoffs farther from the mean.
+So we lose about 36% of the information, which is equivalent to leaving out more than a third of the patients. The loss is larger for cutoffs farther from the mean.
 
 . . .
 
@@ -335,7 +335,7 @@ Altman and Royston (*BMJ* 2006) describe this cost for clinical readers. It is a
 -   **Efficiency** is the bound divided by the variance. An efficient estimator reaches the bound, so it is the MVUE.
 -   The MVUE does not always reach the bound. The exponential rate is an example.
 -   Biased estimators are not covered by the bound, and some have a smaller MSE.
--   Efficiency depends on the model. The mean is efficient for Normal data, and the median does better for the double exponential.
+-   Efficiency depends on the model. The mean is efficient for Normal data, but the median has a smaller variance when the data are double exponential.
 
 **Next:** Module 13, the large-sample distribution of the MLE, whose variance is $1/(nI(\theta))$.
 

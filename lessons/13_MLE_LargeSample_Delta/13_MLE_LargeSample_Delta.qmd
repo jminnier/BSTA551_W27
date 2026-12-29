@@ -210,7 +210,7 @@ exp_sims |>
 ::: callout-warning
 ## The support condition
 
-For Uniform$(0, \theta)$ the support depends on $\theta$, so the theorem does not apply. The MLE is $\max(X_i)$ (Module 09), which can never exceed $\theta$. Its distribution piles up just below $\theta$ and is not approximately normal for any $n$.
+For Uniform$(0, \theta)$ the support depends on $\theta$, so the theorem does not apply. The MLE is $\max(X_i)$ (Module 09), which can never exceed $\theta$. Most of its distribution is just below $\theta$, and it is not approximately normal for any $n$.
 :::
 :::
 
@@ -230,7 +230,7 @@ By invariance (module 09) the MLE of $g(\theta)$ is $g(\hat{\theta})$: $\hat{S}(
 
 . . .
 
-We still need its standard error.
+To report this estimate we also need its standard error, which we can get with the delta method.
 
 ## The delta method
 
@@ -341,8 +341,8 @@ Each group takes one MLE. What is the **smallest** $n$ out of 10, 30, 100 and 30
 | C | Serious adverse event, Bernoulli, $p = 0.05$ | $\bar{X}$ |
 
 1.  Write down your guess and one reason (2 minutes).
-2.  Run the simulation for your model in the R file. Describe what goes wrong at small $n$.
-3.  Which feature of your model made it slow or fast to become normal?
+2.  Run the simulation for your model in the R file. Describe how the distribution differs from a normal distribution when $n$ is small.
+3.  Which features of your model could explain why it needed a small or a large $n$?
 4.  Change the true parameter value and run it again. Does your answer change?
 
 **Three groups, 12 minutes.** Each group reports its guess, its answer and one reason.
@@ -355,7 +355,7 @@ Each group takes one MLE. What is the **smallest** $n$ out of 10, 30, 100 and 30
 -   How large $n$ has to be depends on the model. Skewed data, discrete data and parameters near a boundary need more. Check by simulation.
 -   **Delta method:** $\widehat{SE}[g(\hat{\theta})] = |g'(\hat{\theta})|\, \widehat{SE}(\hat{\theta})$. Use it for survival probabilities, means and log odds.
 
-**Next:** Module 14, sufficient statistics. **Later:** Module 21 builds Wald intervals from these standard errors, and Module 22 shows where they fail.
+**Next:** Module 14, sufficient statistics. **Later:** Module 21 builds Wald intervals from these standard errors, and Module 22 looks at situations where those intervals perform poorly.
 
 # Homework Problems {background-color="#0A7A1F"}
 

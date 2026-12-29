@@ -1,0 +1,421 @@
+---
+title: "Module 18: The Gauss-Markov Theorem and Estimating the Error Variance"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w5d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 18 - Gauss-Markov
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  State the Gauss-Markov theorem, and explain what "best linear unbiased" means.
+2.  Say what each assumption of the regression model is used for.
+3.  Show that least squares is maximum likelihood when the errors are Normal.
+4.  Explain why we divide by $n - 2$ to estimate $\sigma^2$.
+5.  Describe what happens to the estimates and standard errors when an assumption fails.
+
+**Reading:** Devore 12.2 ("Estimating $\sigma^2$ and $\sigma$") and 12.6 (checking the model). For the Gauss-Markov theorem, which Devore does not cover, see Casella and Berger 11.3.2 (optional).
+
+**R code for this module:** <a href="code_18_Gauss_Markov.qmd" download>code_18_Gauss_Markov.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 17**
+
+$\hat{\beta}_1 = \sum c_iY_i$. What two properties of the weights make it unbiased?
+
+::: fragment
+$$\sum c_i = 0, \qquad \sum c_ix_i = 1$$ Any other weights with these two properties also give an unbiased estimator.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 09**
+
+What is the MLE of $\sigma^2$ for a Normal sample? Is it unbiased?
+
+::: fragment
+$$\hat{\sigma}^2 = \frac{1}{n}\sum(x_i - \bar{x})^2$$ It is biased: on average it is too small. Dividing by $n - 1$ makes it unbiased.
+:::
+:::
+::::
+
+## Example: three ways to estimate a slope
+
+Birth weight for ten infants, one at each week from 26 to 35. Three analysts estimate the slope.
+
+1.  **Least squares:** $\hat{\beta}_1 = S_{xy}/S_{xx}$
+2.  **First and last:** $\dfrac{Y_{35} - Y_{26}}{35 - 26}$
+3.  **Two halves:** the mean of the five oldest minus the mean of the five youngest, divided by the difference in mean age, $33 - 28 = 5$
+
+. . .
+
+All three are weighted sums of the outcomes. With $E(Y_i) = \beta_0 + \beta_1x_i$, all three have mean $\beta_1$. For example,
+$$E\left(\frac{Y_{35} - Y_{26}}{9}\right) = \frac{(\beta_0 + 35\beta_1) - (\beta_0 + 26\beta_1)}{9} = \beta_1$$
+
+. . .
+
+**Before we calculate them:** write down your guess for the order of their standard errors.
+
+## Their standard errors
+
+Each estimator is $\sum a_iY_i$, so its variance is $\sigma^2\sum a_i^2$. We use $\sigma = 150$ g.
+
+| Estimator | Weights $a_i$ | $\sum a_i^2$ | Standard error |
+|:----------------|:----------------------------------|:-------------------:|:----------:|
+| Least squares | $(x_i - 30.5)/82.5$ | $1/82.5 = 0.0121$ | 16.5 |
+| First and last | $-1/9$ and $1/9$, the others 0 | $2/81 = 0.0247$ | 23.6 |
+| Two halves | five of $-1/25$, five of $1/25$ | $10/625 = 0.0160$ | 19.0 |
+
+. . .
+
+Least squares has the smallest standard error of these three. The first-and-last estimator needs about twice as many infants to be as precise as least squares, because its variance is $0.0247/0.0121 = 2.04$ times as large.
+
+. . .
+
+Is there any other set of weights with an even smaller standard error?
+
+## The Gauss-Markov theorem
+
+::: callout-important
+## Theorem (Gauss-Markov)
+
+Suppose that $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$, where the errors
+
+1.  have mean zero, so that the relationship is a line,
+2.  all have the same variance $\sigma^2$, and
+3.  are uncorrelated (for example, independent).
+
+Then the least squares estimators have the smallest variance among all **linear unbiased** estimators of $\beta_0$ and $\beta_1$.
+:::
+
+. . .
+
+They are called the **best linear unbiased estimators**, or BLUE.
+
+-   **Best:** smallest variance
+-   **Linear:** a weighted sum $\sum a_iY_i$, with weights that don't depend on the outcomes
+-   **Unbiased:** mean $\beta_1$, whatever the values of $\beta_0$ and $\beta_1$
+
+. . .
+
+In the "LINE" list from BSTA 512, these are L, I and E. The theorem does **not** need N, Normal errors.
+
+## Where the theorem comes from
+
+Take any linear unbiased estimator $\sum a_iY_i$. To be unbiased it needs $\sum a_i = 0$ and $\sum a_ix_i = 1$, the same as least squares.
+
+. . .
+
+Write its weights as the least squares weights plus a difference: $a_i = c_i + d_i$. Then
+$$\sum a_i^2 = \sum c_i^2 + 2\sum c_id_i + \sum d_i^2$$
+
+. . .
+
+The differences satisfy $\sum d_i = 0$ and $\sum d_ix_i = 0$, so the middle term is zero:
+$$\sum c_id_i = \frac{1}{S_{xx}}\sum(x_i - \bar{x})d_i = \frac{1}{S_{xx}}\left(\sum x_id_i - \bar{x}\sum d_i\right) = 0$$
+
+. . .
+
+$$\text{Var}\left(\sum a_iY_i\right) = \sigma^2\sum c_i^2 + \sigma^2\sum d_i^2 \;\ge\; \text{Var}(\hat{\beta}_1)$$
+
+So any other linear unbiased estimator has a larger variance than least squares.
+
+## Checking with a simulation {.nostretch}
+
+```{r}
+#| label: plot-three
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 3.0
+#| out-width: "100%"
+weeks <- 26:35
+slope_sims <- tibble(study = 1:5000) |>
+  mutate(y = map(study, \(i) -3200 + 170 * weeks + rnorm(10, sd = 150)),
+         `Least squares` = map_dbl(y, \(v) sum((weeks - 30.5) * v) / 82.5),
+         `Two halves` = map_dbl(y, \(v) (mean(v[6:10]) - mean(v[1:5])) / 5),
+         `First and last` = map_dbl(y, \(v) (v[10] - v[1]) / 9)) |>
+  select(-study, -y) |>
+  pivot_longer(everything(), names_to = "estimator", values_to = "slope") |>
+  mutate(estimator = fct_inorder(estimator))
+
+ggplot(slope_sims, aes(x = slope)) +
+  geom_histogram(bins = 50, fill = "steelblue", color = "white") +
+  geom_vline(xintercept = 170, color = "#D0101A", linewidth = 1.2) +
+  facet_wrap(~ estimator) +
+  labs(x = "Estimated slope (g per week)", y = "Studies (of 5,000)") +
+  theme(strip.text = element_text(size = 20))
+
+slope_sims |>
+  group_by(estimator) |>
+  summarise(Mean = mean(slope), SD = sd(slope)) |>
+  pivot_longer(c(Mean, SD), names_to = " ") |>
+  pivot_wider(names_from = estimator) |>
+  knitr::kable(digits = 1)
+```
+
+All three are centered at the true slope of 170. The SDs agree with the standard errors in the table: 16.5, 19.0 and 23.6.
+
+## Limits of the Gauss-Markov theorem
+
+::: callout-warning
+## Limits of "best"
+
+-   **Only linear estimators are compared.** With heavy-tailed errors, a robust regression, which is not linear in the $Y_i$, can have a smaller variance.
+-   **Only unbiased estimators are compared.** A biased estimator, such as ridge regression, can have a smaller MSE.
+-   **The assumptions have to hold.** If the errors have unequal variances or are correlated, another weighted sum can have a smaller variance.
+:::
+
+. . .
+
+This is the same kind of statement as the Cramér-Rao bound in Module 12, for a different class of estimators:
+
+| | Compares | Needs |
+|:--------------------|:-------------------------------|:-----------------------------------|
+| Cramér-Rao bound | all unbiased estimators | the full distribution |
+| Gauss-Markov | linear unbiased estimators | only means, variances and correlations |
+
+## Adding a Normal distribution
+
+Now assume that the errors are also Normal: $Y_i \sim \text{Normal}(\beta_0 + \beta_1x_i,\, \sigma)$, independent.
+
+. . .
+
+$$\ell(\beta_0, \beta_1, \sigma) = -\frac{n}{2}\log(2\pi) - n\log\sigma - \frac{1}{2\sigma^2}\underbrace{\sum(y_i - \beta_0 - \beta_1x_i)^2}_{\text{the sum of squares}}$$
+
+. . .
+
+For any value of $\sigma$, the likelihood is largest when the sum of squares is smallest.
+
+::: fragment
+::: callout-important
+## Result (Devore 12.2)
+
+With independent Normal errors of equal variance, the least squares estimators are the **maximum likelihood** estimators of $\beta_0$ and $\beta_1$.
+:::
+:::
+
+. . .
+
+With Normal errors $\hat{\beta}_1$ also reaches the Cramér-Rao bound, so it has the smallest variance among **all** unbiased estimators, linear or not. And because it is a weighted sum of independent Normal variables, its sampling distribution is exactly Normal.
+
+## Estimating the error variance
+
+The errors $\varepsilon_i$ can't be observed, so we use the residuals $e_i = y_i - \hat{y}_i$. The **error sum of squares** is $SSE = \sum e_i^2$.
+
+. . .
+
+The MLE of $\sigma^2$ is $SSE/n$. It is too small on average, because the line was chosen to be as close as possible to these particular points.
+
+::: fragment
+::: callout-important
+## Result (Devore 12.2)
+
+$$S_e^2 = \frac{SSE}{n - 2} \quad\text{is an unbiased estimator of } \sigma^2$$
+:::
+:::
+
+. . .
+
+**Why $n - 2$?** The residuals satisfy two equations, $\sum e_i = 0$ and $\sum x_ie_i = 0$. If we know $n - 2$ of them, we can calculate the last two. We say there are $n - 2$ **degrees of freedom**.
+
+. . .
+
+For a single sample we estimate one mean, there is one equation, and we divide by $n - 1$. Here we estimate two coefficients. With $p$ coefficients the divisor is $n - p$.
+
+## Simulation: three divisors
+
+Ten infants per study, with a true variance of $150^2 = 22{,}500$.
+
+```{r}
+#| label: divisors
+tibble(study = 1:5000) |>
+  mutate(sse = map_dbl(study, \(i) {
+    grams <- -3200 + 170 * weeks + rnorm(10, sd = 150)
+    sum(resid(lm(grams ~ weeks))^2)
+  })) |>
+  summarise(`SSE / n` = mean(sse / 10),
+            `SSE / (n - 1)` = mean(sse / 9),
+            `SSE / (n - 2)` = mean(sse / 8))
+```
+
+. . .
+
+With 10 infants the MLE is about 20% too small on average. With 200 patients the difference would be 1%.
+
+. . .
+
+$S_e^2$ is unbiased for $\sigma^2$, but $S_e$ is slightly biased for $\sigma$, as we saw for the one-sample $S$ in Module 03.
+
+## When the spread is not constant {.nostretch}
+
+```{r}
+#| label: plot-spread
+#| code-fold: true
+#| fig-width: 12
+#| fig-height: 4.6
+#| fig-align: center
+# 60 adults, most of them young. The SD grows from 3 at age 20 to 27 at age 80
+age <- 20 + 60 * seq(0, 1, length.out = 60)^2.5
+sd_age <- 3 + 0.4 * (age - 20)
+
+tibble(age, sbp = 90 + 0.6 * age + rnorm(60, sd = sd_age)) |>
+  ggplot(aes(x = age, y = sbp)) +
+  geom_point(size = 3, color = "steelblue") +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "#D0101A") +
+  labs(x = "Age (years)", y = "Systolic blood pressure (mmHg)")
+```
+
+The true relationship is a line with slope 0.6, but blood pressure varies much more among older adults.
+
+. . .
+
+**What do you expect?** Is the least squares slope still unbiased? Is the standard error from `lm()` still correct?
+
+## Simulation: unequal variances
+
+```{r}
+#| label: hetero-sim
+hetero <- tibble(study = 1:2000) |>
+  mutate(result = map(study, \(i) {
+    y <- 90 + 0.6 * age + rnorm(60, sd = sd_age)
+    fit <- summary(lm(y ~ age))$coefficients
+    tibble(slope = fit[2, 1], se = fit[2, 2])
+  })) |>
+  unnest(result)
+
+hetero |>
+  summarise(mean_slope = mean(slope), true_SD = sd(slope), average_SE = mean(se),
+            coverage = mean(abs(slope - 0.6) < qt(0.975, 58) * se))
+```
+
+. . .
+
+-   The slope is still **unbiased**, because for that we only needed the mean to be a line.
+-   The standard error from `lm()` is too small. It uses $\sigma^2/S_{xx}$, which assumes a single $\sigma$.
+-   A "95%" confidence interval contains the true slope only about 80% of the time.
+
+## What each assumption is for
+
+In BSTA 512 you learned how to check the "LINE" assumptions. This table shows where we used each one.
+
+| Assumption | Used for | If it fails |
+|:-----------------------|:-------------------------------------|:---------------------------------------------------|
+| **L:** the mean is a line | unbiased estimates | the slope does not describe the relationship well |
+| **I:** independent (or uncorrelated) errors | variance formula, Gauss-Markov | still unbiased, but standard errors are wrong, often too small |
+| **E:** equal variances | variance formula, Gauss-Markov | still unbiased, but standard errors are wrong and least squares is not best |
+| **N:** Normal errors | exact $t$ intervals and tests, MLE | with a large $n$, usually a minor problem because of the central limit theorem |
+
+. . .
+
+For estimating a slope with a moderate or large sample, it is usually more important to check L, I and E than to check the Normal Q-Q plot.
+
+. . .
+
+**Options when the variances are unequal:** use standard errors that allow for it (robust or "sandwich" standard errors, in BSTA 519), give noisier observations less weight (weighted least squares, Devore 12.6), or transform the outcome.
+
+## Activity: which assumption is in doubt? {.activity .nostretch background-color="#E4D422"}
+
+```{r}
+#| label: plot-activity
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 3.3
+#| out-width: "100%"
+set.seed(18)
+dose <- seq(1, 10, length.out = 80)
+bind_rows(
+  tibble(study = "A. CRP and drug dose", x = dose,
+         y = 20 - 1.5 * dose + 0.28 * (dose - 5.5)^2 + rnorm(80, sd = 1)),
+  tibble(study = "B. Hospital cost and length of stay", x = dose,
+         y = 5 + 2 * dose + rnorm(80, sd = 0.35 * dose)),
+  tibble(study = "C. Pain score and age, 8 clinics", x = dose,
+         y = 3 + 0.4 * dose + rep(rnorm(8, sd = 1.6), each = 10) + rnorm(80, sd = 0.5))
+) |>
+  group_by(study) |>
+  mutate(residual = resid(lm(y ~ x)), fitted = fitted(lm(y ~ x)),
+         order = row_number(), horizontal = if_else(str_starts(study, "C"), order, fitted)) |>
+  ggplot(aes(x = horizontal, y = residual)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(size = 2.5, color = "#1626C9") +
+  facet_wrap(~ study, scales = "free") +
+  labs(x = "Fitted value (A and B); order of enrollment, 10 patients per clinic (C)", y = "Residual") +
+  theme(strip.text = element_text(size = 18))
+```
+
+::: act-box
+Each group takes one study.
+
+1.  Which LINE assumption is in doubt? Describe what you see in the plot.
+2.  Is the slope estimate still unbiased? Is the standard error from `lm()` still correct? Use the formulas from Module 17 to explain.
+3.  The investigator wants to report the slope with a 95% confidence interval. What would you suggest?
+
+**17 minutes:** 11 to work, 6 to report. Each group explains its plot and its advice to the investigator.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   **Gauss-Markov:** with a linear mean, equal variances and uncorrelated errors, least squares has the smallest variance among linear unbiased estimators. Normal errors are not required.
+-   With Normal errors, least squares is also maximum likelihood, and no unbiased estimator has a smaller variance.
+-   $SSE/(n - 2)$ is unbiased for $\sigma^2$, because the residuals satisfy two equations.
+-   With unequal variances or correlated errors the slope is still unbiased, but the usual standard error is wrong.
+
+**Next:** Module 19, confidence intervals: coverage and pivots.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 5 (due `r library(here); source(here('class_dates.R')); format(hw5, '%a %b %d')`) uses this module for:
+
+-   **Problem 4:** planning a dose study. Compare two designs, explain your choice in words, and check what happens when the variance is not constant.
+
+Optional practice: Devore Exercise 12.23.
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 12.2 and 12.6.
+-   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Section 11.3.2, "Best Linear Unbiased Estimators" (Devore does not cover the Gauss-Markov theorem).
+-   The argument on the slide "Where the theorem comes from" is a complete proof for the slope.
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/18_Gauss_Markov/18_Gauss_Markov.html lessons/18_Gauss_Markov/18_Gauss_Markov.pdf
+```

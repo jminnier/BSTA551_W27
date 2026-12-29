@@ -91,7 +91,7 @@ Suppose the center receives only the total, 16 events from 8 sites. **Has it los
 
 . . .
 
-Summarizing data always discards something. **Sufficiency** tells us when what we discard is irrelevant for the parameter we want to estimate.
+Whenever we summarize data we lose some detail. A summary is **sufficient** if the lost detail contains no further information about the parameter we want to estimate.
 
 ## Two datasets with the same total {.nostretch}
 
@@ -130,7 +130,7 @@ A statistic $T = t(X_1, \ldots, X_n)$ is **sufficient** for $\theta$ if the cond
 
 . . .
 
-In other words: once we know $T$, the remaining details of the sample have the same distribution whatever $\theta$ is. They can't tell us anything more about $\theta$.
+In other words: once we know $T$, the remaining details of the sample have the same distribution whatever $\theta$ is. This means that they contain no additional information about $\theta$.
 
 . . .
 
@@ -163,7 +163,7 @@ Given the total, it is as if each of the 4 events had been assigned to one of th
 
 ## The factorization theorem
 
-Using the definition directly is slow, and it requires a guess for $T$. The next result finds $T$ from the likelihood.
+It takes a lot of work to use the definition directly, and we have to guess $T$ first. With the next result we can find $T$ by looking at the likelihood.
 
 ::: callout-important
 ## Neyman factorization theorem (Devore 7.3)
@@ -197,7 +197,7 @@ $T = \sum X_i$ is sufficient for $\mu$. The coordinating center needs only the t
 **Bernoulli**
 $$\prod_{i=1}^n p^{x_i}(1 - p)^{1 - x_i} = \underbrace{p^{\sum x_i}(1 - p)^{n - \sum x_i}}_{g\left(\sum x_i;\ p\right)} \cdot \underbrace{1}_{h}$$
 
-$T = \sum X_i$ is sufficient for $p$. For the antiemetic trial in Module 08, "14 of 20 patients responded" contains all the information about $p$. The order of the responses adds nothing, if the patients are independent with the same $p$.
+$T = \sum X_i$ is sufficient for $p$. For the antiemetic trial in Module 08, "14 of 20 patients responded" contains all the information about $p$. If the patients are independent with the same $p$, the order of the responses is not informative.
 
 ## Two parameters: the Normal model (Devore Example 7.29)
 
@@ -228,11 +228,11 @@ $$\prod_{i=1}^n \frac{1}{\theta}\, I(0 \le x_i \le \theta) = \underbrace{\frac{1
 
 . . .
 
-$T = \max(X_i)$ is sufficient for $\theta$. Once we know the longest reaction time, the other values don't tell us anything more about $\theta$.
+$T = \max(X_i)$ is sufficient for $\theta$. Once we know the longest reaction time, the other values contain no additional information about $\theta$.
 
 . . .
 
-The sum does not appear with $\theta$ at all.
+The sum of the observations is not part of this expression. On the next slide we will see that it is not sufficient.
 
 ## Same mean, different likelihoods {.nostretch}
 
@@ -269,7 +269,7 @@ Both samples have $n = 5$ and a mean of 2.7 seconds, but their likelihoods are d
 . . .
 
 -   **It is not unique.** A one-to-one function of a sufficient statistic is also sufficient. $\bar{X}$ and $\sum X_i$ carry the same information when $n$ is known.
--   **The full dataset is always sufficient,** but it does not reduce anything. A sufficient statistic that reduces the data as much as possible is called **minimal sufficient**. The statistics in the table are minimal.
+-   **The full dataset is always sufficient,** although using it does not simplify the data. A sufficient statistic that reduces the data as much as possible is called **minimal sufficient**. The statistics in the table are minimal.
 -   **It depends on the model.** The same data can have a different sufficient statistic under a different model.
 
 ## The MLE and sufficiency
@@ -300,7 +300,7 @@ Three possible reports from the eight sites. All have 16 events in total, so all
 
 . . .
 
-In the last row something is clearly wrong at site 4. A Poisson model with one rate for all sites does not fit, and the total can't show it.
+In the last row, all 16 events were reported by site 4. This would be extremely unlikely if every site had the same Poisson rate, so we should question the model or the data. If we had received only the total, we would not have noticed the problem.
 
 . . .
 
@@ -332,11 +332,11 @@ A systematic review has a table with $n$, the mean and the SD of the outcome in 
 
 . . .
 
-If the outcome is Normal in each arm, $(\bar{x}, s)$ is jointly sufficient for that arm's $\mu$ and $\sigma$. The table contains everything the patient data could say about the mean differences.
+If the outcome is Normal in each arm, $(\bar{x}, s)$ is jointly sufficient for that arm's $\mu$ and $\sigma$. In that case the authors can estimate the mean differences as well from the table as they could from the patient data.
 
 . . .
 
-**What can the authors not do with the table?**
+**Some analyses are not possible without the patient data:**
 
 ::: fragment
 -   Check whether the outcome is Normal, or find data errors.

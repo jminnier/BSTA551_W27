@@ -1,0 +1,125 @@
+---
+title: "Module 15: Exponential Families and Rao-Blackwell"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Conditional expectation with `group_by()`
+
+$T$ is the number of risk factors, and $U$ is systolic blood pressure.
+
+```{r}
+#| label: condexp
+bp <- tibble(t = rbinom(1e5, size = 3, prob = 0.5)) |>
+  mutate(u = rnorm(n(), mean = 120 + 10 * t, sd = 15))
+
+# E(U | T = t) and Var(U | T = t)
+by_t <- bp |>
+  group_by(t) |>
+  summarise(patients = n(), mean_u = mean(u), var_u = var(u))
+by_t
+```
+
+The laws of total expectation and total variance, using the four groups:
+
+```{r}
+#| label: total-laws
+by_t |>
+  mutate(p = patients / sum(patients)) |>
+  summarise(total_mean = sum(p * mean_u),
+            between = sum(p * (mean_u - total_mean)^2),
+            within = sum(p * var_u)) |>
+  mutate(total_variance = between + within)
+
+bp |> summarise(mean = mean(u), variance = var(u))
+```
+
+**Try it:** change the SD of blood pressure from 15 to 5. Which part of the variance changes?
+
+## Rao-Blackwell for the probability of no reactions
+
+```{r}
+#| label: one-dataset
+reactions <- c(0, 2, 1, 3, 0, 2, 1, 1, 4, 1)
+
+tibble(first_patient = as.numeric(reactions[1] == 0),
+       proportion = mean(reactions == 0),
+       rao_blackwell = (1 - 1 / 10)^sum(reactions),
+       mle = exp(-mean(reactions)))
+```
+
+$E(U \mid T = t)$ by simulation, compared with the formula $(1 - 1/n)^t$:
+
+```{r}
+#| label: conditional
+studies <- tibble(study = 1:20000) |>
+  mutate(x = map(study, \(i) rpois(10, lambda = 1.5)),
+         u = map_dbl(x, \(v) as.numeric(v[1] == 0)),
+         t = map_dbl(x, sum))
+
+studies |>
+  group_by(t) |>
+  summarise(studies = n(), simulated = mean(u)) |>
+  mutate(formula = 0.9^t) |>
+  filter(studies > 500)
+```
+
+**Try it:** change the true mean from 1.5 to 1. Do the values in the `formula` column still agree with the simulation? What does this say about sufficiency?
+
+Mean and SD of the four estimators:
+
+```{r}
+#| label: compare
+studies |>
+  mutate(proportion = map_dbl(x, \(v) mean(v == 0)),
+         rao_blackwell = 0.9^t,
+         mle = exp(-t / 10)) |>
+  select(first_patient = u, proportion, rao_blackwell, mle) |>
+  pivot_longer(everything(), names_to = "estimator", values_to = "estimate") |>
+  group_by(estimator) |>
+  summarise(mean = mean(estimate), sd = sd(estimate))
+```
+
+## Activity: question 3
+
+Run the chunk for your group, then type your formula for $E(U \mid \sum T(X_i) = t)$ where it says `NA`. Each study has 5 observations.
+
+```{r}
+#| label: activity-data
+#| eval: false
+# Group A: T(x) = x, two phases of therapy with rate 0.5 per week
+draw <- \() rgamma(5, shape = 2, rate = 0.5)
+
+# Group B: T(x) = x, monthly visits attended out of 12
+draw <- \() rbinom(5, size = 12, prob = 0.7)
+
+# Group C: T(x) = x^2, instrument error with SD 2
+draw <- \() rnorm(5, mean = 0, sd = 2)^2
+```
+
+```{r}
+#| label: activity-check
+#| eval: false
+n_obs <- 5
+tibble(study = 1:20000) |>
+  mutate(values = map(study, \(i) draw()),
+         u = map_dbl(values, \(v) v[1]),
+         total = map_dbl(values, sum),
+         bin = ntile(total, 8)) |>
+  group_by(bin) |>
+  summarise(mean_u = mean(u), t = mean(total)) |>
+  mutate(your_formula = NA)      # write it with t and n_obs
+```

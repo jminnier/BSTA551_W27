@@ -281,7 +281,7 @@ Jessica Minnier
 <p>Suppose the center receives only the total, 16 events from 8 sites. <strong>Has it lost any information about</strong> <span class="math inline">\(\mu\)</span><strong>?</strong></p>
 </div>
 <div class="fragment">
-<p>Summarizing data always discards something. <strong>Sufficiency</strong> tells us when what we discard is irrelevant for the parameter we want to estimate.</p>
+<p>Whenever we summarize data we lose some detail. A summary is <strong>sufficient</strong> if the lost detail contains no further information about the parameter we want to estimate.</p>
 </div>
 </section>
 <section id="two-datasets-with-the-same-total" class="slide level2 nostretch">
@@ -331,7 +331,7 @@ Jessica Minnier
 </div>
 </div>
 <div class="fragment">
-<p>In other words: once we know <span class="math inline">\(T\)</span>, the remaining details of the sample have the same distribution whatever <span class="math inline">\(\theta\)</span> is. They can’t tell us anything more about <span class="math inline">\(\theta\)</span>.</p>
+<p>In other words: once we know <span class="math inline">\(T\)</span>, the remaining details of the sample have the same distribution whatever <span class="math inline">\(\theta\)</span> is. This means that they contain no additional information about <span class="math inline">\(\theta\)</span>.</p>
 </div>
 <div class="fragment">
 <p><strong>For the eight sites,</strong> the claim is that once we know there were 16 events in total, the way they were divided among the sites does not depend on <span class="math inline">\(\mu\)</span>. We can check this in a smaller example.</p>
@@ -366,7 +366,7 @@ Jessica Minnier
 </section>
 <section id="the-factorization-theorem" class="slide level2 scrollable">
 <h2>The factorization theorem</h2>
-<p>Using the definition directly is slow, and it requires a guess for <span class="math inline">\(T\)</span>. The next result finds <span class="math inline">\(T\)</span> from the likelihood.</p>
+<p>It takes a lot of work to use the definition directly, and we have to guess <span class="math inline">\(T\)</span> first. With the next result we can find <span class="math inline">\(T\)</span> by looking at the likelihood.</p>
 <div class="callout callout-important callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -398,7 +398,7 @@ Jessica Minnier
 <p><span class="math inline">\(T = \sum X_i\)</span> is sufficient for <span class="math inline">\(\mu\)</span>. The coordinating center needs only the total number of events and the number of sites.</p>
 <div class="fragment">
 <p><strong>Bernoulli</strong> <span class="math display">\[\prod_{i=1}^n p^{x_i}(1 - p)^{1 - x_i} = \underbrace{p^{\sum x_i}(1 - p)^{n - \sum x_i}}_{g\left(\sum x_i;\ p\right)} \cdot \underbrace{1}_{h}\]</span></p>
-<p><span class="math inline">\(T = \sum X_i\)</span> is sufficient for <span class="math inline">\(p\)</span>. For the antiemetic trial in Module 08, “14 of 20 patients responded” contains all the information about <span class="math inline">\(p\)</span>. The order of the responses adds nothing, if the patients are independent with the same <span class="math inline">\(p\)</span>.</p>
+<p><span class="math inline">\(T = \sum X_i\)</span> is sufficient for <span class="math inline">\(p\)</span>. For the antiemetic trial in Module 08, “14 of 20 patients responded” contains all the information about <span class="math inline">\(p\)</span>. If the patients are independent with the same <span class="math inline">\(p\)</span>, the order of the responses is not informative.</p>
 </div>
 </section>
 <section id="two-parameters-the-normal-model-devore-example-7.29" class="slide level2">
@@ -431,10 +431,10 @@ Jessica Minnier
 </div>
 <p>For the Uniform<span class="math inline">\((0, \theta)\)</span> model of reaction times, <span class="math display">\[\prod_{i=1}^n \frac{1}{\theta}\, I(0 \le x_i \le \theta) = \underbrace{\frac{1}{\theta^n}\, I\big(\max(x_i) \le \theta\big)}_{g\left(\max(x_i);\ \theta\right)} \cdot \underbrace{I\big(\min(x_i) \ge 0\big)}_{h(x_1, \ldots, x_n)}\]</span></p>
 <div class="fragment">
-<p><span class="math inline">\(T = \max(X_i)\)</span> is sufficient for <span class="math inline">\(\theta\)</span>. Once we know the longest reaction time, the other values don’t tell us anything more about <span class="math inline">\(\theta\)</span>.</p>
+<p><span class="math inline">\(T = \max(X_i)\)</span> is sufficient for <span class="math inline">\(\theta\)</span>. Once we know the longest reaction time, the other values contain no additional information about <span class="math inline">\(\theta\)</span>.</p>
 </div>
 <div class="fragment">
-<p>The sum does not appear with <span class="math inline">\(\theta\)</span> at all.</p>
+<p>The sum of the observations is not part of this expression. On the next slide we will see that it is not sufficient.</p>
 </div>
 </section>
 <section id="same-mean-different-likelihoods" class="slide level2 nostretch">
@@ -499,7 +499,7 @@ Jessica Minnier
 <div class="fragment">
 <ul>
 <li><strong>It is not unique.</strong> A one-to-one function of a sufficient statistic is also sufficient. <span class="math inline">\(\bar{X}\)</span> and <span class="math inline">\(\sum X_i\)</span> carry the same information when <span class="math inline">\(n\)</span> is known.</li>
-<li><strong>The full dataset is always sufficient,</strong> but it does not reduce anything. A sufficient statistic that reduces the data as much as possible is called <strong>minimal sufficient</strong>. The statistics in the table are minimal.</li>
+<li><strong>The full dataset is always sufficient,</strong> although using it does not simplify the data. A sufficient statistic that reduces the data as much as possible is called <strong>minimal sufficient</strong>. The statistics in the table are minimal.</li>
 <li><strong>It depends on the model.</strong> The same data can have a different sufficient statistic under a different model.</li>
 </ul>
 </div>
@@ -592,7 +592,7 @@ Jessica Minnier
 </tbody>
 </table>
 <div class="fragment">
-<p>In the last row something is clearly wrong at site 4. A Poisson model with one rate for all sites does not fit, and the total can’t show it.</p>
+<p>In the last row, all 16 events were reported by site 4. This would be extremely unlikely if every site had the same Poisson rate, so we should question the model or the data. If we had received only the total, we would not have noticed the problem.</p>
 </div>
 <div class="fragment">
 <p>A sufficient statistic keeps the information about the parameter, <strong>assuming that the model is correct</strong>. We need the individual values to check the model. A coordinating center should therefore ask for the counts by site.</p>
@@ -643,10 +643,10 @@ Jessica Minnier
 <h2>If time: summary data in a meta-analysis</h2>
 <p>A systematic review has a table with <span class="math inline">\(n\)</span>, the mean and the SD of the outcome in each arm of 12 published trials. The authors don’t have the patient data.</p>
 <div class="fragment">
-<p>If the outcome is Normal in each arm, <span class="math inline">\((\bar{x}, s)\)</span> is jointly sufficient for that arm’s <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\sigma\)</span>. The table contains everything the patient data could say about the mean differences.</p>
+<p>If the outcome is Normal in each arm, <span class="math inline">\((\bar{x}, s)\)</span> is jointly sufficient for that arm’s <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\sigma\)</span>. In that case the authors can estimate the mean differences as well from the table as they could from the patient data.</p>
 </div>
 <div class="fragment">
-<p><strong>What can the authors not do with the table?</strong></p>
+<p><strong>Some analyses are not possible without the patient data:</strong></p>
 <div class="fragment">
 <ul>
 <li>Check whether the outcome is Normal, or find data errors.</li>

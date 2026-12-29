@@ -1,0 +1,124 @@
+---
+title: "Module 18: The Gauss-Markov Theorem and Estimating the Error Variance"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Three estimators of a slope
+
+```{r}
+#| label: three
+weeks <- 26:35
+
+slopes <- tibble(study = 1:5000) |>
+  mutate(y = map(study, \(i) -3200 + 170 * weeks + rnorm(10, sd = 150)),
+         least_squares = map_dbl(y, \(v) sum((weeks - 30.5) * v) / 82.5),
+         two_halves = map_dbl(y, \(v) (mean(v[6:10]) - mean(v[1:5])) / 5),
+         first_last = map_dbl(y, \(v) (v[10] - v[1]) / 9)) |>
+  select(-study, -y) |>
+  pivot_longer(everything(), names_to = "estimator", values_to = "slope")
+
+slopes |> group_by(estimator) |> summarise(mean = mean(slope), sd = sd(slope))
+```
+
+**Try it:** replace `rnorm(10, sd = 150)` with errors that are not Normal but have the same SD, such as `150 * (rexp(10) - 1)`. Is the order of the three SDs the same?
+
+## Your own linear unbiased estimator
+
+The weights need $\sum a_i = 0$ and $\sum a_ix_i = 1$.
+
+```{r}
+#| label: own-weights
+a <- c(-1, -1, -1, 0, 0, 0, 0, 1, 1, 1)
+a <- a / sum(a * weeks)       # rescale so that sum(a * weeks) = 1
+
+tibble(sum_a = sum(a), sum_ax = sum(a * weeks),
+       standard_error = 150 * sqrt(sum(a^2)),
+       least_squares = 150 / sqrt(82.5))
+```
+
+**Try it:** change the first line (keep the sum at zero). How close can you get to least squares?
+
+## Three divisors for the variance
+
+```{r}
+#| label: divisors
+n_infants <- 10
+x <- seq(26, 35, length.out = n_infants)
+
+tibble(study = 1:2000) |>
+  mutate(sse = map_dbl(study, \(i) {
+    grams <- -3200 + 170 * x + rnorm(n_infants, sd = 150)
+    sum(resid(lm(grams ~ x))^2)
+  })) |>
+  summarise(truth = 150^2,
+            divide_by_n = mean(sse / n_infants),
+            divide_by_n_minus_1 = mean(sse / (n_infants - 1)),
+            divide_by_n_minus_2 = mean(sse / (n_infants - 2)))
+```
+
+**Try it:** use 5 infants, and then 100.
+
+## Unequal variances
+
+```{r}
+#| label: hetero
+age <- 20 + 60 * seq(0, 1, length.out = 60)^2.5
+sd_age <- 3 + 0.4 * (age - 20)
+
+simulate_fit <- \(error_sd, studies = 2000) {
+  map(1:studies, \(i) {
+    y <- 90 + 0.6 * age + rnorm(60, sd = error_sd)
+    fit <- summary(lm(y ~ age))$coefficients
+    tibble(slope = fit[2, 1], se = fit[2, 2])
+  }) |>
+    list_rbind() |>
+    summarise(mean_slope = mean(slope), true_SD = sd(slope), average_SE = mean(se),
+              coverage = mean(abs(slope - 0.6) < qt(0.975, 58) * se))
+}
+
+simulate_fit(sd_age)
+```
+
+**Try it:** use the same SD of 12 for everyone, `simulate_fit(rep(12, 60))`. What changes?
+
+## Activity: data for the three studies
+
+Fit the model for your study and look at the residuals in other ways, for example against $x$ or by clinic.
+
+```{r}
+#| label: activity-data
+set.seed(18)
+dose <- seq(1, 10, length.out = 80)
+study_a <- tibble(x = dose, y = 20 - 1.5 * dose + 0.28 * (dose - 5.5)^2 + rnorm(80, sd = 1))
+study_b <- tibble(x = dose, y = 5 + 2 * dose + rnorm(80, sd = 0.35 * dose))
+study_c <- tibble(x = dose, clinic = rep(1:8, each = 10),
+                  y = 3 + 0.4 * dose + rep(rnorm(8, sd = 1.6), each = 10) + rnorm(80, sd = 0.5))
+```
+
+```{r}
+#| label: activity-plot
+#| eval: false
+my_study <- study_a       # change to your study
+my_fit <- lm(y ~ x, data = my_study)
+summary(my_fit)
+
+my_study |>
+  mutate(residual = resid(my_fit)) |>
+  ggplot(aes(x = x, y = residual)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(color = "#1626C9")
+```
