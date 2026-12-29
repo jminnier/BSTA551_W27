@@ -218,13 +218,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#who-this-page-is-for" id="toc-who-this-page-is-for" class="nav-link active" data-scroll-target="#who-this-page-is-for">Who this page is for</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#working-with-a-table" id="toc-working-with-a-table" class="nav-link" data-scroll-target="#working-with-a-table">Working with a table</a></li>
-  <li><a href="#repeating-something-many-times" id="toc-repeating-something-many-times" class="nav-link" data-scroll-target="#repeating-something-many-times">Repeating something many times</a></li>
+  <li><a href="#simulating-many-samples" id="toc-simulating-many-samples" class="nav-link" data-scroll-target="#simulating-many-samples">Simulating many samples</a></li>
   <li><a href="#reshaping-for-a-plot" id="toc-reshaping-for-a-plot" class="nav-link" data-scroll-target="#reshaping-for-a-plot">Reshaping for a plot</a></li>
   <li><a href="#probability-functions" id="toc-probability-functions" class="nav-link" data-scroll-target="#probability-functions">Probability functions</a></li>
   <li><a href="#reading-a-ggplot" id="toc-reading-a-ggplot" class="nav-link" data-scroll-target="#reading-a-ggplot">Reading a ggplot</a></li>
-  <li><a href="#when-you-will-see-it-in-bsta-526" id="toc-when-you-will-see-it-in-bsta-526" class="nav-link" data-scroll-target="#when-you-will-see-it-in-bsta-526">When you will see it in BSTA 526</a></li>
+  <li><a href="#when-these-topics-come-up-in-bsta-526" id="toc-when-these-topics-come-up-in-bsta-526" class="nav-link" data-scroll-target="#when-these-topics-come-up-in-bsta-526">When these topics come up in BSTA 526</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="reading_r_code.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
     </div>
@@ -234,7 +234,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Reading the R Code</h1>
-<p class="subtitle lead">BSTA 551: the R functions we use most, and how to read them</p>
+<p class="subtitle lead">BSTA 551: a short guide to the functions in our class examples</p>
 </div>
 
 
@@ -257,14 +257,14 @@ window.Quarto = {
 </header>
 
 
-<section id="who-this-page-is-for" class="level2">
-<h2 class="anchored" data-anchor-id="who-this-page-is-for">Who this page is for</h2>
-<p>If you took BSTA 511, you have already used the pipe, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code> and <code>ggplot()</code>. This page reviews them and explains functions that may be new, mainly the ones for simulation. If you are taking BSTA 526 this term, we use some functions here before you meet them there. You do not need to memorize any of this.</p>
-<p>In class you need to be able to run a chunk, change a number in it, and say in words what each line does. You can skip code that only makes a figure.</p>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Most of the R code in this course either works with a table of data or runs a simulation. If you took BSTA 511, you have used many of these functions already, including the pipe, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code> and <code>ggplot()</code>. The simulation functions are probably new, and we will use some of them a few weeks before BSTA 526 introduces them.</p>
+<p>I expect you to be able to run the code from class, change the values in it, and explain what each step does. You are welcome to skip the details of code that only draws a figure.</p>
 </section>
 <section id="working-with-a-table" class="level2">
 <h2 class="anchored" data-anchor-id="working-with-a-table">Working with a table</h2>
-<p><code>x |&gt; f(y)</code> means <code>f(x, y)</code>. Read the pipe <code>|&gt;</code> as “and then”. BSTA 526 mostly writes <code>%&gt;%</code>, which does the same job in our code.</p>
+<p>The pipe <code>|&gt;</code> passes the result of one step to the next step as its first argument, so <code>x |&gt; f(y)</code> is the same as <code>f(x, y)</code>. In BSTA 526 you will usually see <code>%&gt;%</code> instead, and for our purposes the two are interchangeable.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 40%">
@@ -279,41 +279,41 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><code>tibble(p = c(0.1, 0.2))</code></td>
-<td style="text-align: left;">makes a table with a column <code>p</code></td>
+<td style="text-align: left;">creates a table with a column <code>p</code></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>expand_grid(n = c(10, 50), rep = 1:3)</code></td>
-<td style="text-align: left;">makes one row for every combination of the values, here 6 rows</td>
+<td style="text-align: left;">creates one row for every combination of the values (6 rows in this example)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>mutate(q = 1 - p)</code></td>
-<td style="text-align: left;">adds a column, calculated from the columns already there</td>
+<td style="text-align: left;">adds a column calculated from existing columns</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>select(-q)</code></td>
-<td style="text-align: left;">drops the column <code>q</code></td>
+<td style="text-align: left;">removes the column <code>q</code></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>summarise(m = mean(p))</code></td>
-<td style="text-align: left;">reduces the table to one row (<code>summarize()</code> is the same function)</td>
+<td style="text-align: left;">calculates summary statistics, with one row for the whole table (<code>summarize()</code> is the same function)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>group_by(n)</code>, then <code>summarise()</code></td>
-<td style="text-align: left;">gives one row for each value of <code>n</code></td>
+<td style="text-align: left;">calculates the summary statistics separately for each value of <code>n</code></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="repeating-something-many-times" class="level2">
-<h2 class="anchored" data-anchor-id="repeating-something-many-times">Repeating something many times</h2>
-<p>In BSTA 511, <code>rep_sample_n()</code> drew many samples from a dataset. In this course we usually draw from a probability model instead. One simulated trial, with 25 patients, is one line:</p>
+<section id="simulating-many-samples" class="level2">
+<h2 class="anchored" data-anchor-id="simulating-many-samples">Simulating many samples</h2>
+<p>In BSTA 511 you may have used <code>rep_sample_n()</code> to draw many samples from a dataset. In this course we usually simulate data from a probability model. For example, this line simulates the mean of one trial with 25 patients:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">rnorm</span>(<span class="dv">25</span>, <span class="at">mean =</span> <span class="dv">10</span>, <span class="at">sd =</span> <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 10.84</code></pre>
 </div>
 </div>
-<p>To run 1,000 trials, make a table with 1,000 rows and do this once per row:</p>
+<p>To simulate 1,000 trials, we create a table with one row per trial and calculate a mean in each row:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">trial =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>) <span class="sc">|&gt;</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">mean_drop =</span> <span class="fu">map_dbl</span>(trial, \(t) <span class="fu">mean</span>(<span class="fu">rnorm</span>(<span class="dv">25</span>, <span class="at">mean =</span> <span class="dv">10</span>, <span class="at">sd =</span> <span class="dv">4</span>))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -328,9 +328,9 @@ window.Quarto = {
 </div>
 </div>
 <ul>
-<li><code>map_dbl(trial, \(t) ...)</code> means “for each value in <code>trial</code>, run the code after <code>\(t)</code> and keep the one number it returns.”</li>
-<li><code>\(t)</code> is short for <code>function(t)</code>. Here <code>t</code> only counts the trials, so the code does not use it. In <code>map_dbl(n, \(size) mean(rnorm(size)))</code>, the code does use it: <code>size</code> takes each value in the column <code>n</code>.</li>
-<li><code>map()</code> works the same way but keeps everything that the code returns, such as a whole sample. We use it when we need more than one statistic from each sample:</li>
+<li><code>map_dbl()</code> applies a function to each value in a column and returns one number for each. In this example it runs <code>mean(rnorm(25, mean = 10, sd = 4))</code> once for every trial.</li>
+<li><code>\(t)</code> is a shorter way to write <code>function(t)</code>. The trial number <code>t</code> does not appear in the calculation above because every trial is simulated in the same way. In <code>map_dbl(n, \(size) mean(rnorm(size)))</code>, on the other hand, the sample size changes from row to row, so <code>size</code> is part of the calculation.</li>
+<li><code>map()</code> is similar, but it can return more than one number for each row. We use it to save a whole simulated sample when we want to calculate several statistics from it:</li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">rep =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>) <span class="sc">|&gt;</span></span>
@@ -341,13 +341,13 @@ window.Quarto = {
 </section>
 <section id="reshaping-for-a-plot" class="level2">
 <h2 class="anchored" data-anchor-id="reshaping-for-a-plot">Reshaping for a plot</h2>
-<p><code>pivot_longer()</code> stacks several columns into one, and adds a column that says where each value came from. These numbers are made up.</p>
+<p>To compare two statistics in one plot, it helps to have all of their values in a single column. <code>pivot_longer()</code> stacks the columns that we choose and adds a new column with their original names. Here is a small example with made-up values:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>wide <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">rep =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">mean =</span> <span class="fu">c</span>(<span class="fl">9.8</span>, <span class="fl">10.4</span>), <span class="at">median =</span> <span class="fu">c</span>(<span class="fl">9.5</span>, <span class="fl">10.9</span>))</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>wide <span class="sc">|&gt;</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(mean, median), <span class="at">names_to =</span> <span class="st">"statistic"</span>, <span class="at">values_to =</span> <span class="st">"value"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell quarto-layout-panel" data-layout-ncol="2" data-tbl-cap="[&quot;Before&quot;,&quot;After&quot;]">
+<div class="cell quarto-layout-panel" data-tbl-cap="[&quot;Before&quot;,&quot;After&quot;]" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <table class="caption-top table table-sm table-striped small">
@@ -409,11 +409,11 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>We could also write <code>pivot_longer(-rep, ...)</code>, which stacks every column except <code>rep</code>.</p>
+<p>An equivalent way to write this is <code>pivot_longer(-rep, ...)</code>, which stacks all of the columns except <code>rep</code>.</p>
 </section>
 <section id="probability-functions" class="level2">
 <h2 class="anchored" data-anchor-id="probability-functions">Probability functions</h2>
-<p>The first letter says what you get, and the rest of the name is the distribution.</p>
+<p>R uses the same naming system for all of the common distributions. The first letter is <code>d</code> for the density (or probability mass function), <code>p</code> for the cumulative probability, or <code>r</code> for random draws, and it is followed by an abbreviation for the distribution.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 14%">
@@ -463,19 +463,19 @@ window.Quarto = {
 </tbody>
 </table>
 <ul>
-<li>For a discrete distribution, <code>d</code> is the probability P(X = x).</li>
-<li>In <code>rbinom()</code>, <code>n</code> is how many counts you want and <code>size</code> is the number of patients behind each count.</li>
-<li>The gamma functions also accept <code>scale</code> instead of <code>rate</code>, so we always write out the name, as in <code>rgamma(10, shape = 3, rate = 0.5)</code>.</li>
-<li><code>set.seed(551)</code> makes the random draws the same each time you run the code from that line.</li>
+<li>For a discrete distribution such as the Binomial, the <code>d</code> function returns the probability <span class="math inline">\(P(X = x)\)</span>.</li>
+<li>The arguments of <code>rbinom()</code> are easy to confuse. <code>n</code> is the number of random counts to draw, and <code>size</code> is the number of trials (often patients) for each count.</li>
+<li>The gamma distribution can be written with a rate or with a scale. To avoid mistakes, we always name the argument, as in <code>rgamma(10, shape = 3, rate = 0.5)</code>.</li>
+<li>We use <code>set.seed(551)</code> before a simulation so that everyone who runs the code from that point gets the same random draws.</li>
 </ul>
 </section>
 <section id="reading-a-ggplot" class="level2">
 <h2 class="anchored" data-anchor-id="reading-a-ggplot">Reading a ggplot</h2>
-<p>The first line names the data, and <code>aes()</code> says which column goes on which axis. Each <code>+</code> line then adds one layer or setting, such as <code>geom_histogram()</code> for bars, <code>geom_line()</code> for a curve, <code>geom_vline()</code> for a vertical line, <code>facet_wrap(~ n)</code> for one panel per value of <code>n</code>, and <code>labs()</code> for the axis labels.</p>
+<p>A plot starts with <code>ggplot()</code>, where we give the data and use <code>aes()</code> to assign columns to the axes and colors. We then add layers and settings with <code>+</code>. The ones we use most often are <code>geom_histogram()</code>, <code>geom_line()</code> for a curve, <code>geom_vline()</code> for a vertical reference line, <code>facet_wrap(~ n)</code> to draw a separate panel for each value of <code>n</code>, and <code>labs()</code> for axis labels.</p>
 </section>
-<section id="when-you-will-see-it-in-bsta-526" class="level2">
-<h2 class="anchored" data-anchor-id="when-you-will-see-it-in-bsta-526">When you will see it in BSTA 526</h2>
-<p>Based on Winter 2026, so the weeks may shift.</p>
+<section id="when-these-topics-come-up-in-bsta-526" class="level2">
+<h2 class="anchored" data-anchor-id="when-these-topics-come-up-in-bsta-526">When these topics come up in BSTA 526</h2>
+<p>This table is based on the Winter 2026 schedule, so the weeks may be a little different this year. Those lectures did not include <code>\(t)</code>, <code>expand_grid()</code>, <code>set.seed()</code> or the probability functions, so please ask me if you have questions about them.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 8%">
@@ -505,28 +505,19 @@ window.Quarto = {
 <td style="text-align: left;"><code>mutate()</code>, <code>group_by()</code>, <code>summarize()</code>, <code>across()</code>, <code>case_when()</code>, <code>factor()</code></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">5-6</td>
-<td style="text-align: left;"><code>bind_rows()</code>, joins, <code>pivot_longer()</code></td>
+<td style="text-align: left;">5-7</td>
+<td style="text-align: left;"><code>bind_rows()</code>, joins, <code>pivot_longer()</code>, more on factors, <code>geom_line()</code>, <code>geom_histogram()</code></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">7</td>
-<td style="text-align: left;">more on factors, <code>geom_line()</code>, <code>geom_histogram()</code></td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">8</td>
 <td style="text-align: left;">writing functions, lists, <code>[[ ]]</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">9</td>
 <td style="text-align: left;"><code>for</code> loops, <code>map()</code>, <code>map_dbl()</code>, <code>list_rbind()</code></td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">10</td>
-<td style="text-align: left;">list-columns, <code>map2()</code></td>
-</tr>
 </tbody>
 </table>
-<p>The 526 lectures from 2026 do not cover <code>\(t)</code>, <code>expand_grid()</code>, <code>set.seed()</code> or the probability functions, so come back to this page for those.</p>
 
 
 </section>

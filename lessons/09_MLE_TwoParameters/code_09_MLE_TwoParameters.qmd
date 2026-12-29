@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -19,6 +21,8 @@ theme_set(theme_minimal(base_size = 14))
 
 ## Fasting glucose: the log-likelihood surface
 
+**Reading the code:** `expand_grid()` makes one row for every pair of a mean and an SD. `map_dbl(1:n(), \(i) ...)` goes through the rows one at a time, and `mu[i]` and `sigma[i]` are the values in row `i`. `geom_contour()` connects the pairs that have the same log-likelihood, like the lines of equal height on a trail map, and `breaks` sets the heights to draw.
+
 ```{r}
 glucose <- c(98, 112, 91, 105, 134, 102, 88, 119, 96, 108, 127, 100)
 
@@ -27,7 +31,7 @@ sigma_hat <- sqrt(mean((glucose - mu_hat)^2))   # divisor n
 c(mu_hat = mu_hat, sigma_hat = sigma_hat, sd = sd(glucose))
 
 surface <- expand_grid(mu = seq(92, 122, by = 0.25), sigma = seq(7, 26, by = 0.2)) |>
-  mutate(loglik = map2_dbl(mu, sigma, \(m, s) sum(dnorm(glucose, m, s, log = TRUE))))
+  mutate(loglik = map_dbl(1:n(), \(i) sum(dnorm(glucose, mean = mu[i], sd = sigma[i], log = TRUE))))
 
 ggplot(surface, aes(x = mu, y = sigma)) +
   geom_contour(aes(z = loglik), breaks = max(surface$loglik) - c(0.1, 0.5, 1, 2, 3, 5, 8)) +
@@ -38,6 +42,8 @@ ggplot(surface, aes(x = mu, y = sigma)) +
 **Try it:** use only the first six patients (`glucose <- glucose[1:6]`) and draw the plot again. What happens to the contours?
 
 ## Invariance: functions of the MLEs
+
+**Reading the code:** `glucose >= 126` is `TRUE` or `FALSE` for each patient. R counts `TRUE` as 1 and `FALSE` as 0, so `mean(glucose >= 126)` is the proportion of patients at 126 or higher.
 
 ```{r}
 # proportion of patients with fasting glucose of 126 or higher
@@ -58,6 +64,8 @@ tibble(quantity = c("P(no readmission by 12 months)", "Median time (months)"),
 
 ## The Uniform likelihood
 
+**Reading the code:** `dunif(reaction, min = 0, max = theta)` gives the density at each data value, which is 0 for any value above `theta`. `prod()` multiplies them. `map_dbl(theta, lik_unif)` runs our function `lik_unif()` once for each value in the column `theta`.
+
 ```{r}
 reaction <- c(4.2, 1.7, 2.4, 3.9, 1.3)
 
@@ -76,10 +84,12 @@ tibble(theta = seq(2, 9, by = 0.01)) |>
 
 Sketch the log-likelihood by hand first. Then complete the function for your group by replacing `NA` with your log-likelihood, and run the plot. Until you replace it, the plot will be empty.
 
+**Reading the code:** you do not need to change `plot_loglik()`. You give it a log-likelihood function and the parameter values to try, and it draws the curve. In the functions below, `return(-Inf)` stops and gives a log-likelihood of minus infinity, which is the log of a likelihood of 0. `NA_real_` is a missing number that holds the place for your answer.
+
 ```{r}
-plot_loglik <- function(loglik, grid) {
+plot_loglik <- function(my_loglik, grid) {
   tibble(theta = grid) |>
-    mutate(loglik = map_dbl(theta, loglik)) |>
+    mutate(loglik = map_dbl(theta, my_loglik)) |>
     ggplot(aes(x = theta, y = loglik)) +
     geom_point(size = 0.6) +
     labs(x = "Parameter", y = "Log-likelihood")

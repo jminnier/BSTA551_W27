@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -19,25 +21,29 @@ theme_set(theme_minimal(base_size = 14))
 
 ## Four unbiased estimators of the mean change in blood pressure
 
+**Reading the code:** `compare()` is a function we wrote so that we can repeat the simulation with other distributions. You give it a function that draws one sample, and the Cramér-Rao bound. `map()` keeps the whole sample in each row, and each `map_dbl()` calculates one estimate from it (`v` is the sample). `trim = 0.1` leaves out the lowest 10% and the highest 10% of the values.
+
 ```{r}
 n <- 25
 sigma <- 12
 mu <- -8
 
-compare <- function(rgen, bound, reps = 10000) {
-  map(1:reps, \(i) {
-    x <- rgen(n)
-    tibble(mean = mean(x), median = median(x),
-           midrange = (min(x) + max(x)) / 2, trimmed = mean(x, trim = 0.1))
-  }) |>
-    list_rbind() |>
+compare <- function(draw_sample, bound, reps = 10000) {
+  tibble(study = 1:reps) |>
+    mutate(x = map(study, \(i) draw_sample(n)),       # one sample of n patients per row
+           mean = map_dbl(x, \(v) mean(v)),
+           median = map_dbl(x, \(v) median(v)),
+           midrange = map_dbl(x, \(v) (min(v) + max(v)) / 2),
+           trimmed = map_dbl(x, \(v) mean(v, trim = 0.1))) |>
+    select(-study, -x) |>
     pivot_longer(everything(), names_to = "estimator", values_to = "estimate") |>
     group_by(estimator) |>
     summarise(average = mean(estimate), variance = var(estimate)) |>
     mutate(efficiency = bound / variance)
 }
 
-compare(\(m) rnorm(m, mu, sigma), bound = sigma^2 / n)
+draw_normal <- function(m) rnorm(m, mean = mu, sd = sigma)
+compare(draw_normal, bound = sigma^2 / n)
 ```
 
 This takes a few seconds. Which estimator comes closest to the bound? How much is lost by trimming?
@@ -46,9 +52,13 @@ This takes a few seconds. Which estimator comes closest to the bound? How much i
 
 ## Heavier tails: the double exponential
 
+**Reading the code:** R has no built-in function for the double exponential, so we make one. `sample(c(-1, 1), m, replace = TRUE)` gives each Exponential value a random sign.
+
 ```{r}
 n <- 25
-rdexp <- function(m, theta = 0) theta + rexp(m) * sample(c(-1, 1), m, replace = TRUE)
+rdexp <- function(m, theta = 0) {
+  theta + rexp(m) * sample(c(-1, 1), m, replace = TRUE)
+}
 compare(rdexp, bound = 1 / n)   # I(theta) = 1 for this model
 ```
 
@@ -56,15 +66,22 @@ compare(rdexp, bound = 1 / n)   # I(theta) = 1 for this model
 
 ## The exponential rate: an unbiased estimator that does not reach the bound
 
+**Reading the code:** each row is one study. `mutate()` works from top to bottom, so `mle` and `corrected` can use the `total` from the line above.
+
 ```{r}
 lambda <- 0.1
 n_pat <- 10
-totals <- replicate(50000, sum(rexp(n_pat, rate = lambda)))
 
-tibble(estimator = c("MLE, n / sum(x)", "Corrected, (n - 1) / sum(x)"),
-       mean      = c(mean(n_pat / totals), mean((n_pat - 1) / totals)),
-       variance  = c(var(n_pat / totals), var((n_pat - 1) / totals)),
-       bound     = lambda^2 / n_pat)
+rate_sims <- tibble(study = 1:50000) |>
+  mutate(total = map_dbl(study, \(i) sum(rexp(n_pat, rate = lambda))),
+         mle = n_pat / total,
+         corrected = (n_pat - 1) / total)
+
+rate_sims |>
+  pivot_longer(c(mle, corrected), names_to = "estimator", values_to = "estimate") |>
+  group_by(estimator) |>
+  summarise(mean = mean(estimate), variance = var(estimate)) |>
+  mutate(bound = lambda^2 / n_pat)
 ```
 
 **Try it:** change `n_pat` to 100. How close is the variance of the corrected estimator to the bound now?
@@ -72,13 +89,15 @@ tibble(estimator = c("MLE, n / sum(x)", "Corrected, (n - 1) / sum(x)"),
 ## Biased estimators of the variance
 
 ```{r}
-s2 <- replicate(50000, var(rnorm(10)))   # true variance is 1
-mle <- s2 * 9 / 10
+variance_sims <- tibble(study = 1:50000) |>
+  mutate(s2 = map_dbl(study, \(i) var(rnorm(10))),   # the true variance is 1
+         mle = s2 * 9 / 10)
 
-tibble(estimator = c("S^2", "MLE"),
-       bias = c(mean(s2), mean(mle)) - 1,
-       mse  = c(mean((s2 - 1)^2), mean((mle - 1)^2)),
-       bound_for_unbiased = 2 / 10)
+variance_sims |>
+  pivot_longer(c(s2, mle), names_to = "estimator", values_to = "estimate") |>
+  group_by(estimator) |>
+  summarise(bias = mean(estimate) - 1, mse = mean((estimate - 1)^2)) |>
+  mutate(bound_for_unbiased = 2 / 10)
 ```
 
 ## Activity
@@ -86,5 +105,6 @@ tibble(estimator = c("S^2", "MLE"),
 The activity is a discussion, and you don't need R for it. If you want to test a statement, `compare()` takes any function that generates symmetric data. For example, for the Uniform distribution on $(-1, 1)$ (there is no Cramér-Rao bound for this one, so look only at the variances):
 
 ```{r}
-compare(\(m) runif(m, -1, 1), bound = NA)
+draw_uniform <- function(m) runif(m, min = -1, max = 1)
+compare(draw_uniform, bound = NA)
 ```

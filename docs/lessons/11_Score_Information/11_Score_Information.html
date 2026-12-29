@@ -527,8 +527,9 @@ Optional derivation
 <p>The team expects <span class="math inline">\(\lambda \approx 2\)</span> and wants a standard error of at most 0.2. For <span class="math inline">\(n\)</span> patient-months the information is <span class="math inline">\(n/\lambda\)</span>, so <span class="math display">\[SE(\hat{\lambda}) = \frac{1}{\sqrt{nI(\lambda)}} = \sqrt{\frac{\lambda}{n}} \le 0.2 \quad\Rightarrow\quad n \ge \frac{\lambda}{0.2^2} = \frac{2}{0.04} = 50 \text{ patient-months}\]</span></p>
 <div class="fragment">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>rates <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">10000</span>, <span class="fu">mean</span>(<span class="fu">rpois</span>(<span class="dv">50</span>, <span class="at">lambda =</span> <span class="dv">2</span>)))</span>
-<span id="cb4-2"><a></a><span class="fu">sd</span>(rates)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>planning <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">study =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a></a>  <span class="fu">mutate</span>(<span class="at">rate_hat =</span> <span class="fu">map_dbl</span>(study, \(i) <span class="fu">mean</span>(<span class="fu">rpois</span>(<span class="dv">50</span>, <span class="at">lambda =</span> <span class="dv">2</span>))))</span>
+<span id="cb4-3"><a></a><span class="fu">sd</span>(planning<span class="sc">$</span>rate_hat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.2006768</code></pre>
 </div>

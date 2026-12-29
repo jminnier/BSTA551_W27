@@ -77,6 +77,24 @@ cost <- c(3.1, 8.4, 1.9, 12.7, 5.2, 2.6, 21.5, 4.4, 7.3, 1.2,
 
 **Part a.** Calculate the method of moments estimates of $\alpha$ and $\lambda$. Use them as starting values to find the MLEs with `optim()`.
 
+You can start from this code, which follows the gamma example in the Module 10 R file. Load the tidyverse first with `library(tidyverse)`.
+
+```{r}
+#| eval: false
+# replace NA with the negative log-likelihood
+# par[1] is the shape and par[2] is the rate
+nll_gamma <- function(par, x) {
+  NA
+}
+
+# replace each NA with your method of moments estimate
+start <- c(shape = NA, rate = NA)
+
+# when both are filled in, run these two lines
+# fit <- optim(par = start, fn = nll_gamma, x = cost)
+# fit
+```
+
 **Part b.** Check your answer to part a in two ways: fit the model again from a different starting point, and plot the fitted density over a histogram of the data. Describe what each check shows.
 
 **Part c.** A hospital administrator asks what proportion of stays cost more than \$20,000. Give three estimates: from the MLEs, from the method of moments estimates and from the sample proportion. Which would you report? Explain your choice in two or three sentences without formulas.
@@ -92,3 +110,22 @@ Twenty identical components are put on test. Their lifetimes are independent and
 **Part c.** Simulate 5,000 experiments with 20 components and a true rate of $\lambda = 0.012$ per hour. In each one, calculate the estimate from part a and the colleague's estimate. Compare the average of each with 0.012. Was your prediction correct? If not, what did you overlook?
 
 *Hint:* `x <- rexp(20, 0.012)` simulates one experiment, `sum(x > 24)` counts the survivors, and `mean(x[x <= 24])` is $\bar{x}_f$. In a few experiments nothing fails, so use `na.rm = TRUE` when you average.
+
+You can start from this code. Each row is one experiment, and `map()` keeps all 20 lifetimes in the column `x`.
+
+```{r}
+#| eval: false
+set.seed(551)
+
+# replace each NA with a formula that uses the columns above it
+experiments <- tibble(experiment = 1:5000) |>
+  mutate(x = map(experiment, \(i) rexp(20, rate = 0.012)),
+         survivors = map_dbl(x, \(v) sum(v > 24)),
+         mean_failed = map_dbl(x, \(v) mean(v[v <= 24])),
+         part_a = NA,
+         colleague = NA)
+
+experiments |>
+  summarise(part_a = mean(part_a, na.rm = TRUE),
+            colleague = mean(colleague, na.rm = TRUE))
+```

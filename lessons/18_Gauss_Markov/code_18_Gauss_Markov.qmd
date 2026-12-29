@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -18,6 +20,8 @@ theme_set(theme_minimal(base_size = 14))
 ```
 
 ## Three estimators of a slope
+
+**Reading the code:** each row is one study, and `map()` keeps its 10 birth weights in the column `y`. In the next three lines `v` is the set of 10 weights from one study, so `v[6:10]` picks the last five. The numbers 30.5 and 82.5 are $\bar{x}$ and $S_{xx}$ for these gestational ages.
 
 ```{r}
 #| label: three
@@ -54,16 +58,22 @@ tibble(sum_a = sum(a), sum_ax = sum(a * weeks),
 
 ## Three divisors for the variance
 
+**Reading the code:** `lm(grams ~ x)` fits the line and `resid()` gives its residuals. `map_dbl()` runs `one_sse()` once for each study. This takes a few seconds.
+
 ```{r}
 #| label: divisors
 n_infants <- 10
 x <- seq(26, 35, length.out = n_infants)
 
+# one study: simulate the data, fit the line, and add up the squared residuals
+one_sse <- function() {
+  grams <- -3200 + 170 * x + rnorm(n_infants, sd = 150)
+  fit <- lm(grams ~ x)
+  sum(resid(fit)^2)
+}
+
 tibble(study = 1:2000) |>
-  mutate(sse = map_dbl(study, \(i) {
-    grams <- -3200 + 170 * x + rnorm(n_infants, sd = 150)
-    sum(resid(lm(grams ~ x))^2)
-  })) |>
+  mutate(sse = map_dbl(study, \(i) one_sse())) |>
   summarise(truth = 150^2,
             divide_by_n = mean(sse / n_infants),
             divide_by_n_minus_1 = mean(sse / (n_infants - 1)),
@@ -74,17 +84,22 @@ tibble(study = 1:2000) |>
 
 ## Unequal variances
 
+**Reading the code:** `summary(lm(y ~ age))$coefficients` is a table with the slope in row 2, column 1 and its standard error in row 2, column 2. `map()` runs `one_fit()` 2,000 times, and `list_rbind()` stacks the one-row tables. `coverage` is the proportion of studies whose 95% confidence interval contains the true slope, 0.6.
+
 ```{r}
 #| label: hetero
 age <- 20 + 60 * seq(0, 1, length.out = 60)^2.5
 sd_age <- 3 + 0.4 * (age - 20)
 
-simulate_fit <- \(error_sd, studies = 2000) {
-  map(1:studies, \(i) {
-    y <- 90 + 0.6 * age + rnorm(60, sd = error_sd)
-    fit <- summary(lm(y ~ age))$coefficients
-    tibble(slope = fit[2, 1], se = fit[2, 2])
-  }) |>
+# one study: simulate the data, fit the line, and keep the slope and its standard error
+one_fit <- function(error_sd) {
+  y <- 90 + 0.6 * age + rnorm(60, sd = error_sd)
+  fit <- summary(lm(y ~ age))$coefficients
+  tibble(slope = fit[2, 1], se = fit[2, 2])
+}
+
+simulate_fit <- function(error_sd, studies = 2000) {
+  map(1:studies, \(i) one_fit(error_sd)) |>
     list_rbind() |>
     summarise(mean_slope = mean(slope), true_SD = sd(slope), average_SE = mean(se),
               coverage = mean(abs(slope - 0.6) < qt(0.975, 58) * se))
@@ -108,6 +123,8 @@ study_b <- tibble(x = dose, y = 5 + 2 * dose + rnorm(80, sd = 0.35 * dose))
 study_c <- tibble(x = dose, clinic = rep(1:8, each = 10),
                   y = 3 + 0.4 * dose + rep(rnorm(8, sd = 1.6), each = 10) + rnorm(80, sd = 0.5))
 ```
+
+In the next chunk, `resid(my_fit)` gives the residuals, and `mutate()` adds them to the table so that we can plot them.
 
 ```{r}
 #| label: activity-plot

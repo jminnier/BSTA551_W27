@@ -309,6 +309,21 @@ window.Quarto = {
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>          <span class="fl">9.8</span>, <span class="fl">3.7</span>, <span class="fl">6.1</span>, <span class="fl">15.9</span>, <span class="fl">2.2</span>, <span class="fl">4.9</span>, <span class="fl">31.4</span>, <span class="fl">5.6</span>, <span class="fl">3.3</span>, <span class="fl">10.6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Part a.</strong> Calculate the method of moments estimates of <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\lambda\)</span>. Use them as starting values to find the MLEs with <code>optim()</code>.</p>
+<p>You can start from this code, which follows the gamma example in the Module 10 R file. Load the tidyverse first with <code>library(tidyverse)</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># replace NA with the negative log-likelihood</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># par[1] is the shape and par[2] is the rate</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>nll_gamma <span class="ot">&lt;-</span> <span class="cf">function</span>(par, x) {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="cn">NA</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># replace each NA with your method of moments estimate</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">shape =</span> <span class="cn">NA</span>, <span class="at">rate =</span> <span class="cn">NA</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># when both are filled in, run these two lines</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># fit &lt;- optim(par = start, fn = nll_gamma, x = cost)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># fit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p><strong>Part b.</strong> Check your answer to part a in two ways: fit the model again from a different starting point, and plot the fitted density over a histogram of the data. Describe what each check shows.</p>
 <p><strong>Part c.</strong> A hospital administrator asks what proportion of stays cost more than $20,000. Give three estimates: from the MLEs, from the method of moments estimates and from the sample proportion. Which would you report? Explain your choice in two or three sentences without formulas.</p>
 </section>
@@ -319,6 +334,22 @@ window.Quarto = {
 <p><strong>Part b.</strong> Suppose the failure times had been recorded. A colleague suggests a simpler estimate of <span class="math inline">\(\lambda\)</span>: take the mean lifetime <span class="math inline">\(\bar{x}_f\)</span> of only the components that failed in the first 24 hours, and use <span class="math inline">\(1/\bar{x}_f\)</span>. Before you simulate, write down whether you expect this estimate to be too high, too low or about right, and why.</p>
 <p><strong>Part c.</strong> Simulate 5,000 experiments with 20 components and a true rate of <span class="math inline">\(\lambda = 0.012\)</span> per hour. In each one, calculate the estimate from part a and the colleague’s estimate. Compare the average of each with 0.012. Was your prediction correct? If not, what did you overlook?</p>
 <p><em>Hint:</em> <code>x &lt;- rexp(20, 0.012)</code> simulates one experiment, <code>sum(x &gt; 24)</code> counts the survivors, and <code>mean(x[x &lt;= 24])</code> is <span class="math inline">\(\bar{x}_f\)</span>. In a few experiments nothing fails, so use <code>na.rm = TRUE</code> when you average.</p>
+<p>You can start from this code. Each row is one experiment, and <code>map()</code> keeps all 20 lifetimes in the column <code>x</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">551</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># replace each NA with a formula that uses the columns above it</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>experiments <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">experiment =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">x =</span> <span class="fu">map</span>(experiment, \(i) <span class="fu">rexp</span>(<span class="dv">20</span>, <span class="at">rate =</span> <span class="fl">0.012</span>)),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">survivors =</span> <span class="fu">map_dbl</span>(x, \(v) <span class="fu">sum</span>(v <span class="sc">&gt;</span> <span class="dv">24</span>)),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">mean_failed =</span> <span class="fu">map_dbl</span>(x, \(v) <span class="fu">mean</span>(v[v <span class="sc">&lt;=</span> <span class="dv">24</span>])),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">part_a =</span> <span class="cn">NA</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">colleague =</span> <span class="cn">NA</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>experiments <span class="sc">|&gt;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">part_a =</span> <span class="fu">mean</span>(part_a, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>            <span class="at">colleague =</span> <span class="fu">mean</span>(colleague, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 
 
 </section>

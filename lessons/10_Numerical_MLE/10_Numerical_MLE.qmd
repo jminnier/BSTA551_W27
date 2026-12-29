@@ -411,9 +411,10 @@ time     <- c(2.1, 3.3, 4.5, 7.8, 10.2, 12, 12, 12)
 infected <- c(1, 1, 1, 1, 1, 0, 0, 0)
 
 loglik_cens <- function(lambda) {
-  sum(if_else(infected == 1,
-              dexp(time, rate = lambda, log = TRUE),                        # density
-              pexp(time, rate = lambda, lower.tail = FALSE, log.p = TRUE))) # P(T > t)
+  log_density  <- dexp(time, rate = lambda, log = TRUE)
+  # log P(T > t)
+  log_survival <- pexp(time, rate = lambda, lower.tail = FALSE, log.p = TRUE)
+  sum(if_else(infected == 1, log_density, log_survival))
 }
 
 optimize(loglik_cens, interval = c(0.001, 1), maximum = TRUE)$maximum

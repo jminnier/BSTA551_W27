@@ -529,14 +529,16 @@ Jessica Minnier
 <h2>Simulation: three divisors</h2>
 <p>Ten infants per study, with a true variance of <span class="math inline">\(150^2 = 22{,}500\)</span>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">tibble</span>(<span class="at">study =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5000</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a></a>  <span class="fu">mutate</span>(<span class="at">sse =</span> <span class="fu">map_dbl</span>(study, \(i) {</span>
-<span id="cb3-3"><a></a>    grams <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">3200</span> <span class="sc">+</span> <span class="dv">170</span> <span class="sc">*</span> weeks <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">10</span>, <span class="at">sd =</span> <span class="dv">150</span>)</span>
-<span id="cb3-4"><a></a>    <span class="fu">sum</span>(<span class="fu">resid</span>(<span class="fu">lm</span>(grams <span class="sc">~</span> weeks))<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb3-5"><a></a>  })) <span class="sc">|&gt;</span></span>
-<span id="cb3-6"><a></a>  <span class="fu">summarise</span>(<span class="st">`</span><span class="at">SSE / n</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(sse <span class="sc">/</span> <span class="dv">10</span>),</span>
-<span id="cb3-7"><a></a>            <span class="st">`</span><span class="at">SSE / (n - 1)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(sse <span class="sc">/</span> <span class="dv">9</span>),</span>
-<span id="cb3-8"><a></a>            <span class="st">`</span><span class="at">SSE / (n - 2)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(sse <span class="sc">/</span> <span class="dv">8</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>one_sse <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb3-2"><a></a>  grams <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">3200</span> <span class="sc">+</span> <span class="dv">170</span> <span class="sc">*</span> weeks <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">10</span>, <span class="at">sd =</span> <span class="dv">150</span>)</span>
+<span id="cb3-3"><a></a>  <span class="fu">sum</span>(<span class="fu">resid</span>(<span class="fu">lm</span>(grams <span class="sc">~</span> weeks))<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-4"><a></a>}</span>
+<span id="cb3-5"><a></a></span>
+<span id="cb3-6"><a></a><span class="fu">tibble</span>(<span class="at">study =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a></a>  <span class="fu">mutate</span>(<span class="at">sse =</span> <span class="fu">map_dbl</span>(study, \(i) <span class="fu">one_sse</span>())) <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a></a>  <span class="fu">summarise</span>(<span class="st">`</span><span class="at">SSE / n</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(sse <span class="sc">/</span> <span class="dv">10</span>),</span>
+<span id="cb3-9"><a></a>            <span class="st">`</span><span class="at">SSE / (n - 1)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(sse <span class="sc">/</span> <span class="dv">9</span>),</span>
+<span id="cb3-10"><a></a>            <span class="st">`</span><span class="at">SSE / (n - 2)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(sse <span class="sc">/</span> <span class="dv">8</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 3
   `SSE / n` `SSE / (n - 1)` `SSE / (n - 2)`
@@ -582,13 +584,13 @@ Jessica Minnier
 <section id="simulation-unequal-variances" class="slide level2">
 <h2>Simulation: unequal variances</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>hetero <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">study =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2000</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-2"><a></a>  <span class="fu">mutate</span>(<span class="at">result =</span> <span class="fu">map</span>(study, \(i) {</span>
-<span id="cb6-3"><a></a>    y <span class="ot">&lt;-</span> <span class="dv">90</span> <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> age <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="at">sd =</span> sd_age)</span>
-<span id="cb6-4"><a></a>    fit <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(y <span class="sc">~</span> age))<span class="sc">$</span>coefficients</span>
-<span id="cb6-5"><a></a>    <span class="fu">tibble</span>(<span class="at">slope =</span> fit[<span class="dv">2</span>, <span class="dv">1</span>], <span class="at">se =</span> fit[<span class="dv">2</span>, <span class="dv">2</span>])</span>
-<span id="cb6-6"><a></a>  })) <span class="sc">|&gt;</span></span>
-<span id="cb6-7"><a></a>  <span class="fu">unnest</span>(result)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>one_fit <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb6-2"><a></a>  y <span class="ot">&lt;-</span> <span class="dv">90</span> <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> age <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="at">sd =</span> sd_age)</span>
+<span id="cb6-3"><a></a>  fit <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(y <span class="sc">~</span> age))<span class="sc">$</span>coefficients</span>
+<span id="cb6-4"><a></a>  <span class="fu">tibble</span>(<span class="at">slope =</span> fit[<span class="dv">2</span>, <span class="dv">1</span>], <span class="at">se =</span> fit[<span class="dv">2</span>, <span class="dv">2</span>])</span>
+<span id="cb6-5"><a></a>}</span>
+<span id="cb6-6"><a></a>hetero <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2000</span>, \(i) <span class="fu">one_fit</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a></a>  <span class="fu">list_rbind</span>()</span>
 <span id="cb6-8"><a></a></span>
 <span id="cb6-9"><a></a>hetero <span class="sc">|&gt;</span></span>
 <span id="cb6-10"><a></a>  <span class="fu">summarise</span>(<span class="at">mean_slope =</span> <span class="fu">mean</span>(slope), <span class="at">true_SD =</span> <span class="fu">sd</span>(slope), <span class="at">average_SE =</span> <span class="fu">mean</span>(se),</span>

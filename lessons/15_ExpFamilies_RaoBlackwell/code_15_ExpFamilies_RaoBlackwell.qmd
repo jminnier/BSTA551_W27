@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -20,6 +22,8 @@ theme_set(theme_minimal(base_size = 14))
 ## Conditional expectation with `group_by()`
 
 $T$ is the number of risk factors, and $U$ is systolic blood pressure.
+
+**Reading the code:** `n()` is the number of rows, so `rnorm(n(), ...)` draws one blood pressure for each patient, with a mean that depends on that patient's `t`. `group_by(t)` and `summarise()` then give the mean and variance of `u` among patients with the same number of risk factors.
 
 ```{r}
 #| label: condexp
@@ -34,6 +38,8 @@ by_t
 ```
 
 The laws of total expectation and total variance, using the four groups:
+
+**Reading the code:** `p` is the proportion of patients in each group. `sum(p * mean_u)` is the average of the group means, weighted by these proportions.
 
 ```{r}
 #| label: total-laws
@@ -51,6 +57,8 @@ bp |> summarise(mean = mean(u), variance = var(u))
 
 ## Rao-Blackwell for the probability of no reactions
 
+**Reading the code:** `reactions[1] == 0` asks whether the first patient had no reactions, and `as.numeric()` turns `TRUE` into 1 and `FALSE` into 0.
+
 ```{r}
 #| label: one-dataset
 reactions <- c(0, 2, 1, 3, 0, 2, 1, 1, 4, 1)
@@ -61,7 +69,7 @@ tibble(first_patient = as.numeric(reactions[1] == 0),
        mle = exp(-mean(reactions)))
 ```
 
-$E(U \mid T = t)$ by simulation, compared with the formula $(1 - 1/n)^t$:
+$E(U \mid T = t)$ by simulation, compared with the formula $(1 - 1/n)^t$. Each row is one study, `map()` keeps the counts for its 10 patients, and `map_dbl()` calculates one number from them (`v` holds the 10 counts). The last line keeps only the totals that came up in more than 500 studies.
 
 ```{r}
 #| label: conditional
@@ -97,18 +105,22 @@ studies |>
 
 Run the chunk for your group, then type your formula for $E(U \mid \sum T(X_i) = t)$ where it says `NA`. Each study has 5 observations.
 
+**Reading the code:** `draw()` is a function with nothing in the parentheses, because it always draws the same kind of sample: the 5 values of $T(X_i)$ in one study. Run only the line for your group.
+
 ```{r}
 #| label: activity-data
 #| eval: false
 # Group A: T(x) = x, two phases of therapy with rate 0.5 per week
-draw <- \() rgamma(5, shape = 2, rate = 0.5)
+draw <- function() rgamma(5, shape = 2, rate = 0.5)
 
 # Group B: T(x) = x, monthly visits attended out of 12
-draw <- \() rbinom(5, size = 12, prob = 0.7)
+draw <- function() rbinom(5, size = 12, prob = 0.7)
 
 # Group C: T(x) = x^2, instrument error with SD 2
-draw <- \() rnorm(5, mean = 0, sd = 2)^2
+draw <- function() rnorm(5, mean = 0, sd = 2)^2
 ```
+
+In the next chunk, `ntile(total, 8)` sorts the studies by their total and splits them into 8 groups of equal size. The totals within a group are close to each other, so the mean of `u` in the group is close to $E(U \mid \sum T(X_i) = t)$.
 
 ```{r}
 #| label: activity-check

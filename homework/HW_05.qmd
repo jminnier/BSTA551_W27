@@ -60,6 +60,29 @@ The number of infections per patient in a year is modeled as Poisson$(\mu)$. We 
 
 **Part c.** Now compare four estimators by simulation: $U$, the proportion of patients with exactly one infection, $U^*$, and the MLE. **Before you simulate,** write down which ones you expect to be unbiased, and the order you expect for their standard deviations. Then simulate 10,000 studies with $n = 12$ and $\mu = 0.8$. Make a table with the mean, SD and root mean squared error of each estimator. Compare the results with your predictions.
 
+You can start from this code, which follows the simulation in the Module 15 R file. Load the tidyverse first with `library(tidyverse)`.
+
+```{r}
+#| eval: false
+set.seed(551)
+
+# x holds the 12 counts from one study, and total is their sum
+# replace each NA with one of the other three estimators
+infections <- tibble(study = 1:10000) |>
+  mutate(x = map(study, \(i) rpois(12, lambda = 0.8)),
+         total = map_dbl(x, sum),
+         first_patient = map_dbl(x, \(v) as.numeric(v[1] == 1)),
+         proportion = NA,
+         rao_blackwell = NA,
+         mle = NA)
+
+infections |>
+  select(first_patient, proportion, rao_blackwell, mle) |>
+  pivot_longer(everything(), names_to = "estimator", values_to = "estimate") |>
+  group_by(estimator) |>
+  summarise(mean = mean(estimate))    # add the SD and the root mean squared error
+```
+
 ### Problem 3: A line through the origin (Module 17; Devore Exercise 12.28)
 
 The concentration of a drug in the blood ($Y$) is measured in $n$ patients shortly after they receive a dose ($x$). A patient who receives no drug has a concentration of zero, so the investigator uses a model without an intercept:
@@ -87,8 +110,19 @@ A study will measure the effect of a drug on heart rate at doses between 10 and 
 
 ```{r}
 #| eval: false
-# One study, as a starting point
+set.seed(551)
 x <- rep(c(10, 30, 50), times = c(16, 4, 4))
-y <- 5 + 0.4 * x + rnorm(24, mean = 0, sd = 0.3 * x)
-summary(lm(y ~ x))$coefficients   # row 2: slope and its standard error
+
+# one study: the coefficients have the slope and its standard error in row 2
+one_study <- function() {
+  y <- 5 + 0.4 * x + rnorm(24, mean = 0, sd = 0.3 * x)
+  coefs <- summary(lm(y ~ x))$coefficients
+  tibble(slope = coefs[2, 1], se = coefs[2, 2])
+}
+one_study()
+
+# 2,000 studies, one row each. Next, summarise the two columns
+set.seed(551)
+studies <- map(1:2000, \(i) one_study()) |>
+  list_rbind()
 ```

@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -31,18 +33,21 @@ c(lambda_hat = lambda_hat, se = se_lambda)
 
 ## Sampling distribution of the MLE
 
-`sim_mle()` simulates `B` studies and returns the MLE from each one. You give it a function that generates data, a function that calculates the MLE, and the sample size.
+`sim_mle()` simulates `B` studies for each sample size and returns the MLE from each one. You give it a function that draws the data, a function that calculates the MLE, and the sample sizes.
+
+**Reading the code:** `expand_grid()` makes `B` rows for each sample size, and `map_dbl(n, \(size) ...)` simulates one study of that size in each row, as in Module 02. `calc_mle(draw_sample(size))` works from the inside out: draw the data, and then calculate the MLE.
 
 ```{r}
-sim_mle <- function(rgen, mle, size, B = 5000) {
-  tibble(rep = 1:B) |>
-    mutate(theta_hat = map_dbl(rep, \(r) mle(rgen(size))), n = size)
+sim_mle <- function(draw_sample, calc_mle, sizes, B = 5000) {
+  expand_grid(n = sizes, rep = 1:B) |>
+    mutate(theta_hat = map_dbl(n, \(size) calc_mle(draw_sample(size))))
 }
 
 lambda <- 0.07
-exp_sims <- map(c(5, 20, 100),
-                \(m) sim_mle(\(k) rexp(k, rate = lambda), \(x) 1 / mean(x), m)) |>
-  list_rbind()
+draw_exp <- function(size) rexp(size, rate = lambda)
+mle_exp <- function(x) 1 / mean(x)
+
+exp_sims <- sim_mle(draw_exp, mle_exp, sizes = c(5, 20, 100))
 
 exp_sims |>
   group_by(n) |>
@@ -60,9 +65,11 @@ ggplot(exp_sims, aes(x = theta_hat)) +
 
 ## Delta method: 12-month readmission-free probability
 
+**Reading the code:** `g()` and `g_prime()` are functions we wrote for the transformation and its derivative. `abs()` takes the absolute value, because a standard error is never negative.
+
 ```{r}
-g <- \(l) exp(-12 * l)
-g_prime <- \(l) -12 * exp(-12 * l)
+g <- function(l) exp(-12 * l)
+g_prime <- function(l) -12 * exp(-12 * l)   # the derivative of g
 
 c(S12_hat = g(lambda_hat), se = abs(g_prime(lambda_hat)) * se_lambda)
 
@@ -78,6 +85,8 @@ exp_sims |>
 
 ## Delta method: log odds of response
 
+**Reading the code:** `glm()` with `family = binomial` fits a logistic regression. `response ~ 1` means a model with only an intercept. You do not need to know more about `glm()` for this course.
+
 ```{r}
 x <- 45
 m <- 120
@@ -85,7 +94,8 @@ p_hat <- x / m
 c(log_odds = log(p_hat / (1 - p_hat)), se = sqrt(1 / x + 1 / (m - x)))
 
 # logistic regression with only an intercept gives the same two numbers
-fit <- glm(c(rep(1, x), rep(0, m - x)) ~ 1, family = binomial)
+response <- c(rep(1, x), rep(0, m - x))   # 1 for the 45 responders, 0 for the other 75
+fit <- glm(response ~ 1, family = binomial)
 summary(fit)$coefficients
 ```
 
@@ -93,10 +103,11 @@ summary(fit)$coefficients
 
 Write down your guess, then run the chunk for your group.
 
+**Reading the code:** you do not need to change `qq_by_n()`. It uses `sim_mle()` to simulate 1,000 studies for each sample size, and draws a Normal quantile plot for each one. After `group_by(n)`, `mutate()` uses the mean and SD of each sample size separately.
+
 ```{r}
-qq_by_n <- function(rgen, mle, sizes = c(10, 30, 100, 300)) {
-  map(sizes, \(m) sim_mle(rgen, mle, m, B = 1000)) |>
-    list_rbind() |>
+qq_by_n <- function(draw_sample, calc_mle, sizes = c(10, 30, 100, 300)) {
+  sim_mle(draw_sample, calc_mle, sizes, B = 1000) |>
     group_by(n) |>
     mutate(z = (theta_hat - mean(theta_hat)) / sd(theta_hat)) |>   # same scale in every panel
     ungroup() |>
@@ -114,7 +125,9 @@ qq_by_n <- function(rgen, mle, sizes = c(10, 30, 100, 300)) {
 #| fig-width: 10
 #| fig-height: 3.5
 rate_A <- 0.07
-qq_by_n(\(k) rexp(k, rate = rate_A), \(x) 1 / mean(x))
+draw_A <- function(size) rexp(size, rate = rate_A)
+mle_A <- function(x) 1 / mean(x)
+qq_by_n(draw_A, mle_A)
 ```
 
 ### Group B: Poisson
@@ -123,7 +136,9 @@ qq_by_n(\(k) rexp(k, rate = rate_A), \(x) 1 / mean(x))
 #| fig-width: 10
 #| fig-height: 3.5
 lambda_B <- 0.5
-qq_by_n(\(k) rpois(k, lambda = lambda_B), \(x) mean(x))
+draw_B <- function(size) rpois(size, lambda = lambda_B)
+mle_B <- function(x) mean(x)
+qq_by_n(draw_B, mle_B)
 ```
 
 ### Group C: Bernoulli
@@ -132,7 +147,9 @@ qq_by_n(\(k) rpois(k, lambda = lambda_B), \(x) mean(x))
 #| fig-width: 10
 #| fig-height: 3.5
 p_C <- 0.05
-qq_by_n(\(k) rbinom(k, size = 1, prob = p_C), \(x) mean(x))
+draw_C <- function(n_patients) rbinom(n_patients, size = 1, prob = p_C)
+mle_C <- function(x) mean(x)
+qq_by_n(draw_C, mle_C)
 ```
 
 **Try it:** change the true value for your group (for example `rate_A <- 0.5`, `lambda_B <- 5` or `p_C <- 0.3`). Does the sample size you need change?

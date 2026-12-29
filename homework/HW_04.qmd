@@ -81,4 +81,19 @@ Times to readmission are Exponential with a true rate of $\lambda = 0.07$ per mo
 
 **Part c.** Make a histogram of $\hat{S}(12)$ and another of $\hat{S}(48)$. A colleague wants to report "estimate plus or minus two standard errors" for both. What would you tell them?
 
-*Hint:* `lambda_hat <- replicate(10000, 1 / mean(rexp(10, rate = 0.07)))` gives the MLE from each study.
+You can start from this code for part b. Each row is one study, and `lambda_hat` is its MLE. Load the tidyverse first with `library(tidyverse)`.
+
+```{r}
+#| eval: false
+set.seed(551)
+
+# replace each NA with the estimate of S(12) or S(48) from lambda_hat
+studies <- tibble(study = 1:10000) |>
+  mutate(lambda_hat = map_dbl(study, \(i) 1 / mean(rexp(10, rate = 0.07))),
+         S12_hat = NA,
+         S48_hat = NA)
+
+studies |>
+  summarise(sd_S12 = sd(S12_hat),
+            sd_S48 = sd(S48_hat))
+```

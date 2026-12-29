@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -18,6 +20,8 @@ theme_set(theme_minimal(base_size = 14))
 ```
 
 ## Birth weight and gestational age
+
+**Reading the code:** `geom_smooth(method = "lm")` adds the least squares line to the plot, and `se = FALSE` leaves out the shaded band.
 
 ```{r}
 #| label: births
@@ -31,6 +35,8 @@ ggplot(births, aes(x = weeks, y = grams)) +
 ```
 
 The formulas, and the same numbers from `lm()`:
+
+**Reading the code:** `lm(grams ~ weeks, data = births)` fits a line, as in BSTA 512. The outcome goes to the left of `~` and the predictor to the right. `coef()` gives the intercept and slope.
 
 ```{r}
 #| label: by-hand
@@ -48,9 +54,11 @@ coef(births_fit)
 
 ## The sum of squares for other lines
 
+**Reading the code:** `births$grams` is the column `grams` from the table `births`. `sse()` returns the sum of squared residuals for any intercept `b0` and slope `b1` that you give it.
+
 ```{r}
 #| label: sse
-sse <- \(b0, b1) sum((births$grams - b0 - b1 * births$weeks)^2)
+sse <- function(b0, b1) sum((births$grams - b0 - b1 * births$weeks)^2)
 sse(-3409.03, 176.79)
 sse(-3400, 175)
 ```
@@ -70,6 +78,8 @@ births |> summarise(sum_w = sum(w), sum_wx = sum(w * weeks), slope = sum(w * gra
 
 ## Two ways to write the standard error
 
+**Reading the code:** `summary(births_fit)$sigma` is the residual standard error. `summary(births_fit)$coefficients` is a table, and `["weeks", "Std. Error"]` picks the number in that row and column.
+
 ```{r}
 #| label: two-se
 births |>
@@ -81,21 +91,29 @@ births |>
 
 ## Three designs
 
+**Reading the code:** `x` holds the gestational ages in a design. `map_dbl(1:4000, \(i) one_slope(x))` runs `one_slope()` 4,000 times and keeps the slopes. `seq(29, 32, length.out = 10)` makes 10 evenly spaced values, and `rep(c(26, 35), each = 5)` makes five 26s and then five 35s. `bind_rows()` puts the three results in one table.
+
 ```{r}
 #| label: designs
-simulate_slopes <- \(x, sigma = 150, studies = 4000) {
-  map_dbl(1:studies, \(i) {
-    y <- -3200 + 170 * x + rnorm(length(x), sd = sigma)
-    sum((x - mean(x)) * y) / sum((x - mean(x))^2)
-  })
+# one study: simulate the birth weights and calculate the slope
+one_slope <- function(x) {
+  y <- -3200 + 170 * x + rnorm(length(x), sd = 150)
+  sum((x - mean(x)) * y) / sum((x - mean(x))^2)
 }
 
-list(middle = seq(29, 32, length.out = 10),
-     even = 26:35,
-     ends = rep(c(26, 35), each = 5)) |>
-  map(\(x) tibble(mean = mean(simulate_slopes(x)), simulated_SD = sd(simulate_slopes(x)),
-                  formula = 150 / sqrt(sum((x - mean(x))^2)))) |>
-  list_rbind(names_to = "design")
+# 4,000 studies with the same design
+simulate_slopes <- function(x) map_dbl(1:4000, \(i) one_slope(x))
+
+check_design <- function(design, x) {
+  tibble(design = design,
+         mean = mean(simulate_slopes(x)),
+         simulated_SD = sd(simulate_slopes(x)),
+         formula = 150 / sqrt(sum((x - mean(x))^2)))
+}
+
+bind_rows(check_design("middle", seq(29, 32, length.out = 10)),
+          check_design("even", 26:35),
+          check_design("ends", rep(c(26, 35), each = 5)))
 ```
 
 **Try it:** make up your own design with 10 infants between 26 and 35 weeks. Can you find one with a smaller standard error than `ends`?
@@ -110,6 +128,8 @@ sbp <- tibble(age = round(seq(30, 80, length.out = 40)),
 sbp_fit <- lm(sbp ~ age, data = sbp)
 summary(sbp_fit)
 ```
+
+`resid()` gives the residuals from the fitted line. `as.data.frame()` is only there to print more digits.
 
 ```{r}
 #| label: activity-numbers

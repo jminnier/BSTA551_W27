@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -28,6 +30,8 @@ optimize(lik, interval = c(0.5, 5))
 **Try it:** correct the code so that it returns the MLE.
 
 ## Fitting a gamma model with `optim()`
+
+**Reading the code:** `optim()` looks for the parameter values that make a function as small as possible, so we give it the **negative** log-likelihood. `par` has the starting values and `fn` is the function. Anything else, here `x = recovery`, is passed on to `fn`. In the output, `fit$par` has the estimates, `fit$value` is the smallest value that it found, and `fit$convergence` is 0 when `optim()` reports success.
 
 ```{r}
 recovery <- c(4.2, 6.8, 5.1, 8.3, 7.2, 4.9, 6.1, 9.5, 5.7, 7.8, 6.4, 8.1, 5.3,
@@ -51,6 +55,8 @@ fit
 
 ## Keeping the parameters positive
 
+**Reading the code:** `optim()` now searches over the logs of the two parameters, which can be any number. `exp()` turns them back into a positive shape and rate, inside the function and again at the end.
+
 ```{r}
 nll_log <- function(log_par, x) nll_gamma(exp(log_par), x)
 fit_log <- optim(par = log(start), fn = nll_log, x = recovery)
@@ -58,6 +64,8 @@ exp(fit_log$par)
 ```
 
 ## Starting values
+
+**Reading the code:** `rbind()` stacks the two results as rows, so that we can compare them. The columns are the shape, the scale, the negative log-likelihood and the convergence code.
 
 ```{r}
 mice <- c(152, 115, 109, 94, 88, 137, 152, 77, 160, 165,
@@ -77,6 +85,8 @@ rbind(good = c(good$par, good$value, good$convergence),
 
 ## Comparing the two gamma fits
 
+**Reading the code:** `start["shape"]` picks a value by its name, and `fit$par[1]` picks the first one. `pivot_longer(-x, ...)` stacks the two density columns so that ggplot can draw one curve for each method. The histogram uses a different table, given by `data =`.
+
 ```{r}
 tibble(x = seq(0.01, 13, by = 0.02)) |>
   mutate(moments = dgamma(x, start["shape"], start["rate"]),
@@ -95,13 +105,16 @@ c(moments = 1 - pgamma(10, start["shape"], start["rate"]),
 
 This takes a few seconds.
 
+**Reading the code:** `one_study()` simulates one study and returns a table with one row and two estimates. `map()` runs it 2,000 times and keeps all of the small tables, and `list_rbind()` stacks them into one table with 2,000 rows. In `pivot_longer()`, `everything()` means all of the columns.
+
 ```{r}
 one_study <- function(n, shape, rate) {
   x <- rgamma(n, shape = shape, rate = rate)
   m <- mean(x)
   v <- mean(x^2) - m^2
-  mle <- exp(optim(log(c(m^2 / v, m / v)), nll_log, x = x)$par)
-  tibble(moments = m^2 / v, mle = mle[1])
+  start <- c(m^2 / v, m / v)                               # method of moments estimates
+  fit <- optim(par = log(start), fn = nll_log, x = x)
+  tibble(moments = start[1], mle = exp(fit$par[1]))        # the two estimates of the shape
 }
 
 true_shape <- 0.5
@@ -117,6 +130,8 @@ sims |>
 **Try it:** set `true_shape <- 5`, which is much less skewed. Is the MLE still clearly better?
 
 ## Functions that do this for you
+
+**Reading the code:** `MASS::fitdistr()` uses the function `fitdistr()` from the MASS package without loading the whole package. MASS comes with R.
 
 ```{r}
 MASS::fitdistr(recovery, "gamma")
@@ -141,6 +156,8 @@ ventilator <- c(0.4, 1.2, 0.3, 6.5, 2.1, 0.8, 14.2, 3.7, 0.6, 1.9,
 y <- readmit   # change this to your group's data
 ```
 
+`par[1]` and `par[2]` are the first and second numbers in `par`, as in `nll_gamma()` above.
+
 **1. Fit the model.** Replace `NA` with the negative log-likelihood, using `dweibull()`. Then change `eval` to `true` in the next chunk, or run it line by line.
 
 ```{r}
@@ -163,7 +180,7 @@ fit2 <- optim(par = c(10, 1), fn = nll_weibull, x = y)
 fit2
 ```
 
-**3. Plot the fitted density** over a histogram.
+**3. Plot the fitted density** over a histogram. `stat_function()` draws the curve of any function of one variable.
 
 ```{r}
 #| eval: false
@@ -175,14 +192,16 @@ ggplot(tibble(y), aes(x = y)) +
 
 ## If time: censored data
 
+**Reading the code:** `if_else(infected == 1, a, b)` goes through the patients and uses `a` for those who had an infection and `b` for those who did not. `lower.tail = FALSE` gives $P(T > t)$ instead of $P(T \le t)$, and `log.p = TRUE` gives its log.
+
 ```{r}
 time     <- c(2.1, 3.3, 4.5, 7.8, 10.2, 12, 12, 12)
 infected <- c(1, 1, 1, 1, 1, 0, 0, 0)
 
 loglik_cens <- function(lambda) {
-  sum(if_else(infected == 1,
-              dexp(time, rate = lambda, log = TRUE),                        # density
-              pexp(time, rate = lambda, lower.tail = FALSE, log.p = TRUE))) # P(T > t)
+  log_density  <- dexp(time, rate = lambda, log = TRUE)
+  log_survival <- pexp(time, rate = lambda, lower.tail = FALSE, log.p = TRUE)   # log P(T > t)
+  sum(if_else(infected == 1, log_density, log_survival))
 }
 
 optimize(loglik_cens, interval = c(0.001, 1), maximum = TRUE)$maximum

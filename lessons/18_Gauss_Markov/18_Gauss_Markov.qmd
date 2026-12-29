@@ -265,11 +265,13 @@ Ten infants per study, with a true variance of $150^2 = 22{,}500$.
 
 ```{r}
 #| label: divisors
+one_sse <- function() {
+  grams <- -3200 + 170 * weeks + rnorm(10, sd = 150)
+  sum(resid(lm(grams ~ weeks))^2)
+}
+
 tibble(study = 1:5000) |>
-  mutate(sse = map_dbl(study, \(i) {
-    grams <- -3200 + 170 * weeks + rnorm(10, sd = 150)
-    sum(resid(lm(grams ~ weeks))^2)
-  })) |>
+  mutate(sse = map_dbl(study, \(i) one_sse())) |>
   summarise(`SSE / n` = mean(sse / 10),
             `SSE / (n - 1)` = mean(sse / 9),
             `SSE / (n - 2)` = mean(sse / 8))
@@ -312,13 +314,13 @@ The true relationship is a line with slope 0.6, but blood pressure varies much m
 
 ```{r}
 #| label: hetero-sim
-hetero <- tibble(study = 1:2000) |>
-  mutate(result = map(study, \(i) {
-    y <- 90 + 0.6 * age + rnorm(60, sd = sd_age)
-    fit <- summary(lm(y ~ age))$coefficients
-    tibble(slope = fit[2, 1], se = fit[2, 2])
-  })) |>
-  unnest(result)
+one_fit <- function() {
+  y <- 90 + 0.6 * age + rnorm(60, sd = sd_age)
+  fit <- summary(lm(y ~ age))$coefficients
+  tibble(slope = fit[2, 1], se = fit[2, 2])
+}
+hetero <- map(1:2000, \(i) one_fit()) |>
+  list_rbind()
 
 hetero |>
   summarise(mean_slope = mean(slope), true_SD = sd(slope), average_SE = mean(se),

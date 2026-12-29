@@ -696,12 +696,13 @@ Jessica Minnier
 <span id="cb16-2"><a></a>infected <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
 <span id="cb16-3"><a></a></span>
 <span id="cb16-4"><a></a>loglik_cens <span class="ot">&lt;-</span> <span class="cf">function</span>(lambda) {</span>
-<span id="cb16-5"><a></a>  <span class="fu">sum</span>(<span class="fu">if_else</span>(infected <span class="sc">==</span> <span class="dv">1</span>,</span>
-<span id="cb16-6"><a></a>              <span class="fu">dexp</span>(time, <span class="at">rate =</span> lambda, <span class="at">log =</span> <span class="cn">TRUE</span>),                        <span class="co"># density</span></span>
-<span id="cb16-7"><a></a>              <span class="fu">pexp</span>(time, <span class="at">rate =</span> lambda, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>, <span class="at">log.p =</span> <span class="cn">TRUE</span>))) <span class="co"># P(T &gt; t)</span></span>
-<span id="cb16-8"><a></a>}</span>
-<span id="cb16-9"><a></a></span>
-<span id="cb16-10"><a></a><span class="fu">optimize</span>(loglik_cens, <span class="at">interval =</span> <span class="fu">c</span>(<span class="fl">0.001</span>, <span class="dv">1</span>), <span class="at">maximum =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>maximum</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-5"><a></a>  log_density  <span class="ot">&lt;-</span> <span class="fu">dexp</span>(time, <span class="at">rate =</span> lambda, <span class="at">log =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-6"><a></a>  <span class="co"># log P(T &gt; t)</span></span>
+<span id="cb16-7"><a></a>  log_survival <span class="ot">&lt;-</span> <span class="fu">pexp</span>(time, <span class="at">rate =</span> lambda, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>, <span class="at">log.p =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-8"><a></a>  <span class="fu">sum</span>(<span class="fu">if_else</span>(infected <span class="sc">==</span> <span class="dv">1</span>, log_density, log_survival))</span>
+<span id="cb16-9"><a></a>}</span>
+<span id="cb16-10"><a></a></span>
+<span id="cb16-11"><a></a><span class="fu">optimize</span>(loglik_cens, <span class="at">interval =</span> <span class="fu">c</span>(<span class="fl">0.001</span>, <span class="dv">1</span>), <span class="at">maximum =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>maximum</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.07824185</code></pre>
 </div>

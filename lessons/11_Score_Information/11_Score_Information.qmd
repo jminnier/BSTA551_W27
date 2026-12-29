@@ -306,8 +306,9 @@ $$SE(\hat{\lambda}) = \frac{1}{\sqrt{nI(\lambda)}} = \sqrt{\frac{\lambda}{n}} \l
 
 ```{r}
 #| label: planning-check
-rates <- replicate(10000, mean(rpois(50, lambda = 2)))
-sd(rates)
+planning <- tibble(study = 1:10000) |>
+  mutate(rate_hat = map_dbl(study, \(i) mean(rpois(50, lambda = 2))))
+sd(planning$rate_hat)
 ```
 
 . . .

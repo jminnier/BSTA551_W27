@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -34,6 +36,8 @@ estimate_2 <- NA      # your second estimator
 ```
 
 Some possibilities: the sample proportion, an estimator that adds a small number to the count and to the sample size, or the largest $p$ that would give zero events with probability 0.05.
+
+**Reading the code:** each row is one study of 60 patients, and `x` is its number of infections. `starts_with("estimator")` picks the columns whose names begin that way, so you can add an `estimator_3` without changing the rest.
 
 ```{r}
 #| label: brief-a-sim
@@ -66,25 +70,39 @@ limit <- 0.5
 
 Some possibilities: replace the 11 values with 0.25, leave them out, use the sample median of all 40 patients, or use maximum likelihood. For the likelihood, a patient below the limit contributes $P(X < 0.5)$, as with the censored data in Module 10.
 
+**Reading the code:** `rep(limit / 2, k)` repeats the value 0.25 `k` times. `median_mle()` writes the negative log-likelihood as a function, and `optim()` searches for the `mu` and `log(sigma)` that make it smallest, as in Module 10.
+
 ```{r}
 #| label: brief-b-functions
 # Each function takes the measured values and the number below the limit
-median_substitute <- \(x, k) exp(mean(log(c(x, rep(limit / 2, k)))))
+median_substitute <- function(x, k) {
+  filled_in <- c(x, rep(limit / 2, k))    # the k low values become 0.25
+  exp(mean(log(filled_in)))
+}
 
-median_mle <- \(x, k) {
-  # par[1] is mu and par[2] is log(sigma), so that sigma is always positive
-  nll <- \(par) -(sum(dnorm(log(x), par[1], exp(par[2]), log = TRUE)) +
-                    k * pnorm(log(limit), par[1], exp(par[2]), log.p = TRUE))
-  exp(optim(c(mean(log(x)), log(sd(log(x)))), nll)$par[1])
+median_mle <- function(x, k) {
+  nll <- function(par) {
+    mu <- par[1]
+    sigma <- exp(par[2])                  # par[2] is log(sigma), so sigma is always positive
+    measured_part <- sum(dnorm(log(x), mean = mu, sd = sigma, log = TRUE))
+    below_part <- k * pnorm(log(limit), mean = mu, sd = sigma, log.p = TRUE)
+    -(measured_part + below_part)
+  }
+  start <- c(mean(log(x)), log(sd(log(x))))
+  fit <- optim(par = start, fn = nll)
+  exp(fit$par[1])                         # the median is exp(mu)
 }
 
 median_mle(measured, n_below)
 ```
 
+In the simulation, `map()` keeps all 40 values for each study, and `v` is the set of values from one study. `v[v >= limit]` keeps the ones that the assay can measure, and `sum(v < limit)` counts the rest.
+
 ```{r}
 #| label: brief-b-sim
 #| eval: false
-mu_true <- 0; sigma_true <- 1     # the true median is exp(0) = 1
+mu_true <- 0          # the true median is exp(0) = 1
+sigma_true <- 1
 
 tibble(study = 1:1000) |>
   mutate(marker = map(study, \(i) rlnorm(40, mu_true, sigma_true)),
@@ -110,10 +128,14 @@ readmit <- c(20.3, 9.2, 15.3, 13.0, 5.0, 5.1, 25.8, 3.1, 3.7, 4.1, 3.8, 7.1, 4.6
 
 Some possibilities: the method of moments, the MLE, or the MLE with a correction for its bias. The smallest of $n$ observations has mean $\theta + 1/(n\lambda)$.
 
+**Reading the code:** `map()` keeps the 15 times from each study in the column `days`, and `map_dbl(days, min)` takes the smallest time in each one.
+
 ```{r}
 #| label: brief-c-sim
 #| eval: false
-theta_true <- 3; lambda_true <- 0.1; n_c <- 15
+theta_true <- 3
+lambda_true <- 0.1
+n_c <- 15
 
 tibble(study = 1:10000) |>
   mutate(days = map(study, \(i) theta_true + rexp(n_c, rate = lambda_true)),
