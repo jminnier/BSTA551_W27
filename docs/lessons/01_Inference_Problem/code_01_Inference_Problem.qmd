@@ -9,9 +9,9 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
-**Reading the code:** `library(tidyverse)` loads the functions we use. `set.seed(551)` makes the random numbers the same each time. `theme_set()` only changes how the plots look.
+**Reading the code:** we load the tidyverse packages with `library(tidyverse)` and use `set.seed(551)` so that everyone gets the same random numbers. `theme_set()` changes the appearance of the plots.
 
 ```{r}
 #| label: setup
@@ -40,7 +40,7 @@ hist(bp_drop)
 
 If the drug helps 30% of patients, how often do exactly 6 of 20 respond? What if it helps 20%, or 40%?
 
-**Reading the code:** `tibble()` makes a small table. `|>` means "and then". `mutate()` adds a column. So we make a table of values of `p`, and then add the probability of 6 out of 20 for each one. `dbinom(6, size = 20, prob = p)` is P(X = 6).
+**Reading the code:** we first create a small table of values of `p` with `tibble()`. The pipe `|>` passes this table to `mutate()`, which adds a column with the probability of 6 responses out of 20 for each value of `p`. This probability, $P(X = 6)$, is `dbinom(6, size = 20, prob = p)`.
 
 ```{r}
 tibble(p = c(0.1, 0.2, 0.3, 0.4, 0.5)) |>
@@ -53,7 +53,7 @@ tibble(p = c(0.1, 0.2, 0.3, 0.4, 0.5)) |>
 
 Days between ambulance calls. Change `lambda` until the curve looks right for the red ticks.
 
-**Reading the code:** `seq(0, 8, by = 0.02)` is a fine grid of x values, and `dexp()` gives the height of the curve at each one. Each `+` line adds one layer to the plot: the curve, then the red ticks, then the axis labels.
+**Reading the code:** to draw a curve, we calculate its height with `dexp()` at many closely spaced values of x, which we create with `seq(0, 8, by = 0.02)`. In the plot, we use `+` to add the curve, the red ticks for the data, and the axis labels.
 
 ```{r}
 gaps <- c(0.4, 1.1, 1.9, 0.2, 3.6, 0.9, 2.7, 1.2)
@@ -74,7 +74,7 @@ tibble(x = seq(0, 8, by = 0.02)) |>
 
 Length of stay with mean 5 and SD 5 days, under two models.
 
-**Reading the code:** `pnorm(14, ...)` is P(X <= 14), so `1 - pnorm(14, ...)` is P(X > 14). `pexp()` does the same for the Exponential.
+**Reading the code:** `pnorm(14, ...)` calculates the cumulative probability $P(X \le 14)$ for a Normal distribution, so we subtract it from 1 to get $P(X > 14)$. `pexp()` is the corresponding function for the Exponential distribution.
 
 ```{r}
 tibble(model = c("Normal", "Exponential"),
@@ -88,7 +88,7 @@ tibble(model = c("Normal", "Exponential"),
 
 ## Location and scale
 
-**Reading the code:** `pivot_longer()` stacks the Normal and Exponential columns into one column of densities, with a second column that says which family each value came from. `facet_wrap(~ family)` then draws one panel for each family.
+**Reading the code:** we want one panel for each family, and for this ggplot needs all of the densities in a single column. `pivot_longer()` combines the Normal and Exponential columns and adds a column with the name of the family. We can then use `facet_wrap(~ family)` to draw the panels.
 
 ```{r}
 location <- 3
@@ -111,7 +111,7 @@ tibble(x = seq(-6, 14, by = 0.02)) |>
 
 For study C, the days until symptoms are $X = \theta_1 + \theta_2 Z$, where $Z$ is Exponential with rate 1. Fill in the two parameters so that nobody has symptoms in the first 2 days and the mean is 5 days.
 
-**Reading the code:** you only need to change the two `NA`s. The `if ()` line stops the plot from running until you do.
+**Reading the code:** replace the two `NA`s with your values and leave the rest of the code as it is. The `if ()` statement checks that both values have been filled in before R draws the plot.
 
 ```{r}
 theta_1 <- NA    # location: replace NA

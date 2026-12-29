@@ -9,7 +9,7 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
 ```{r}
 #| label: setup

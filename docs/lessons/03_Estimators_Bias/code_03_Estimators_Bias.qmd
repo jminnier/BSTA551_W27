@@ -9,7 +9,7 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
 ```{r}
 #| label: setup
@@ -39,7 +39,7 @@ tibble(mean = mean(naf),
 
 We choose the true `p`, so we can see the sampling error of each simulated trial.
 
-**Reading the code:** `rbinom(200, size = 80, prob = 0.7)` gives 200 counts at once, one for each trial. That is why this simulation does not need `map_dbl()`.
+**Reading the code:** we do not need `map_dbl()` in this simulation because `rbinom(200, size = 80, prob = 0.7)` already returns 200 counts, one for each trial.
 
 ```{r}
 p_true <- 0.70
@@ -73,7 +73,7 @@ tibble(maximum = max(reaction),
        twice_mean = 2 * mean(reaction))
 ```
 
-**Reading the code:** read `mutate()` one line at a time. We draw a sample, take its maximum, correct the maximum, and double the sample's mean. `map()` keeps each whole sample, and `map_dbl(x, max)` applies `max()` to each sample. `\(v) 2 * mean(v)` is a function without a name: given a sample `v`, it returns twice the mean. `fct_inorder()` only keeps the estimators in this order in the table and the plot.
+**Reading the code:** each row is one simulated study. We save the whole sample with `map()` and then calculate the three estimates from it: the maximum with `map_dbl(x, max)`, the corrected maximum, and twice the sample mean. For the last one we write our own function, `\(v) 2 * mean(v)`, where `v` is the sample. `fct_inorder()` keeps the estimators in this order in the table and the plot.
 
 ```{r}
 theta <- 4.5     # true upper limit in seconds

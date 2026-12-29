@@ -9,7 +9,7 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
 ```{r}
 #| label: setup
@@ -30,7 +30,7 @@ c(mean = mean(gaps), lambda_mme = 1 / mean(gaps))
 
 Both should have mean 6 and variance 12.
 
-**Reading the code:** `rgamma(1e5, ...)` draws 100,000 values (`1e5` is 100,000), first with a rate and then with a scale.
+**Reading the code:** we draw 100,000 values from each form of the gamma distribution, first with a rate and then with a scale. `1e5` is a shorter way to write 100,000.
 
 ```{r}
 rate_form  <- rgamma(1e5, shape = 3, rate = 0.5)
@@ -56,7 +56,7 @@ c(alpha = alpha_mm,
   p_over_10 = 1 - pgamma(10, shape = alpha_mm, scale = beta_mm))
 ```
 
-**Reading the code:** `stat_function()` draws a curve from a formula. `after_stat(density)` puts the histogram on the density scale so that we can compare the curves with it.
+**Reading the code:** we add the fitted gamma density (blue) and the fitted Exponential density (red) with `stat_function()`, which draws the curve of a function. To compare a curve with the histogram, we need both on the same scale, so we use `after_stat(density)`.
 
 ```{r}
 ggplot(tibble(x = recovery), aes(x = x)) +
@@ -103,7 +103,7 @@ seizures <- c(0, 1, 0, 5, 2, 0, 7, 1, 0, 4)
 
 The first two sample moments for each dataset:
 
-**Reading the code:** `moments` is a function we wrote. Given a dataset, it returns the sample size, the mean, and the mean of the squares.
+**Reading the code:** we wrote the function `moments()` to calculate the sample size, the mean, and the mean of the squared values for any dataset.
 
 ```{r}
 moments <- function(x) c(n = length(x), first = mean(x), second = mean(x^2))

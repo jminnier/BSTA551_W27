@@ -9,7 +9,7 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
 ```{r}
 #| label: setup
@@ -50,7 +50,7 @@ tibble(p = c(0.5, 0.65, 0.8, 0.95)) |>
 
 Reaction times are Uniform(0, `theta`).
 
-**Reading the code:** the first half is the simulation from Module 03, where `map()` keeps each sample and `map_dbl()` keeps one number from it. The new part is `summarise()`, which calculates the squared bias, the variance and the MSE of each estimator.
+**Reading the code:** this simulation starts in the same way as the one in Module 03. We save each sample with `map()` and calculate the estimates with `map_dbl()`. We then use `summarise()` to calculate the squared bias, the variance and the MSE of each estimator.
 
 ```{r}
 theta <- 4.5
@@ -78,7 +78,7 @@ tibble(rep = 1:20000) |>
 
 Normal data with variance 1.
 
-**Reading the code:** `expand_grid(divisor = ...)` repeats every simulated row three times, once for each divisor.
+**Reading the code:** we use `expand_grid(divisor = ...)` to repeat each simulated row three times, so that we can compare the three divisors on the same samples.
 
 ```{r}
 n_small <- 5
@@ -95,7 +95,7 @@ tibble(rep = 1:50000) |>
 
 Set `n` for your group: 50 (A), 20 (B) or 2000 (C).
 
-**Reading the code:** `mse_add_two <- function(p, n) { ... }` defines a function. The last line inside the braces is what it returns.
+**Reading the code:** we define a function with `mse_add_two <- function(p, n) { ... }`. When we call it, R runs the lines inside the braces and returns the value of the last one.
 
 ```{r}
 n <- 20

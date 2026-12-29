@@ -9,7 +9,7 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
 ```{r}
 #| label: setup
@@ -33,7 +33,7 @@ optimize(loglik_bern, interval = c(0.001, 0.999), maximum = TRUE)
 
 ## The likelihood and log-likelihood
 
-**Reading the code:** this formula works on a whole column at once, so it does not need `map_dbl()`.
+**Reading the code:** we do not need `map_dbl()` for these formulas, because R can calculate them for the whole column `p` at once.
 
 ```{r}
 successes <- 14
@@ -108,7 +108,7 @@ tibble(theta = seq(0.5, 5, by = 0.01)) |>
 
 ## Is the exponential MLE unbiased?
 
-**Reading the code:** each row is one simulated study. `map_dbl()` goes through the column `n`, draws a sample of that size, and keeps one number, the estimate.
+**Reading the code:** each row is one simulated study. For each value in the column `n`, we use `map_dbl()` to draw a sample of that size and calculate the estimate.
 
 ```{r}
 lambda <- 0.04   # true rate: one patient seen every 25 minutes

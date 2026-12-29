@@ -9,7 +9,7 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
 ```{r}
 #| label: setup
@@ -21,7 +21,7 @@ theme_set(theme_minimal(base_size = 14))
 
 ## Comparing values of p
 
-**Reading the code:** `lik <- function(p) ...` turns the likelihood formula into a function, so `lik(0.7)` is the likelihood at 0.7.
+**Reading the code:** we write the likelihood as an R function, `lik()`, so that we can calculate it for any value of `p`. For example, `lik(0.7)` is the likelihood at 0.7.
 
 ```{r}
 lik <- function(p) p^14 * (1 - p)^6
@@ -45,7 +45,7 @@ sum(dbinom(relief_2000, size = 1, prob = 0.7, log = TRUE))
 
 ## Grid search
 
-**Reading the code:** for one value `l`, `sum(dexp(waits, rate = l, log = TRUE))` is the log-likelihood. `map_dbl()` repeats this for every `lambda` in the grid. We need `map_dbl()` because `sum()` would otherwise add everything into one number. `slice_max()` keeps the row with the largest `loglik`.
+**Reading the code:** the log-likelihood at a single rate `l` is `sum(dexp(waits, rate = l, log = TRUE))`. We use `map_dbl()` to calculate it separately for each `lambda` in the grid, because without it `sum()` would combine all of the rows into one number. We then keep the row with the largest log-likelihood using `slice_max()`.
 
 ```{r}
 waits <- c(4, 12, 7, 15, 9)
@@ -61,7 +61,7 @@ ggplot(grid, aes(x = lambda, y = loglik)) +
 
 ## optimize()
 
-**Reading the code:** `optimize()` searches the interval for the peak. In the output, `$maximum` is where the peak is and `$objective` is its height.
+**Reading the code:** `optimize()` searches an interval for the value that maximizes a function. In the output, `$maximum` is the value of $\lambda$ at the maximum, and `$objective` is the log-likelihood at that value.
 
 ```{r}
 loglik <- function(lambda) sum(dexp(waits, rate = lambda, log = TRUE))
@@ -110,7 +110,7 @@ interval <- c(0.01, 20)
 
 Everyone: plot, maximize, and find the 1/8 range.
 
-**Reading the code:** `my_loglik` is your group's function from the chunk above, and `loglik` is the column of values it gives. `filter()` keeps the rows where the relative likelihood is at least 1/8.
+**Reading the code:** we calculate the column `loglik` with your group's function `my_loglik()` from the chunk above. To find the 1/8 range, we use `filter()` to keep the rows where the relative likelihood is at least 1/8.
 
 ```{r}
 #| eval: false

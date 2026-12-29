@@ -9,7 +9,7 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
 ```{r}
 #| label: setup
@@ -85,7 +85,7 @@ exp_sims |>
 
 ## Delta method: log odds of response
 
-**Reading the code:** `glm()` with `family = binomial` fits a logistic regression. `response ~ 1` means a model with only an intercept. You do not need to know more about `glm()` for this course.
+**Reading the code:** `glm()` with `family = binomial` fits a logistic regression. `response ~ 1` means a model with only an intercept. We use it here only to check our standard error.
 
 ```{r}
 x <- 45

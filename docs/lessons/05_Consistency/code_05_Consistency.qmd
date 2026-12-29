@@ -9,7 +9,7 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
-New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
 
 ```{r}
 #| label: setup
@@ -21,7 +21,7 @@ theme_set(theme_minimal(base_size = 14))
 
 ## One growing study
 
-**Reading the code:** `cummean(x)` is the running mean, so row 10 holds the mean of the first 10 patients. `x[1]` is the first patient.
+**Reading the code:** `cummean(x)` calculates the running mean. For example, its value in row 10 is the mean of the first 10 patients. We use `x[1]` for the value of the first patient.
 
 ```{r}
 tibble(n = 1:2000, x = rnorm(2000, mean = 130, sd = 15)) |>
@@ -71,7 +71,7 @@ tibble(n = c(5, 50, 500)) |>
 
 ## Slutsky: replacing sigma by S
 
-**Reading the code:** `map()` keeps a whole sample in each row, and `map_dbl()` takes one number from it, first the mean and then the SD. `abs(z_s) > 1.96` is TRUE or FALSE, and the mean of TRUE/FALSE values is the proportion that are TRUE.
+**Reading the code:** we save a whole sample in each row with `map()` and calculate its mean and its SD with `map_dbl()`. The comparison `abs(z_s) > 1.96` is either `TRUE` or `FALSE`. R treats these as 1 and 0, so their mean is the proportion of samples for which the comparison is true.
 
 ```{r}
 expand_grid(n = c(10, 50, 200, 1000), rep = 1:4000) |>
@@ -91,7 +91,7 @@ expand_grid(n = c(10, 50, 200, 1000), rep = 1:4000) |>
 
 Write down your predictions before you run this.
 
-**Reading the code:** each `est` line calculates one estimator from every sample. `first(v)` and `last(v)` are the first and last patients in the sample. `starts_with("est")` picks the four estimator columns.
+**Reading the code:** as before, we save each sample with `map()`, and we calculate the four estimates from it in the columns whose names start with `est`. `first(v)` and `last(v)` are the values for the first and last patients in the sample. We can then select all four columns with `starts_with("est")`.
 
 ```{r}
 #| eval: false
