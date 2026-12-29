@@ -74,7 +74,7 @@ theme_set(theme_minimal(base_size = 20))
 
 . . .
 
-**How much R?** Some in almost every class. Bring a laptop.
+**How much R?** Some in almost every class. Bring a laptop. Folded code on the slides makes the figures, and you can skip it. The code to learn from is in the R file for each module, with notes for anyone new to R.
 
 ## Today
 

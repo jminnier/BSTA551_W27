@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -21,7 +23,17 @@ theme_set(theme_minimal(base_size = 14))
 
 The true mean drop is 10 mmHg and the SD is 4.
 
+**Reading the code:** one simulated trial is one line. `rnorm()` draws 25 random Normal values and `mean()` averages them. Run it a few times.
+
 ```{r}
+mean(rnorm(25, mean = 10, sd = 4))
+```
+
+To run 1,000 trials we make a table with 1,000 rows and do this once per row. `map_dbl(trial, \(t) ...)` means "for each value in `trial`, run the code after `\(t)` and keep the one number it returns." `\(t)` is short for `function(t)`. Here `t` only counts the trials, so the code does not use it.
+
+```{r}
+set.seed(551)   # start the random numbers again, so the first 8 trials match the slides
+
 trials <- tibble(trial = 1:1000) |>
   mutate(mean_drop = map_dbl(trial, \(t) mean(rnorm(25, mean = 10, sd = 4))))
 
@@ -40,12 +52,15 @@ ggplot(trials, aes(x = mean_drop)) +
 
 Devore Example 6.2: two customers, each paying \$80, \$100 or \$120.
 
+**Reading the code:** `expand_grid(i = 1:3, j = 1:3)` lists all 9 combinations of a cost for the first customer (`i`) and a cost for the second (`j`). `cost[i]` picks out the i-th cost. `group_by(xbar) |> summarise(p = sum(p))` adds up the probabilities of the combinations that have the same average.
+
 ```{r}
 cost <- c(80, 100, 120)
 prob <- c(0.2, 0.3, 0.5)
 
 xbar_dist <- expand_grid(i = 1:3, j = 1:3) |>
-  mutate(xbar = (cost[i] + cost[j]) / 2, p = prob[i] * prob[j]) |>
+  mutate(xbar = (cost[i] + cost[j]) / 2,
+         p = prob[i] * prob[j]) |>
   group_by(xbar) |>
   summarise(p = sum(p))
 xbar_dist
@@ -62,17 +77,21 @@ c(mean_X = sum(cost * prob),
 
 Length of stay is Exponential with mean 5 days, so its SD is also 5.
 
+**Reading the code:** `expand_grid()` makes 10,000 rows for each value of `n`. Here `map_dbl()` goes through the column `n`, so `size` is 2, 10 or 50. `group_by(n)` makes `summarise()` give one row for each `n`. In the plot, `after_stat(density)` puts the histogram on the density scale, so the total area of the bars is 1.
+
 ```{r}
 los <- expand_grid(n = c(2, 10, 50), rep = 1:10000) |>
   mutate(xbar = map_dbl(n, \(size) mean(rexp(size, rate = 1 / 5))))
 
 los |>
   group_by(n) |>
-  summarise(mean_of_xbar = mean(xbar), sd_of_xbar = sd(xbar)) |>
+  summarise(mean_of_xbar = mean(xbar),
+            sd_of_xbar = sd(xbar)) |>
   mutate(theory_sd = 5 / sqrt(n))
 
 ggplot(los, aes(x = xbar)) +
-  geom_histogram(aes(y = after_stat(density)), binwidth = 0.4, boundary = 0, fill = "steelblue", color = "white") +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.4, boundary = 0,
+                 fill = "steelblue", color = "white") +
   geom_vline(xintercept = 5, color = "red") +
   facet_wrap(~ n, labeller = label_both) +
   labs(x = "Sample mean (days)", y = "Density")
@@ -84,18 +103,23 @@ ggplot(los, aes(x = xbar)) +
 
 Two blood pressure readings on each of 10,000 patients. Each has SD 12, and they have correlation `rho`.
 
+**Reading the code:** `n()` is the number of rows in the table, here 10,000, so `rnorm(n())` draws one value for each patient. `mutate()` works from top to bottom, so `first` and `second` can use `z1` and `z2`.
+
 ```{r}
 rho <- 0.7
 sigma <- 12
 
 readings <- tibble(patient = 1:10000) |>
-  mutate(z1 = rnorm(n()), z2 = rnorm(n()),
+  mutate(z1 = rnorm(n()),
+         z2 = rnorm(n()),
          first = 130 + sigma * z1,
          second = 130 + sigma * (rho * z1 + sqrt(1 - rho^2) * z2))   # has correlation rho with `first`
 
 readings |>
-  summarise(cov = cov(first, second), cor = cor(first, second),
-            sd_change = sd(first - second), sd_average = sd((first + second) / 2))
+  summarise(cov = cov(first, second),
+            cor = cor(first, second),
+            sd_change = sd(first - second),
+            sd_average = sd((first + second) / 2))
 
 # the formulas
 c(sd_change = sqrt(2 * sigma^2 - 2 * rho * sigma^2),
@@ -107,6 +131,8 @@ c(sd_change = sqrt(2 * sigma^2 - 2 * rho * sigma^2),
 ## Activity: the mean or the median?
 
 Sketch your predictions first. Then keep the line for your group's population and put `#` in front of the other one.
+
+**Reading the code:** `one_sample` is a function we wrote: `one_sample(25)` returns 25 values. `map()` is like `map_dbl()`, but it keeps the whole sample instead of one number. We need the whole sample because we take both its mean and its median. `select(-x)` then drops the samples, and `pivot_longer()` stacks the means and medians into one column so that we can plot them side by side.
 
 ```{r}
 one_sample <- function(n) rnorm(n, mean = 30, sd = 10)                  # Group A
@@ -123,7 +149,8 @@ results <- tibble(rep = 1:10000) |>
 
 results |>
   group_by(statistic) |>
-  summarise(center = mean(value), spread = sd(value))
+  summarise(center = mean(value),
+            spread = sd(value))
 
 ggplot(results, aes(x = value)) +
   geom_histogram(bins = 50, fill = "steelblue", color = "white") +

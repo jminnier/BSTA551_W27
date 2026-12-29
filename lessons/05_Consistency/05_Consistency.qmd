@@ -315,8 +315,10 @@ If the statistic is close to $N(0,1)$, it should fall outside $\pm 1.96$ about 5
 #| code-fold: true
 expand_grid(n = c(10, 50, 200, 1000), rep = 1:4000) |>
   mutate(x = map(n, \(m) rexp(m, rate = 1 / 5)),
-         z_sigma = map2_dbl(x, n, \(v, m) (mean(v) - 5) / (5 / sqrt(m))),
-         z_s     = map2_dbl(x, n, \(v, m) (mean(v) - 5) / (sd(v) / sqrt(m)))) |>
+         xbar = map_dbl(x, mean),
+         s = map_dbl(x, sd),
+         z_sigma = (xbar - 5) / (5 / sqrt(n)),
+         z_s = (xbar - 5) / (s / sqrt(n))) |>
   group_by(n) |>
   summarise(`Using sigma` = mean(abs(z_sigma) > 1.96),
             `Using S` = mean(abs(z_s) > 1.96)) |>

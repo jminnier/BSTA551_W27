@@ -451,6 +451,16 @@ Homework 3 (due `r library(here); source(here('class_dates.R')); format(hw3, '%a
 -   2026 BSTA 551 Lesson 4 slides (source for part of this module; recovery times are simulated teaching data).
 :::
 
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_05_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 5" height="640px"}
+
+[https://forms.cloud.microsoft/r/82BKtfgFhR](https://forms.cloud.microsoft/r/82BKtfgFhR){target="_blank"}
+
+Due 7 days after class
+:::
+
 ```{bash}
 #| eval: false
 #| include: false

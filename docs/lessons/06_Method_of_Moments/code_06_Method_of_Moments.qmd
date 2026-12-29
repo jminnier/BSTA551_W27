@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -26,15 +28,19 @@ c(mean = mean(gaps), lambda_mme = 1 / mean(gaps))
 
 ## The two forms of the gamma
 
-Both lines should have mean 6 and variance 12.
+Both should have mean 6 and variance 12.
+
+**Reading the code:** `rgamma(1e5, ...)` draws 100,000 values (`1e5` is 100,000), first with a rate and then with a scale.
 
 ```{r}
-tibble(rate_form  = rgamma(1e5, shape = 3, rate = 0.5),
-       scale_form = rgamma(1e5, shape = 3, scale = 2)) |>
-  summarise(across(everything(), list(mean = mean, var = var)))
+rate_form  <- rgamma(1e5, shape = 3, rate = 0.5)
+scale_form <- rgamma(1e5, shape = 3, scale = 2)
+
+c(mean = mean(rate_form), var = var(rate_form))
+c(mean = mean(scale_form), var = var(scale_form))
 ```
 
-**Try it:** change the second line to `rgamma(1e5, 3, 2)`. What mean do you get, and why?
+**Try it:** change the second line to `scale_form <- rgamma(1e5, 3, 2)`. What mean do you get, and why?
 
 ## Gamma: recovery times
 
@@ -45,14 +51,21 @@ m1 <- mean(recovery)
 v  <- mean(recovery^2) - m1^2      # variance with divisor n
 alpha_mm <- m1^2 / v
 beta_mm  <- v / m1
-c(alpha = alpha_mm, beta = beta_mm, p_over_10 = 1 - pgamma(10, shape = alpha_mm, scale = beta_mm))
+c(alpha = alpha_mm,
+  beta = beta_mm,
+  p_over_10 = 1 - pgamma(10, shape = alpha_mm, scale = beta_mm))
 ```
+
+**Reading the code:** `stat_function()` draws a curve from a formula. `after_stat(density)` puts the histogram on the density scale so that we can compare the curves with it.
 
 ```{r}
 ggplot(tibble(x = recovery), aes(x = x)) +
-  geom_histogram(aes(y = after_stat(density)), binwidth = 1, boundary = 0, fill = "grey80", color = "white") +
-  stat_function(fun = \(x) dgamma(x, shape = alpha_mm, scale = beta_mm), color = "blue", linewidth = 1) +
-  stat_function(fun = \(x) dexp(x, rate = 1 / m1), color = "red", linewidth = 1) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 1, boundary = 0,
+                 fill = "grey80", color = "white") +
+  stat_function(fun = \(x) dgamma(x, shape = alpha_mm, scale = beta_mm),
+                color = "blue", linewidth = 1) +
+  stat_function(fun = \(x) dexp(x, rate = 1 / m1),
+                color = "red", linewidth = 1) +
   xlim(0, 16)
 ```
 
@@ -90,10 +103,14 @@ seizures <- c(0, 1, 0, 5, 2, 0, 7, 1, 0, 4)
 
 The first two sample moments for each dataset:
 
+**Reading the code:** `moments` is a function we wrote. Given a dataset, it returns the sample size, the mean, and the mean of the squares.
+
 ```{r}
-list(reaction = reaction, scale_error = scale_error, seizures = seizures) |>
-  map(\(x) tibble(n = length(x), first = mean(x), second = mean(x^2))) |>
-  list_rbind(names_to = "data")
+moments <- function(x) c(n = length(x), first = mean(x), second = mean(x^2))
+
+moments(reaction)
+moments(scale_error)
+moments(seizures)
 ```
 
 Your estimate:

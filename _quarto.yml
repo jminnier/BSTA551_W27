@@ -45,6 +45,8 @@ website:
             text: Probability bridge
           - href: readings/choosing_an_estimator.qmd
             text: Choosing an estimator
+          - href: readings/reading_r_code.qmd
+            text: Reading the R code
 
 execute:
   freeze: auto

@@ -288,6 +288,7 @@ loglik <- function(l)
 
 grid <- tibble(
   lambda = seq(0.01, 0.40, by = 0.001),
+  # the log-likelihood at each lambda
   loglik = map_dbl(lambda, loglik))
 
 slice_max(grid, loglik)

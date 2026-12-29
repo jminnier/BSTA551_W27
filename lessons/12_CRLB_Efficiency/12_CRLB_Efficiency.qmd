@@ -354,6 +354,16 @@ Homework 4 (due `r library(here); source(here('class_dates.R')); format(hw4, '%a
 -   2026 BSTA 551 Lessons 3 and 6 slides (source for part of this module).
 :::
 
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_06_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 6" height="640px"}
+
+[https://forms.cloud.microsoft/r/SE5862EWyf](https://forms.cloud.microsoft/r/SE5862EWyf){target="_blank"}
+
+Due 7 days after class
+:::
+
 ```{bash}
 #| eval: false
 #| include: false

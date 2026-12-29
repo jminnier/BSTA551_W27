@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -37,6 +39,8 @@ tibble(mean = mean(naf),
 
 We choose the true `p`, so we can see the sampling error of each simulated trial.
 
+**Reading the code:** `rbinom(200, size = 80, prob = 0.7)` gives 200 counts at once, one for each trial. That is why this simulation does not need `map_dbl()`.
+
 ```{r}
 p_true <- 0.70
 n_participants <- 80
@@ -45,7 +49,9 @@ trials <- tibble(trial = 1:200) |>
   mutate(p_hat = rbinom(200, size = n_participants, prob = p_true) / n_participants,
          sampling_error = p_hat - p_true)
 
-trials |> summarise(mean_p_hat = mean(p_hat), mean_error = mean(sampling_error))
+trials |>
+  summarise(mean_p_hat = mean(p_hat),
+            mean_error = mean(sampling_error))
 
 ggplot(trials, aes(x = trial, y = p_hat)) +
   geom_hline(yintercept = p_true, color = "red") +
@@ -67,6 +73,8 @@ tibble(maximum = max(reaction),
        twice_mean = 2 * mean(reaction))
 ```
 
+**Reading the code:** read `mutate()` one line at a time. We draw a sample, take its maximum, correct the maximum, and double the sample's mean. `map()` keeps each whole sample, and `map_dbl(x, max)` applies `max()` to each sample. `\(v) 2 * mean(v)` is a function without a name: given a sample `v`, it returns twice the mean. `fct_inorder()` only keeps the estimators in this order in the table and the plot.
+
 ```{r}
 theta <- 4.5     # true upper limit in seconds
 n <- 5           # patients per study
@@ -85,7 +93,8 @@ estimators <- tibble(rep = 1:B) |>
 
 estimators |>
   group_by(estimator) |>
-  summarise(mean = mean(estimate), bias = mean(estimate) - theta) |>
+  summarise(mean = mean(estimate),
+            bias = mean(estimate) - theta) |>
   mutate(theory_bias = c(-theta / (n + 1), 0, 0))
 ```
 
@@ -113,8 +122,10 @@ variances <- tibble(rep = 1:10000) |>
 
 variances |>
   summarise(true_variance = sigma^2,
-            mean_s2 = mean(s2), mean_s2_n = mean(s2_n),
-            true_sd = sigma, mean_s = mean(s))
+            mean_s2 = mean(s2),
+            mean_s2_n = mean(s2_n),
+            true_sd = sigma,
+            mean_s = mean(s))
 ```
 
 **Try it:** which of the three averages is close to its true value? Try `n_pilot <- 30`.
@@ -131,7 +142,8 @@ my_bias <- NA    # replace NA with your formula, using n_ae and p_ae
 
 tibble(x = rbinom(50000, size = n_ae, prob = p_ae)) |>
   mutate(p_tilde = (x + 2) / (n_ae + 4)) |>
-  summarise(simulated_bias = mean(p_tilde) - p_ae, my_bias = my_bias)
+  summarise(simulated_bias = mean(p_tilde) - p_ae,
+            my_bias = my_bias)
 ```
 
 **Try it:** change `p_ae` to 0.5 and then 0.9. Does your formula still match?

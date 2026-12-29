@@ -1,0 +1,133 @@
+---
+title: "Reading the R Code"
+subtitle: "BSTA 551: the R functions we use most, and how to read them"
+date-modified: "today"
+format:
+  html:
+    link-external-newwindow: true
+    toc: true
+  pdf:
+    geometry: margin=0.5in
+    fontsize: 9pt
+    include-in-header:
+      text: |
+        \RedeclareSectionCommand[beforeskip=-0.8\baselineskip,afterskip=0.2\baselineskip]{section}
+        \RedeclareSectionCommand[beforeskip=-0.8\baselineskip,afterskip=0.2\baselineskip]{subsection}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+set.seed(551)
+options(pillar.print_min = 3, pillar.print_max = 3, digits = 4)
+```
+
+## Who this page is for
+
+If you took BSTA 511, you have already used the pipe, `mutate()`, `group_by()`, `summarise()` and `ggplot()`. This page reviews them and explains functions that may be new, mainly the ones for simulation. If you are taking BSTA 526 this term, we use some functions here before you meet them there. You do not need to memorize any of this.
+
+In class you need to be able to run a chunk, change a number in it, and say in words what each line does. You can skip code that only makes a figure.
+
+## Working with a table
+
+`x |> f(y)` means `f(x, y)`. Read the pipe `|>` as "and then". BSTA 526 mostly writes `%>%`, which does the same job in our code.
+
+| Function | What it does |
+|:-----------------------------------|:-----------------------------------------------------|
+| `tibble(p = c(0.1, 0.2))` | makes a table with a column `p` |
+| `expand_grid(n = c(10, 50), rep = 1:3)` | makes one row for every combination of the values, here 6 rows |
+| `mutate(q = 1 - p)` | adds a column, calculated from the columns already there |
+| `select(-q)` | drops the column `q` |
+| `summarise(m = mean(p))` | reduces the table to one row (`summarize()` is the same function) |
+| `group_by(n)`, then `summarise()` | gives one row for each value of `n` |
+
+## Repeating something many times
+
+In BSTA 511, `rep_sample_n()` drew many samples from a dataset. In this course we usually draw from a probability model instead. One simulated trial, with 25 patients, is one line:
+
+```{r}
+mean(rnorm(25, mean = 10, sd = 4))
+```
+
+To run 1,000 trials, make a table with 1,000 rows and do this once per row:
+
+```{r}
+tibble(trial = 1:1000) |>
+  mutate(mean_drop = map_dbl(trial, \(t) mean(rnorm(25, mean = 10, sd = 4))))
+```
+
+- `map_dbl(trial, \(t) ...)` means "for each value in `trial`, run the code after `\(t)` and keep the one number it returns."
+- `\(t)` is short for `function(t)`. Here `t` only counts the trials, so the code does not use it. In `map_dbl(n, \(size) mean(rnorm(size)))`, the code does use it: `size` takes each value in the column `n`.
+- `map()` works the same way but keeps everything that the code returns, such as a whole sample. We use it when we need more than one statistic from each sample:
+
+```{r}
+#| eval: false
+tibble(rep = 1:1000) |>
+  mutate(x = map(rep, \(r) rnorm(25, mean = 10, sd = 4)),  # whole sample
+         xbar = map_dbl(x, mean),  # one mean per sample
+         s = map_dbl(x, sd))       # one SD per sample
+```
+
+## Reshaping for a plot
+
+`pivot_longer()` stacks several columns into one, and adds a column that says where each value came from. These numbers are made up.
+
+```{r}
+#| eval: false
+wide <- tibble(rep = 1:2, mean = c(9.8, 10.4), median = c(9.5, 10.9))
+wide |>
+  pivot_longer(c(mean, median), names_to = "statistic", values_to = "value")
+```
+
+```{r}
+#| echo: false
+#| layout-ncol: 2
+#| tbl-cap: ["Before", "After"]
+wide <- tibble(rep = 1:2, mean = c(9.8, 10.4), median = c(9.5, 10.9))
+knitr::kable(wide)
+knitr::kable(pivot_longer(wide, c(mean, median), names_to = "statistic", values_to = "value"))
+```
+
+We could also write `pivot_longer(-rep, ...)`, which stacks every column except `rep`.
+
+## Probability functions
+
+The first letter says what you get, and the rest of the name is the distribution.
+
+| Distribution | `d`: height of the pdf or pmf at x | `p`: $P(X \le x)$ | `r`: n random draws |
+|:------------|:------------------------|:------------------------|:------------------------|
+| Normal | `dnorm(x, mean, sd)` | `pnorm(x, mean, sd)` | `rnorm(n, mean, sd)` |
+| Exponential | `dexp(x, rate)` | `pexp(x, rate)` | `rexp(n, rate)` |
+| Binomial | `dbinom(x, size, prob)` | `pbinom(x, size, prob)` | `rbinom(n, size, prob)` |
+| Gamma | `dgamma(x, shape, rate)` | `pgamma(x, shape, rate)` | `rgamma(n, shape, rate)` |
+| Poisson | `dpois(x, lambda)` | `ppois(x, lambda)` | `rpois(n, lambda)` |
+
+- For a discrete distribution, `d` is the probability P(X = x).
+- In `rbinom()`, `n` is how many counts you want and `size` is the number of patients behind each count.
+- The gamma functions also accept `scale` instead of `rate`, so we always write out the name, as in `rgamma(10, shape = 3, rate = 0.5)`.
+- `set.seed(551)` makes the random draws the same each time you run the code from that line.
+
+## Reading a ggplot
+
+The first line names the data, and `aes()` says which column goes on which axis. Each `+` line then adds one layer or setting, such as `geom_histogram()` for bars, `geom_line()` for a curve, `geom_vline()` for a vertical line, `facet_wrap(~ n)` for one panel per value of `n`, and `labs()` for the axis labels.
+
+## When you will see it in BSTA 526
+
+Based on Winter 2026, so the weeks may shift.
+
+| Week | Topics |
+|:------|:-----------------------------------------------------------------------|
+| 1 | functions and arguments, `<-`, `c()`, vectors, `mean()`, `NA`, packages |
+| 2 | data frames, tibbles, `$`, first `ggplot()` with `geom_point()` and `labs()` |
+| 3 | the pipe, `filter()`, `select()`, `arrange()`, `facet_wrap()`, boxplots |
+| 4 | `mutate()`, `group_by()`, `summarize()`, `across()`, `case_when()`, `factor()` |
+| 5-6 | `bind_rows()`, joins, `pivot_longer()` |
+| 7 | more on factors, `geom_line()`, `geom_histogram()` |
+| 8 | writing functions, lists, `[[ ]]` |
+| 9 | `for` loops, `map()`, `map_dbl()`, `list_rbind()` |
+| 10 | list-columns, `map2()` |
+
+The 526 lectures from 2026 do not cover `\(t)`, `expand_grid()`, `set.seed()` or the probability functions, so come back to this page for those.

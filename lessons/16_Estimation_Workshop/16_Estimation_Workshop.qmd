@@ -121,6 +121,16 @@ Homework 5 (due `r library(here); source(here('class_dates.R')); format(hw5, '%a
 
 
 
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_08_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 8" height="640px"}
+
+[https://forms.cloud.microsoft/r/SQ4QpRuk0d](https://forms.cloud.microsoft/r/SQ4QpRuk0d){target="_blank"}
+
+Due 7 days after class
+:::
+
 ```{bash}
 #| eval: false
 #| include: false

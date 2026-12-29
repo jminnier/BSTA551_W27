@@ -414,6 +414,16 @@ Optional practice: Devore Exercise 12.23.
 -   The argument on the slide "Where the theorem comes from" is a complete proof for the slope.
 :::
 
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_09_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 9" height="640px"}
+
+[https://forms.cloud.microsoft/r/RVi8hiE7eb](https://forms.cloud.microsoft/r/RVi8hiE7eb){target="_blank"}
+
+Due 7 days after class
+:::
+
 ```{bash}
 #| eval: false
 #| include: false

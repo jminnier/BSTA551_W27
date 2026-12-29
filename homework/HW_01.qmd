@@ -79,4 +79,26 @@ $$S^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2 \qquad \text{and} \qquad \ti
 
 **Part b.** *Check.* Simulate 10,000 pilot studies. Make a table with the simulated bias, variance and MSE of each estimator.
 
+You can start from this code, which follows the simulation in the Module 03 R file. `var()` divides by $n-1$. Load the tidyverse first with `library(tidyverse)`.
+
+```{r}
+#| eval: false
+set.seed(551)
+n <- 4
+sigma <- 3
+
+# s2: one S^2 for each pilot study
+# s2_tilde: replace NA, and calculate the second estimator from s2
+pilots <- tibble(study = 1:10000) |>
+  mutate(s2 = map_dbl(study, \(i) var(rnorm(n, mean = 0, sd = sigma))),
+         s2_tilde = NA)
+
+pilots |>
+  summarise(bias = mean(s2) - sigma^2,
+            variance = var(s2),
+            mse = mean((s2 - sigma^2)^2))
+
+# now do the same for s2_tilde
+```
+
 **Part c.** Compare the results with your prediction. If the variance estimate will be used to choose the sample size of the next trial, which estimator would you rather use? Explain in two or three sentences.

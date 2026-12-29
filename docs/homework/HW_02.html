@@ -197,6 +197,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../readings/choosing_an_estimator.html">
  <span class="dropdown-text">Choosing an estimator</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../readings/reading_r_code.html">
+ <span class="dropdown-text">Reading the R code</span></a>
+  </li>  
     </ul>
   </li>
 </ul>
@@ -306,14 +310,23 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>test_time <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.92</span>, <span class="fl">0.79</span>, <span class="fl">0.90</span>, <span class="fl">0.65</span>, <span class="fl">0.86</span>, <span class="fl">0.47</span>, <span class="fl">0.73</span>, <span class="fl">0.97</span>, <span class="fl">0.94</span>, <span class="fl">0.77</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Part a.</strong> Derive the method of moments estimator of <span class="math inline">\(\theta\)</span> and calculate the estimate.</p>
-<p><strong>Part b.</strong> Write the log-likelihood and simplify it. Plot it in R for <span class="math inline">\(\theta\)</span> from 0 to 8.</p>
+<p><strong>Part b.</strong> Write the log-likelihood and simplify it. Plot it in R for <span class="math inline">\(\theta\)</span> from 0 to 8. You can start from this code. Load the tidyverse first with <code>library(tidyverse)</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># replace NA with your simplified log-likelihood</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>my_loglik <span class="ot">&lt;-</span> <span class="cf">function</span>(theta) <span class="cn">NA</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">theta =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">8</span>, <span class="at">by =</span> <span class="fl">0.01</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">loglik =</span> <span class="fu">my_loglik</span>(theta)) <span class="sc">|&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> theta, <span class="at">y =</span> loglik)) <span class="sc">+</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p><strong>Part c.</strong> Derive the maximum likelihood estimator and calculate the estimate. Check that it is a maximum, and compare it with your plot and with <code>optimize()</code>.</p>
 </section>
 <section id="problem-4-plasma-beta-concentration-module-08-devore-exercise-7.33a" class="level3">
 <h3 class="anchored" data-anchor-id="problem-4-plasma-beta-concentration-module-08-devore-exercise-7.33a">Problem 4: Plasma beta concentration (Module 08; Devore Exercise 7.33(a))</h3>
 <p>In Homework 1 you found an unbiased estimator of <span class="math inline">\(\theta\)</span> for the Rayleigh distribution, <span class="math inline">\(f(x; \theta) = \frac{x}{\theta}\, e^{-x^2/(2\theta)}\)</span> for <span class="math inline">\(x &gt; 0\)</span>. These are the ten blood plasma beta concentrations from Devore Exercise 7.17:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>beta_conc <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">16.88</span>, <span class="fl">10.23</span>, <span class="fl">4.59</span>, <span class="fl">6.66</span>, <span class="fl">13.68</span>, <span class="fl">14.23</span>, <span class="fl">19.87</span>, <span class="fl">9.40</span>, <span class="fl">6.51</span>, <span class="fl">10.95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>beta_conc <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">16.88</span>, <span class="fl">10.23</span>, <span class="fl">4.59</span>, <span class="fl">6.66</span>, <span class="fl">13.68</span>, <span class="fl">14.23</span>, <span class="fl">19.87</span>, <span class="fl">9.40</span>, <span class="fl">6.51</span>, <span class="fl">10.95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Derive the maximum likelihood estimator of <span class="math inline">\(\theta\)</span> and calculate the estimate. Is it the same as the unbiased estimator from Homework 1?</p>
 </section>
@@ -321,7 +334,14 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="problem-5-predict-then-check-module-08">Problem 5: Predict, then check (Module 08)</h3>
 <p>Let <span class="math inline">\(X\)</span> be the number of embryo transfers a patient needs until pregnancy, modeled as Geometric<span class="math inline">\((p)\)</span> with <span class="math inline">\(f(x) = (1-p)^{x-1}p\)</span> for <span class="math inline">\(x = 1, 2, \ldots\)</span> The MLE is <span class="math inline">\(\hat{p} = 1/\bar{X}\)</span>.</p>
 <p><strong>Part a.</strong> <em>Predict.</em> A clinic has data for only <span class="math inline">\(n = 3\)</span> patients. Before you simulate, write down whether you think <span class="math inline">\(\hat{p}\)</span> is too high on average, too low, or about right, and why. Predictions are not graded for correctness.</p>
-<p><strong>Part b.</strong> Simulate 10,000 clinics with <span class="math inline">\(n = 3\)</span> and true <span class="math inline">\(p = 0.3\)</span>. Estimate the bias of <span class="math inline">\(\hat{p}\)</span>. (R’s <code>rgeom()</code> counts failures <strong>before</strong> the first success, so use <code>rgeom(3, prob = 0.3) + 1</code>.)</p>
+<p><strong>Part b.</strong> Simulate 10,000 clinics with <span class="math inline">\(n = 3\)</span> and true <span class="math inline">\(p = 0.3\)</span>. Estimate the bias of <span class="math inline">\(\hat{p}\)</span>. (R’s <code>rgeom()</code> counts failures <strong>before</strong> the first success, so use <code>rgeom(3, prob = 0.3) + 1</code>.) You can start from this code.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">551</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># replace NA with code that simulates one clinic and calculates its p-hat</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>clinics <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">clinic =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">p_hat =</span> <span class="fu">map_dbl</span>(clinic, \(i) <span class="cn">NA</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p><strong>Part c.</strong> Repeat with <span class="math inline">\(n = 30\)</span> and <span class="math inline">\(n = 300\)</span>. What do you conclude about the bias and the consistency of <span class="math inline">\(\hat{p}\)</span>? Compare the results with your prediction.</p>
 
 

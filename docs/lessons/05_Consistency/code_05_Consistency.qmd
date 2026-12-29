@@ -9,6 +9,8 @@ format:
 
 Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
 
+New to R, or taking BSTA 526 now? The "Reading the code" notes explain functions the first time we use them. The [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) handout has them all in one place.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -19,9 +21,13 @@ theme_set(theme_minimal(base_size = 14))
 
 ## One growing study
 
+**Reading the code:** `cummean(x)` is the running mean, so row 10 holds the mean of the first 10 patients. `x[1]` is the first patient.
+
 ```{r}
 tibble(n = 1:2000, x = rnorm(2000, mean = 130, sd = 15)) |>
-  mutate(mean_all = cummean(x), first_only = x[1], faulty_cuff = cummean(x + 5)) |>
+  mutate(mean_all = cummean(x),
+         first_only = x[1],
+         faulty_cuff = cummean(x + 5)) |>
   select(-x) |>
   pivot_longer(-n, names_to = "estimator", values_to = "estimate") |>
   ggplot(aes(x = n, y = estimate, color = estimator)) +
@@ -59,18 +65,24 @@ Multiples of theta squared.
 
 ```{r}
 tibble(n = c(5, 50, 500)) |>
-  mutate(mse_twice_mean = 1 / (3 * n), mse_max = 2 / ((n + 1) * (n + 2)))
+  mutate(mse_twice_mean = 1 / (3 * n),
+         mse_max = 2 / ((n + 1) * (n + 2)))
 ```
 
 ## Slutsky: replacing sigma by S
 
+**Reading the code:** `map()` keeps a whole sample in each row, and `map_dbl()` takes one number from it, first the mean and then the SD. `abs(z_s) > 1.96` is TRUE or FALSE, and the mean of TRUE/FALSE values is the proportion that are TRUE.
+
 ```{r}
 expand_grid(n = c(10, 50, 200, 1000), rep = 1:4000) |>
-  mutate(x = map(n, \(m) rexp(m, rate = 1 / 5)),
-         z_sigma = map2_dbl(x, n, \(v, m) (mean(v) - 5) / (5 / sqrt(m))),
-         z_s     = map2_dbl(x, n, \(v, m) (mean(v) - 5) / (sd(v) / sqrt(m)))) |>
+  mutate(x = map(n, \(m) rexp(m, rate = 1 / 5)),   # one sample of size n per row
+         xbar = map_dbl(x, mean),
+         s = map_dbl(x, sd),
+         z_sigma = (xbar - 5) / (5 / sqrt(n)),
+         z_s = (xbar - 5) / (s / sqrt(n))) |>
   group_by(n) |>
-  summarise(using_sigma = mean(abs(z_sigma) > 1.96), using_s = mean(abs(z_s) > 1.96))
+  summarise(using_sigma = mean(abs(z_sigma) > 1.96),
+            using_s = mean(abs(z_s) > 1.96))
 ```
 
 **Try it:** replace `rexp(m, rate = 1 / 5)` with `rnorm(m, mean = 5, sd = 5)`. Is `using_s` closer to 0.05 for small `n`?
@@ -78,6 +90,8 @@ expand_grid(n = c(10, 50, 200, 1000), rep = 1:4000) |>
 ## Activity: which of these are consistent?
 
 Write down your predictions before you run this.
+
+**Reading the code:** each `est` line calculates one estimator from every sample. `first(v)` and `last(v)` are the first and last patients in the sample. `starts_with("est")` picks the four estimator columns.
 
 ```{r}
 #| eval: false
@@ -94,8 +108,10 @@ sims <- expand_grid(n = c(10, 100, 1000), rep = 1:2000) |>
 
 sims |>
   group_by(estimator, n) |>
-  summarise(average = mean(estimate), sd = sd(estimate),
-            mse = mean((estimate - mu)^2), .groups = "drop")
+  summarise(average = mean(estimate),
+            sd = sd(estimate),
+            mse = mean((estimate - mu)^2),
+            .groups = "drop")
 
 ggplot(sims, aes(x = estimate)) +
   geom_histogram(bins = 50, fill = "steelblue") +

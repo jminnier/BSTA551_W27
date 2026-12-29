@@ -372,6 +372,16 @@ Homework 4 (due `r library(here); source(here('class_dates.R')); format(hw4, '%a
 -   2026 BSTA 551 Lesson 5 slides (source for part of this module). The multicenter trial is a made-up example.
 :::
 
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_07_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 7" height="640px"}
+
+[https://forms.cloud.microsoft/r/Fk4V0pSGY2](https://forms.cloud.microsoft/r/Fk4V0pSGY2){target="_blank"}
+
+Due 7 days after class
+:::
+
 ```{bash}
 #| eval: false
 #| include: false

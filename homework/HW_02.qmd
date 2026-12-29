@@ -79,7 +79,18 @@ test_time <- c(0.92, 0.79, 0.90, 0.65, 0.86, 0.47, 0.73, 0.97, 0.94, 0.77)
 
 **Part a.** Derive the method of moments estimator of $\theta$ and calculate the estimate.
 
-**Part b.** Write the log-likelihood and simplify it. Plot it in R for $\theta$ from 0 to 8.
+**Part b.** Write the log-likelihood and simplify it. Plot it in R for $\theta$ from 0 to 8. You can start from this code. Load the tidyverse first with `library(tidyverse)`.
+
+```{r}
+#| eval: false
+# replace NA with your simplified log-likelihood
+my_loglik <- function(theta) NA
+
+tibble(theta = seq(0, 8, by = 0.01)) |>
+  mutate(loglik = my_loglik(theta)) |>
+  ggplot(aes(x = theta, y = loglik)) +
+  geom_line()
+```
 
 **Part c.** Derive the maximum likelihood estimator and calculate the estimate. Check that it is a maximum, and compare it with your plot and with `optimize()`.
 
@@ -100,6 +111,15 @@ Let $X$ be the number of embryo transfers a patient needs until pregnancy, model
 
 **Part a.** *Predict.* A clinic has data for only $n = 3$ patients. Before you simulate, write down whether you think $\hat{p}$ is too high on average, too low, or about right, and why. Predictions are not graded for correctness.
 
-**Part b.** Simulate 10,000 clinics with $n = 3$ and true $p = 0.3$. Estimate the bias of $\hat{p}$. (R's `rgeom()` counts failures **before** the first success, so use `rgeom(3, prob = 0.3) + 1`.)
+**Part b.** Simulate 10,000 clinics with $n = 3$ and true $p = 0.3$. Estimate the bias of $\hat{p}$. (R's `rgeom()` counts failures **before** the first success, so use `rgeom(3, prob = 0.3) + 1`.) You can start from this code.
+
+```{r}
+#| eval: false
+set.seed(551)
+
+# replace NA with code that simulates one clinic and calculates its p-hat
+clinics <- tibble(clinic = 1:10000) |>
+  mutate(p_hat = map_dbl(clinic, \(i) NA))
+```
 
 **Part c.** Repeat with $n = 30$ and $n = 300$. What do you conclude about the bias and the consistency of $\hat{p}$? Compare the results with your prediction.
