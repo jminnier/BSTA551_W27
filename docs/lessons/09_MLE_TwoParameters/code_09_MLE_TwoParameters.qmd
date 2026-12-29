@@ -1,0 +1,124 @@
+---
+title: "Module 09: MLE with Two Parameters, Boundaries and Invariance"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Fasting glucose: the log-likelihood surface
+
+```{r}
+glucose <- c(98, 112, 91, 105, 134, 102, 88, 119, 96, 108, 127, 100)
+
+mu_hat    <- mean(glucose)
+sigma_hat <- sqrt(mean((glucose - mu_hat)^2))   # divisor n
+c(mu_hat = mu_hat, sigma_hat = sigma_hat, sd = sd(glucose))
+
+surface <- expand_grid(mu = seq(92, 122, by = 0.25), sigma = seq(7, 26, by = 0.2)) |>
+  mutate(loglik = map2_dbl(mu, sigma, \(m, s) sum(dnorm(glucose, m, s, log = TRUE))))
+
+ggplot(surface, aes(x = mu, y = sigma)) +
+  geom_contour(aes(z = loglik), breaks = max(surface$loglik) - c(0.1, 0.5, 1, 2, 3, 5, 8)) +
+  annotate("point", x = mu_hat, y = sigma_hat, color = "red", size = 3) +
+  labs(x = expression(mu), y = expression(sigma))
+```
+
+**Try it:** use only the first six patients (`glucose <- glucose[1:6]`) and draw the plot again. What happens to the contours?
+
+## Invariance: functions of the MLEs
+
+```{r}
+# proportion of patients with fasting glucose of 126 or higher
+1 - pnorm(126, mean = mu_hat, sd = sigma_hat)
+mean(glucose >= 126)
+
+# months to readmission, Exponential model
+readmit <- c(7.5, 22.9, 2.3, 25.1, 5.7, 31.0, 27.1, 2.4, 12.4, 9.9,
+             7.1, 31.9, 18.7, 18.2, 17.2, 3.6, 6.5, 5.6, 0.7, 21.6)
+lambda_hat <- 1 / mean(readmit)
+
+tibble(quantity = c("P(no readmission by 12 months)", "Median time (months)"),
+       mle      = c(exp(-12 * lambda_hat), log(2) / lambda_hat),
+       sample   = c(mean(readmit > 12), median(readmit)))
+```
+
+**Try it:** estimate the probability of no readmission by 6 months, both ways.
+
+## The Uniform likelihood
+
+```{r}
+reaction <- c(4.2, 1.7, 2.4, 3.9, 1.3)
+
+lik_unif <- function(theta) prod(dunif(reaction, min = 0, max = theta))
+
+tibble(theta = seq(2, 9, by = 0.01)) |>
+  mutate(lik = map_dbl(theta, lik_unif)) |>
+  ggplot(aes(x = theta, y = lik)) +
+  geom_point(size = 0.4) +
+  labs(x = expression(theta), y = "Likelihood")
+```
+
+**Try it:** change 4.2 to 6. Where is the maximum now? What if you change 1.7 to 3 instead?
+
+## Activity: finding the maximum without a derivative
+
+Sketch the log-likelihood by hand first. Then complete the function for your group by replacing `NA` with your log-likelihood, and run the plot. Until you replace it, the plot will be empty.
+
+```{r}
+plot_loglik <- function(loglik, grid) {
+  tibble(theta = grid) |>
+    mutate(loglik = map_dbl(theta, loglik)) |>
+    ggplot(aes(x = theta, y = loglik)) +
+    geom_point(size = 0.6) +
+    labs(x = "Parameter", y = "Log-likelihood")
+}
+```
+
+### Group A: days from infection to symptoms
+
+```{r}
+#| warning: false
+days <- c(3.1, 2.4, 6.0, 4.2, 8.3, 2.9)
+
+loglik_A <- function(theta) {
+  if (theta > min(days)) return(-Inf)   # the indicator: these values are impossible
+  NA_real_                              # your log-likelihood here
+}
+plot_loglik(loglik_A, grid = seq(0, 4, by = 0.02))
+```
+
+### Group B: drop in blood pressure
+
+```{r}
+#| warning: false
+drop <- c(-3, 1, -4, 2, -2)
+
+loglik_B <- function(mu) {
+  NA_real_                              # your log-likelihood here; sum() and dnorm() are useful
+}
+plot_loglik(loglik_B, grid = seq(0, 6, by = 0.02))
+```
+
+### Group C: length of stay
+
+```{r}
+#| warning: false
+stay <- c(4.1, 5.0, 5.3, 6.2, 19.4)
+
+loglik_C <- function(theta) {
+  NA_real_                              # your log-likelihood here; sum() and abs() are useful
+}
+plot_loglik(loglik_C, grid = seq(2, 21, by = 0.02))
+```

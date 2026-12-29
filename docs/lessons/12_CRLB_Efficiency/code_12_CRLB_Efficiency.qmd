@@ -1,0 +1,90 @@
+---
+title: "Module 12: The Cramér-Rao Bound and Efficiency"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Four unbiased estimators of the mean change in blood pressure
+
+```{r}
+n <- 25
+sigma <- 12
+mu <- -8
+
+compare <- function(rgen, bound, reps = 10000) {
+  map(1:reps, \(i) {
+    x <- rgen(n)
+    tibble(mean = mean(x), median = median(x),
+           midrange = (min(x) + max(x)) / 2, trimmed = mean(x, trim = 0.1))
+  }) |>
+    list_rbind() |>
+    pivot_longer(everything(), names_to = "estimator", values_to = "estimate") |>
+    group_by(estimator) |>
+    summarise(average = mean(estimate), variance = var(estimate)) |>
+    mutate(efficiency = bound / variance)
+}
+
+compare(\(m) rnorm(m, mu, sigma), bound = sigma^2 / n)
+```
+
+This takes a few seconds. Which estimator comes closest to the bound? How much is lost by trimming?
+
+**Try it:** set `n <- 100` and run the chunk again. Which efficiency changes the most?
+
+## Heavier tails: the double exponential
+
+```{r}
+n <- 25
+rdexp <- function(m, theta = 0) theta + rexp(m) * sample(c(-1, 1), m, replace = TRUE)
+compare(rdexp, bound = 1 / n)   # I(theta) = 1 for this model
+```
+
+**Try it:** which estimator would you choose if you did not know whether the data were Normal or double exponential?
+
+## The exponential rate: an unbiased estimator that does not reach the bound
+
+```{r}
+lambda <- 0.1
+n_pat <- 10
+totals <- replicate(50000, sum(rexp(n_pat, rate = lambda)))
+
+tibble(estimator = c("MLE, n / sum(x)", "Corrected, (n - 1) / sum(x)"),
+       mean      = c(mean(n_pat / totals), mean((n_pat - 1) / totals)),
+       variance  = c(var(n_pat / totals), var((n_pat - 1) / totals)),
+       bound     = lambda^2 / n_pat)
+```
+
+**Try it:** change `n_pat` to 100. How close is the variance of the corrected estimator to the bound now?
+
+## Biased estimators of the variance
+
+```{r}
+s2 <- replicate(50000, var(rnorm(10)))   # true variance is 1
+mle <- s2 * 9 / 10
+
+tibble(estimator = c("S^2", "MLE"),
+       bias = c(mean(s2), mean(mle)) - 1,
+       mse  = c(mean((s2 - 1)^2), mean((mle - 1)^2)),
+       bound_for_unbiased = 2 / 10)
+```
+
+## Activity
+
+The activity is a discussion, and you don't need R for it. If you want to test a statement, `compare()` takes any function that generates symmetric data. For example, for the Uniform distribution on $(-1, 1)$ (there is no Cramér-Rao bound for this one, so look only at the variances):
+
+```{r}
+compare(\(m) runif(m, -1, 1), bound = NA)
+```

@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-d25edc396fff276a54cff300dfd21c05.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-99.9.9">
+
+  <meta name="author" content="Jessica Minnier">
+  <meta name="dcterms.date" content="2027-01-25">
+  <title>Theory of Statistical Inference – Module 12: The Cramér-Rao Bound and Efficiency</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #383a42;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #383a42; } /* Normal */
+    code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+    code span.an { color: #50a14f; } /* Annotation */
+    code span.at { color: #a626a4; } /* Attribute */
+    code span.bn { color: #986801; } /* BaseN */
+    code span.bu { color: #a626a4; } /* BuiltIn */
+    code span.cf { color: #a626a4; } /* ControlFlow */
+    code span.ch { color: #50a14f; } /* Char */
+    code span.cn { color: #986801; } /* Constant */
+    code span.co { color: #a0a1a7; font-style: italic; } /* Comment */
+    code span.cv { color: #e45649; font-style: italic; } /* CommentVar */
+    code span.do { color: #e45649; } /* Documentation */
+    code span.dt { color: #a626a4; } /* DataType */
+    code span.dv { color: #986801; } /* DecVal */
+    code span.er { color: #f44747; text-decoration: underline; } /* Error */
+    code span.ex { color: #4078f2; font-weight: bold; } /* Extension */
+    code span.fl { color: #986801; } /* Float */
+    code span.fu { color: #4078f2; } /* Function */
+    code span.im { color: #50a14f; } /* Import */
+    code span.in { color: #c45b00; } /* Information */
+    code span.kw { color: #a626a4; } /* Keyword */
+    code span.op { color: #a626a4; } /* Operator */
+    code span.ot { color: #27ae60; } /* Other */
+    code span.pp { color: #a626a4; } /* Preprocessor */
+    code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+    code span.sc { color: #0184bc; } /* SpecialChar */
+    code span.ss { color: #da4453; } /* SpecialString */
+    code span.st { color: #50a14f; } /* String */
+    code span.va { color: #e45649; } /* Variable */
+    code span.vs { color: #da4453; } /* VerbatimString */
+    code span.wa { color: #da4453; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-8a4c2d7164a7f49321360b550cb6ab8a.css">
+  <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-color="#1626C9" class="quarto-title-block center">
+  <h1 class="title">Module 12: The Cramér-Rao Bound and Efficiency</h1>
+  <p class="subtitle">BSTA 551: Statistical Inference</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Jessica Minnier
+</div>
+</div>
+</div>
+
+  <p class="date">2027-01-25</p>
+</section>
+<section id="today" class="slide level2 scrollable">
+<h2>Today</h2>
+<p>By the end of this module you should be able to:</p>
+<ol type="1">
+<li>State the Cramér-Rao lower bound and the conditions it needs.</li>
+<li>Decide whether an unbiased estimator is efficient, and calculate its efficiency.</li>
+<li>Define the minimum variance unbiased estimator (MVUE).</li>
+<li>Explain what efficiency does and does not tell us about an estimator.</li>
+</ol>
+<p><strong>Reading:</strong> Devore 7.4, the Cramér-Rao inequality; Devore 7.1, on the MVUE</p>
+<p><strong>R code for this module:</strong> <a href="code_12_CRLB_Efficiency.qmd" download="">code_12_CRLB_Efficiency.qmd</a></p>
+</section>
+<section id="warm-up" class="slide level2">
+<h2>Warm-up</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><strong>1. From Module 11</strong></p>
+<p><span class="math inline">\(X_1, \ldots, X_n\)</span> are iid Normal<span class="math inline">\((\mu, \sigma)\)</span> with <span class="math inline">\(\sigma\)</span> known, and <span class="math inline">\(I(\mu) = 1/\sigma^2\)</span>. What is the information in the sample, and what is its reciprocal?</p>
+<div class="fragment">
+<p><span class="math display">\[nI(\mu) = \frac{n}{\sigma^2}, \qquad \frac{1}{nI(\mu)} = \frac{\sigma^2}{n}\]</span> The reciprocal is the variance of <span class="math inline">\(\bar{X}\)</span>.</p>
+</div>
+</div><div class="column" style="width:4%;">
+
+</div><div class="column" style="width:48%;">
+<p><strong>2. From Module 04</strong></p>
+<p>Two estimators of <span class="math inline">\(\theta\)</span> are both unbiased. How do we choose between them?</p>
+<div class="fragment">
+<p>Their MSEs are equal to their variances, so we prefer the one with the smaller variance.</p>
+</div>
+</div></div>
+</section>
+<section id="example-is-there-a-better-estimator" class="slide level2">
+<h2>Example: is there a better estimator?</h2>
+<p>A trial measures the change in systolic blood pressure in 25 patients. The changes are approximately Normal, and we want to estimate the mean change <span class="math inline">\(\mu\)</span>.</p>
+<p>Several estimators are unbiased when the distribution is symmetric:</p>
+<ul>
+<li>the sample mean</li>
+<li>the sample median</li>
+<li>the average of the smallest and largest values</li>
+<li>the mean after removing the lowest 10% and highest 10%</li>
+</ul>
+<div class="fragment">
+<p>We could compare these four by simulation, but that would not tell us about estimators we have not thought of.</p>
+</div>
+<div class="fragment">
+<p><strong>Could any unbiased estimator have a smaller variance than the sample mean?</strong> We can’t check every possible estimator, but we can find a lower limit for the variance of all of them.</p>
+</div>
+</section>
+<section id="the-cramér-rao-lower-bound" class="slide level2">
+<h2>The Cramér-Rao lower bound</h2>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Cramér-Rao inequality (Devore 7.4)</strong></p>
+</div>
+<div class="callout-content">
+<p>Let <span class="math inline">\(X_1, \ldots, X_n\)</span> be a random sample from <span class="math inline">\(f(x; \theta)\)</span>, whose <strong>support does not depend on</strong> <span class="math inline">\(\theta\)</span>. If <span class="math inline">\(T\)</span> is an <strong>unbiased</strong> estimator of <span class="math inline">\(\theta\)</span>, then <span class="math display">\[\text{Var}(T) \ge \frac{1}{nI(\theta)}\]</span></p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<ul>
+<li>The right side is the <strong>Cramér-Rao lower bound</strong>, or CRLB. It depends on the model, on <span class="math inline">\(n\)</span> and on <span class="math inline">\(\theta\)</span>, and is the same for every unbiased estimator.</li>
+<li>If the variance of an unbiased estimator is equal to the bound, no other unbiased estimator has a smaller variance.</li>
+<li>With more information, the bound is smaller.</li>
+</ul>
+</div>
+<div class="fragment">
+<p>For the blood pressure trial the bound is <span class="math inline">\(\sigma^2/n\)</span>, and <span class="math inline">\(\text{Var}(\bar{X}) = \sigma^2/n\)</span>. No unbiased estimator has a smaller variance than the sample mean, if the changes are Normal.</p>
+</div>
+</section>
+<section id="where-the-bound-comes-from" class="slide level2">
+<h2>Where the bound comes from</h2>
+<p>The proof looks at how an unbiased estimator <span class="math inline">\(T\)</span> varies together with the score <span class="math inline">\(\ell'(\theta)\)</span> over repeated samples.</p>
+<div class="fragment">
+<p><strong>1.</strong> For an unbiased <span class="math inline">\(T\)</span>, it can be shown that <span class="math inline">\(\;\text{Cov}\big(T,\ \ell'(\theta)\big) = 1\)</span>.</p>
+</div>
+<div class="fragment">
+<p><strong>2.</strong> A correlation is between <span class="math inline">\(-1\)</span> and <span class="math inline">\(1\)</span>, so a squared covariance is at most the product of the two variances: <span class="math display">\[1 = \text{Cov}\big(T,\ \ell'(\theta)\big)^2 \;\le\; \text{Var}(T)\,\text{Var}\big(\ell'(\theta)\big)\]</span></p>
+</div>
+<div class="fragment">
+<p><strong>3.</strong> The variance of the score is the information in the sample (Module 11), so <span class="math inline">\(\;1 \le \text{Var}(T)\; nI(\theta)\)</span>. Divide by <span class="math inline">\(nI(\theta)\)</span> to get the bound.</p>
+</div>
+<div class="fragment">
+<p>Equality requires a correlation of <span class="math inline">\(1\)</span> or <span class="math inline">\(-1\)</span> between <span class="math inline">\(T\)</span> and the score, so that one is a linear function of the other. That happens for <span class="math inline">\(\bar{X}\)</span> in the Bernoulli, Poisson and Normal models. For the Poisson, for example, the score is <span class="math inline">\(\frac{n}{\lambda}(\bar{X} - \lambda)\)</span>.</p>
+</div>
+</section>
+<section id="efficiency" class="slide level2 scrollable">
+<h2>Efficiency</h2>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Definition (Devore 7.4)</strong></p>
+</div>
+<div class="callout-content">
+<p>Let <span class="math inline">\(T\)</span> be an unbiased estimator of <span class="math inline">\(\theta\)</span>. Its <strong>efficiency</strong> is the ratio of the Cramér-Rao lower bound to its variance: <span class="math display">\[\text{efficiency of } T = \frac{1/(nI(\theta))}{\text{Var}(T)}\]</span> <span class="math inline">\(T\)</span> is an <strong>efficient estimator</strong> if its efficiency is 1, meaning that its variance is equal to the bound.</p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p><strong>To check whether an estimator is efficient:</strong></p>
+<ol type="1">
+<li>Check that it is unbiased, and that the support does not depend on <span class="math inline">\(\theta\)</span>.</li>
+<li>Find <span class="math inline">\(I(\theta)\)</span> for one observation, and the bound <span class="math inline">\(1/(nI(\theta))\)</span>.</li>
+<li>Find the variance of the estimator and compare it with the bound.</li>
+</ol>
+</div>
+</section>
+<section id="three-efficient-estimators" class="slide level2">
+<h2>Three efficient estimators</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 15%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: center;"><span class="math inline">\(I(\theta)\)</span></th>
+<th style="text-align: center;">Bound</th>
+<th style="text-align: center;">Estimator</th>
+<th style="text-align: center;">Its variance</th>
+<th style="text-align: center;">Efficiency</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bernoulli<span class="math inline">\((p)\)</span> (Devore Example 7.35)</td>
+<td style="text-align: center;"><span class="math inline">\(\frac{1}{p(1-p)}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{p(1-p)}{n}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\hat{p}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{p(1-p)}{n}\)</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Poisson<span class="math inline">\((\lambda)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{1}{\lambda}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{\lambda}{n}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\bar{X}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{\lambda}{n}\)</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Normal<span class="math inline">\((\mu, \sigma)\)</span>, <span class="math inline">\(\sigma\)</span> known</td>
+<td style="text-align: center;"><span class="math inline">\(\frac{1}{\sigma^2}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{\sigma^2}{n}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\bar{X}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{\sigma^2}{n}\)</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>When we estimate a response rate by the sample proportion, we are using an unbiased estimator that can’t be improved without more patients, more assumptions, or accepting some bias.</p>
+</div>
+</section>
+<section id="the-minimum-variance-unbiased-estimator" class="slide level2">
+<h2>The minimum variance unbiased estimator</h2>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Definition (Devore 7.1)</strong></p>
+</div>
+<div class="callout-content">
+<p>Among all estimators of <span class="math inline">\(\theta\)</span> that are unbiased, the one with the smallest variance is the <strong>minimum variance unbiased estimator</strong> (MVUE) of <span class="math inline">\(\theta\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<ul>
+<li>An efficient estimator is the MVUE, because no unbiased estimator can have a variance below the bound.</li>
+<li>The MVUE is not always efficient. In some models no unbiased estimator reaches the bound, and the MVUE is the one that comes closest. We will see an example shortly.</li>
+</ul>
+</div>
+<div class="fragment">
+<p>So the Cramér-Rao bound can confirm that an estimator is the MVUE, but an efficiency below 1 does not rule it out. Module 15 gives a more general way to find the MVUE, using sufficient statistics.</p>
+</div>
+</section>
+<section id="mean-and-median-for-normal-data" class="slide level2 nostretch">
+<h2>Mean and median for Normal data</h2>
+<p>For Normal data in a large sample, <span class="math inline">\(\text{Var}(\text{median}) \approx \dfrac{\pi}{2}\dfrac{\sigma^2}{n}\)</span>, so the efficiency of the median is about <span class="math inline">\(\dfrac{2}{\pi} = 0.64\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>n <span class="ot">&lt;-</span> <span class="dv">25</span>; sigma <span class="ot">&lt;-</span> <span class="dv">12</span>; mu <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">8</span>     <span class="co"># change in blood pressure, mmHg</span></span>
+<span id="cb1-2"><a></a>bp_sims <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">rep =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a></a>  <span class="fu">mutate</span>(<span class="at">x =</span> <span class="fu">map</span>(rep, \(i) <span class="fu">rnorm</span>(n, mu, sigma)),</span>
+<span id="cb1-4"><a></a>         <span class="at">Mean =</span> <span class="fu">map_dbl</span>(x, mean), <span class="at">Median =</span> <span class="fu">map_dbl</span>(x, median)) <span class="sc">|&gt;</span></span>
+<span id="cb1-5"><a></a>  <span class="fu">select</span>(<span class="sc">-</span>x) <span class="sc">|&gt;</span></span>
+<span id="cb1-6"><a></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(Mean, Median), <span class="at">names_to =</span> <span class="st">"estimator"</span>, <span class="at">values_to =</span> <span class="st">"estimate"</span>)</span>
+<span id="cb1-7"><a></a></span>
+<span id="cb1-8"><a></a>bp_var <span class="ot">&lt;-</span> bp_sims <span class="sc">|&gt;</span> <span class="fu">group_by</span>(estimator) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">variance =</span> <span class="fu">var</span>(estimate)) <span class="sc">|&gt;</span> <span class="fu">deframe</span>()</span>
+<span id="cb1-9"><a></a></span>
+<span id="cb1-10"><a></a><span class="fu">ggplot</span>(bp_sims, <span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">fill =</span> estimator)) <span class="sc">+</span></span>
+<span id="cb1-11"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb1-12"><a></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> mu, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb1-13"><a></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> estimator) <span class="sc">+</span></span>
+<span id="cb1-14"><a></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#1626C9"</span>, <span class="st">"#0A7A1F"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb1-15"><a></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Estimated mean change (mmHg)"</span>, <span class="at">y =</span> <span class="st">"Studies (of 10,000)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="12_CRLB_Efficiency_files/figure-revealjs/sim-mean-median-1.png" class="quarto-figure quarto-figure-center" width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In this simulation the variances are 5.8 for the mean and 9 for the median. The bound is <span class="math inline">\(12^2/25 = 5.76\)</span>, so the efficiency of the median is <span class="math inline">\(5.76/9 =\)</span> 0.64.</p>
+<div class="fragment">
+<p>An efficiency of 0.64 can be read as a sample size. A trial that uses the median needs about <span class="math inline">\(\pi/2 \approx 1.57\)</span> times as many patients to get the same standard error.</p>
+</div>
+</section>
+<section id="efficiency-depends-on-the-model" class="slide level2">
+<h2>Efficiency depends on the model</h2>
+<p>The median is the MLE for the double exponential model (Module 09), which has heavier tails than the Normal. For <span class="math inline">\(f(x; \theta) = \frac{1}{2}\,e^{-|x - \theta|}\)</span>, the variance of one observation is 2 and the bound is <span class="math inline">\(1/n\)</span>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>rdexp <span class="ot">&lt;-</span> <span class="cf">function</span>(n, <span class="at">theta =</span> <span class="dv">0</span>) theta <span class="sc">+</span> <span class="fu">rexp</span>(n) <span class="sc">*</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-2"><a></a></span>
+<span id="cb2-3"><a></a><span class="fu">crossing</span>(<span class="at">n =</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">100</span>, <span class="dv">400</span>), <span class="at">rep =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-4"><a></a>  <span class="fu">mutate</span>(<span class="at">x =</span> <span class="fu">map</span>(n, rdexp), <span class="at">mean =</span> <span class="fu">map_dbl</span>(x, mean), <span class="at">median =</span> <span class="fu">map_dbl</span>(x, median)) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a></a>  <span class="fu">group_by</span>(n) <span class="sc">|&gt;</span></span>
+<span id="cb2-6"><a></a>  <span class="fu">summarise</span>(<span class="at">efficiency_mean =</span> (<span class="dv">1</span> <span class="sc">/</span> n[<span class="dv">1</span>]) <span class="sc">/</span> <span class="fu">var</span>(mean),</span>
+<span id="cb2-7"><a></a>            <span class="at">efficiency_median =</span> (<span class="dv">1</span> <span class="sc">/</span> n[<span class="dv">1</span>]) <span class="sc">/</span> <span class="fu">var</span>(median))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+      n efficiency_mean efficiency_median
+  &lt;dbl&gt;           &lt;dbl&gt;             &lt;dbl&gt;
+1    25           0.494             0.758
+2   100           0.495             0.861
+3   400           0.485             0.889</code></pre>
+</div>
+</div>
+<div class="fragment">
+<p>Now the mean has an efficiency of about 0.5, and the efficiency of the median approaches 1 as <span class="math inline">\(n\)</span> grows.</p>
+</div>
+<div class="fragment">
+<p>“Efficient” describes an estimator <strong>together with a model</strong>. If we expect occasional extreme values, a median or a trimmed mean can be a better choice than the mean, even though the mean is efficient for Normal data. (The mean still has the advantage that it estimates the population mean when the distribution is skewed.)</p>
+</div>
+</section>
+<section id="when-no-unbiased-estimator-reaches-the-bound" class="slide level2">
+<h2>When no unbiased estimator reaches the bound</h2>
+<p>For the Exponential rate <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(I(\lambda) = 1/\lambda^2\)</span> and the bound is <span class="math inline">\(\lambda^2/n\)</span>. The MLE <span class="math inline">\(1/\bar{X}\)</span> is biased (Module 08), but we can correct it: <span class="math display">\[\tilde{\lambda} = \frac{n-1}{n} \cdot \frac{1}{\bar{X}} = \frac{n-1}{\sum X_i}, \qquad E(\tilde{\lambda}) = \lambda, \qquad \text{Var}(\tilde{\lambda}) = \frac{\lambda^2}{n-2} \quad (n &gt; 2)\]</span></p>
+<div class="fragment">
+<p><span class="math display">\[\text{efficiency of } \tilde{\lambda} = \frac{\lambda^2/n}{\lambda^2/(n-2)} = \frac{n-2}{n} &lt; 1\]</span></p>
+</div>
+<div class="fragment">
+<p>With <span class="math inline">\(n = 10\)</span> patients the efficiency is 0.80, and with <span class="math inline">\(n = 100\)</span> it is 0.98.</p>
+</div>
+<div class="fragment">
+<p><span class="math inline">\(\tilde{\lambda}\)</span> is still the MVUE: every other unbiased estimator of <span class="math inline">\(\lambda\)</span> has a larger variance. The bound is a lower limit, and here nothing reaches it. (We will be able to justify this after Module 15.)</p>
+</div>
+</section>
+<section id="biased-estimators-can-be-below-the-bound" class="slide level2">
+<h2>Biased estimators can be below the bound</h2>
+<p>The inequality applies only to <strong>unbiased</strong> estimators. For Normal data with both parameters unknown, we have two estimators of the variance <span class="math inline">\(\sigma^2\)</span>. The bound for unbiased estimators of <span class="math inline">\(\sigma^2\)</span> is <span class="math inline">\(2\sigma^4/n\)</span>.</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 20%">
+<col style="width: 26%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estimator of <span class="math inline">\(\sigma^2\)</span></th>
+<th style="text-align: center;">Bias</th>
+<th style="text-align: center;">MSE</th>
+<th style="text-align: center;">MSE when <span class="math inline">\(n = 10\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(S^2\)</span>, divisor <span class="math inline">\(n - 1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{2\sigma^4}{n-1}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.222\,\sigma^4\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MLE, divisor <span class="math inline">\(n\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-\frac{\sigma^2}{n}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{(2n-1)\sigma^4}{n^2}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.190\,\sigma^4\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>Bound for unbiased estimators</em></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{2\sigma^4}{n}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.200\,\sigma^4\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>The MSE of the MLE is below the bound. This does not contradict the inequality, because the MLE is biased.</p>
+</div>
+<div class="fragment">
+<p>Penalized regression methods such as ridge and lasso use the same idea. They accept some bias to get a smaller MSE.</p>
+</div>
+</section>
+<section id="when-the-bound-does-not-apply" class="slide level2">
+<h2>When the bound does not apply</h2>
+<p>For Uniform<span class="math inline">\((0, \theta)\)</span>, <span class="math inline">\(\log f(x; \theta) = -\log\theta\)</span> and the score is <span class="math inline">\(-1/\theta\)</span> for every <span class="math inline">\(x\)</span>. Its mean is not zero, so the results of Module 11 do not hold. The support depends on <span class="math inline">\(\theta\)</span>.</p>
+<div class="fragment">
+<p>If we ignore this and calculate <span class="math inline">\(I(\theta) = E\big[(\ell'(\theta))^2\big] = 1/\theta^2\)</span>, the “bound” would be <span class="math inline">\(\theta^2/n\)</span>. Compare it with the variances of two unbiased estimators from Module 04:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 52%">
+<col style="width: 24%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">Formula</th>
+<th style="text-align: center;"><span class="math inline">\(n = 5\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">“Bound” that does not apply</td>
+<td style="text-align: center;"><span class="math inline">\(\frac{\theta^2}{n}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.200\,\theta^2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Twice the mean, <span class="math inline">\(2\bar{X}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{\theta^2}{3n}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.067\,\theta^2\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Corrected maximum, <span class="math inline">\(\frac{n+1}{n}\max(X_i)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\frac{\theta^2}{n(n+2)}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.029\,\theta^2\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment">
+<p>Both variances are far below the false bound (Devore Exercise 7.53). When the support depends on <span class="math inline">\(\theta\)</span>, check this condition first and do not use the Cramér-Rao bound.</p>
+</div>
+</section>
+<section id="activity-true-false-or-it-depends" class="slide level2 activity scrollable" data-background-color="#E4D422">
+<h2>Activity: true, false, or it depends?</h2>
+<div class="act-box">
+<table class="caption-top">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 92%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Group</th>
+<th style="text-align: left;">Statements</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><strong>A</strong></td>
+<td style="text-align: left;"><strong>1.</strong> An unbiased estimator is always better than a biased one.<br><strong>2.</strong> If two unbiased estimators are both efficient, they have the same variance.</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong>B</strong></td>
+<td style="text-align: left;"><strong>3.</strong> The MLE is always unbiased.<br><strong>4.</strong> If an unbiased estimator has a variance above the Cramér-Rao bound, a better unbiased estimator exists.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><strong>C</strong></td>
+<td style="text-align: left;"><strong>5.</strong> An efficient estimator has the smallest MSE of all estimators.<br><strong>6.</strong> The sample mean is an efficient estimator of the center of any symmetric distribution.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>For each statement:</strong></p>
+<ol type="1">
+<li>Decide whether it is true, false, or true only under some conditions.</li>
+<li>Support your answer with a reason, or with a specific example from Modules 03 to 12.</li>
+<li>If it is not true as written, rewrite it so that it is.</li>
+</ol>
+<p><strong>17 minutes:</strong> 11 to work, then 6 to report. Each group presents one statement and its corrected version, and the other groups can object.</p>
+</div>
+</section>
+<section id="corrected-statements" class="slide level2 workspace">
+<h2>Corrected statements</h2>
+</section>
+<section id="if-time-the-cost-of-dichotomizing" class="slide level2">
+<h2>If time: the cost of dichotomizing</h2>
+<p>Blood pressure, BMI and lab values are often split into “high” and “low” before the analysis. If the variable is Normal with a known standard deviation, how much information about the mean do we lose by recording only whether each patient is above a cutoff near the mean?</p>
+<div class="fragment">
+<p>The estimator based on the proportion above the cutoff has an efficiency of about <span class="math inline">\(2/\pi = 0.64\)</span>, the same as the median.</p>
+</div>
+<div class="fragment">
+<p>So about 36% of the information is lost, as if we had left out more than a third of the patients. The loss is larger for cutoffs farther from the mean.</p>
+</div>
+<div class="fragment">
+<p>Altman and Royston (<em>BMJ</em> 2006) describe this cost for clinical readers. It is a useful reference when a collaborator wants to dichotomize an outcome.</p>
+</div>
+</section>
+<section id="key-takeaways" class="title-slide slide level1 center" data-background-color="#1626C9">
+<h1>Key Takeaways</h1>
+<ul>
+<li><strong>Cramér-Rao lower bound:</strong> an unbiased estimator has variance at least <span class="math inline">\(1/(nI(\theta))\)</span>, if the support does not depend on <span class="math inline">\(\theta\)</span>.</li>
+<li><strong>Efficiency</strong> is the bound divided by the variance. An efficient estimator reaches the bound, so it is the MVUE.</li>
+<li>The MVUE does not always reach the bound. The exponential rate is an example.</li>
+<li>Biased estimators are not covered by the bound, and some have a smaller MSE.</li>
+<li>Efficiency depends on the model. The mean is efficient for Normal data, and the median does better for the double exponential.</li>
+</ul>
+<p><strong>Next:</strong> Module 13, the large-sample distribution of the MLE, whose variance is <span class="math inline">\(1/(nI(\theta))\)</span>.</p>
+</section>
+
+<section>
+<section id="homework-problems" class="title-slide slide level1 center" data-background-color="#0A7A1F">
+<h1>Homework Problems</h1>
+<p>Homework 4 (due Thu Feb 04) uses this module for:</p>
+<ul>
+<li>Problem 1(b)-(c): the Cramér-Rao bound for a gamma rate, and an unbiased estimator that does not reach it</li>
+<li>Problem 2(b): is the MLE of an exponential mean efficient? (Devore Exercise 7.54)</li>
+</ul>
+</section>
+<section id="references" class="slide level2">
+<h2>References</h2>
+<ul>
+<li>Devore JL, Berk KN, Carlton MA. <em>Modern Mathematical Statistics with Applications</em>, 3rd ed.&nbsp;Springer; 2021. Section 7.4 (Cramér-Rao inequality and proof; Example 7.35; Exercise 7.53) and Section 7.1 (MVUE).</li>
+<li>Altman DG, Royston P. The cost of dichotomising continuous variables. <em>BMJ</em>. 2006;332(7549):1080. PMID 16675816.</li>
+<li>2026 BSTA 551 Lessons 3 and 6 slides (source for part of this module).</li>
+</ul>
+
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Module 12 - The Cramér-Rao Bound and Efficiency</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true,"boardmarkerWidth":4},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1955,
+
+        height: 1100,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

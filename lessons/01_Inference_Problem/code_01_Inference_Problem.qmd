@@ -1,0 +1,112 @@
+---
+title: "Module 01: The Inference Problem"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## The blood pressure trial
+
+Drop in systolic blood pressure (mmHg) for 25 patients. These are made-up data.
+
+```{r}
+bp_drop <- c(12, 8, 15, 10, 7, 14, 11, 9, 13, 16,
+             8, 12, 10, 14, 11, 9, 15, 13, 7, 12,
+             10, 8, 14, 11, 13)
+
+c(n = length(bp_drop), mean = mean(bp_drop), sd = sd(bp_drop))
+hist(bp_drop)
+```
+
+**Try it:** which of these numbers are statistics? What parameter does each one go with?
+
+## Probability and inference
+
+If the drug helps 30% of patients, how often do exactly 6 of 20 respond? What if it helps 20%, or 40%?
+
+```{r}
+tibble(p = c(0.1, 0.2, 0.3, 0.4, 0.5)) |>
+  mutate(prob_6_of_20 = dbinom(6, size = 20, prob = p))
+```
+
+**Try it:** add `0.25` and `0.35` to the list. Which value of `p` makes 6 of 20 most likely?
+
+## One family, many distributions
+
+Days between ambulance calls. Change `lambda` until the curve looks right for the red ticks.
+
+```{r}
+gaps <- c(0.4, 1.1, 1.9, 0.2, 3.6, 0.9, 2.7, 1.2)
+lambda <- 0.2
+
+tibble(x = seq(0, 8, by = 0.02)) |>
+  mutate(density = dexp(x, rate = lambda)) |>
+  ggplot(aes(x = x, y = density)) +
+  geom_line(color = "blue", linewidth = 1) +
+  geom_rug(data = tibble(x = gaps), aes(x = x), inherit.aes = FALSE, color = "red", linewidth = 1) +
+  labs(x = "Days between calls", y = "Density")
+```
+
+**Try it:** the mean of an Exponential is `1 / lambda`. What does `mean(gaps)` suggest for `lambda`?
+
+## The family changes the answer
+
+Length of stay with mean 5 and SD 5 days, under two models.
+
+```{r}
+tibble(model = c("Normal", "Exponential"),
+       p_over_14 = c(1 - pnorm(14, mean = 5, sd = 5), 1 - pexp(14, rate = 1 / 5)),
+       p_below_0 = c(pnorm(0, mean = 5, sd = 5), pexp(0, rate = 1 / 5)))
+```
+
+**Try it:** change 14 to 30 days. Do the two models agree more or less far out in the tail?
+
+## Location and scale
+
+```{r}
+location <- 3
+scale <- 2
+
+tibble(x = seq(-6, 14, by = 0.02)) |>
+  mutate(z = (x - location) / scale,          # undo the slide and the stretch
+         Normal = dnorm(z) / scale,
+         Exponential = dexp(z) / scale) |>
+  pivot_longer(c(Normal, Exponential), names_to = "family", values_to = "density") |>
+  ggplot(aes(x = x, y = density)) +
+  geom_line(color = "blue", linewidth = 1) +
+  geom_vline(xintercept = location, color = "red") +
+  facet_wrap(~ family)
+```
+
+**Try it:** change `location` and then `scale`. In which family is the red line the mean?
+
+## Activity: name the model
+
+For study C, the days until symptoms are $X = \theta_1 + \theta_2 Z$, where $Z$ is Exponential with rate 1. Fill in the two parameters so that nobody has symptoms in the first 2 days and the mean is 5 days.
+
+```{r}
+theta_1 <- NA    # location: replace NA
+theta_2 <- NA    # scale: replace NA
+
+if (!is.na(theta_1) && !is.na(theta_2)) {
+  tibble(z = rexp(10000, rate = 1)) |>
+    mutate(days = theta_1 + theta_2 * z) |>
+    ggplot(aes(x = days)) +
+    geom_histogram(binwidth = 0.5, boundary = 0, fill = "steelblue", color = "white") +
+    labs(x = "Days until symptoms", y = "Simulated people")
+}
+```
+
+**Try it:** what percentage of simulated people develop symptoms after day 14?

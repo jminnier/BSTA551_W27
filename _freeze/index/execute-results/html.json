@@ -1,0 +1,15 @@
+{
+  "hash": "d13cbfc6cf532f3b59b508a93a7e763c",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"\"\ntoc: false\npage-layout: full\nlink-external-newwindow: true\n---\n\n\n\n::: home-banner\n::: {.grid .align-items-center}\n::: g-col-5\n![](images/lummi_creative_data_illustration.jpg){fig-align=\"center\" width=\"380\" fig-alt=\"Painted illustration of a bar chart, a pie chart, a calculator, a clipboard and abstract blue, red, yellow and pink shapes on white paper.\"}\n:::\n\n::: g-col-7\n# BSTA 551: Theory of Statistical Inference\n\n### Winter 2027\n\n \n\nThis course introduces a theoretical foundation of Biostatistics for masters level students focusing on statistical inference. We will study methods of estimation (point and interval), as well as hypothesis testing. Some simulation and bootstrap methods for estimation and testing will be included along with more theoretical asymptotic and finite sample inference methods.\n\nPrerequisites: BSTA 550 Probability, familiarity with R.\n\n \n:::\n:::\n:::\n\n::: paint-stripe\n:::\n\n::: grid\n::: g-col-3\n### Instructor\n\n{{< iconify fluent person-24-filled size=24px >}} [Dr. Jessica Minnier](instructors.qmd)\n\n{{< iconify bi building-fill size=24px >}} (see [Brightspace](https://brightspace.ohsu.edu/d2l/home/23363))\n\n{{< iconify tabler mail-filled size=24px >}} [minnier\\@ohsu.edu](mailto:minnier@ohsu.edu)\n:::\n\n::: g-col-3\n### Office Hours\n\n{{< iconify icon-park-solid time size=24px >}} Mondays 12pm-1pm after class, and by appointment\n\n:::\n\n::: g-col-3\n### Course details\n\n{{< iconify fa6-solid calendar-days size=24px >}} Mondays, Wednesdays\n\n{{< iconify fa6-solid calendar size=24px >}} Jan 4 - Mar 10\n\n{{< iconify icon-park-solid time size=24px >}} 10 AM - 12 PM\n\n{{< iconify fa6-solid person-chalkboard size=24px >}} In-person (see [Brightspace](https://brightspace.ohsu.edu/d2l/home/23363) for room)\n:::\n\n::: g-col-3\n### Contact\n\nE-mail or OHSU Teams is the best way to get in contact with me.\n:::\n:::\n\n------------------------------------------------------------------------\n\n::: grid\n::: g-col-9\n:::\n\n::: g-col-3\n[{{< iconify icomoon-free github size=24px >}} View the source on GitHub](https://github.com/jminnier/BSTA551_W27)\n:::\n:::\n\n[Illustration: \"Creative Data Illustration\" by [Dona Mara](https://www.lummi.ai/creator/donamara), from [Lummi](https://www.lummi.ai/illustration/creative-data-illustration-lec8d).]{.small .text-muted}\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

@@ -1,0 +1,389 @@
+---
+title: "Module 01: The Inference Problem"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w1d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 01 - The Inference Problem
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 20))
+```
+
+## Welcome! I'm Jessica Minnier (she/her)
+
+:::: columns
+::: {.column width="50%"}
+-   Call me "Jessica," "Dr. M," "Professor Minnier \[MIN-ee-ay\]," or any combination.
+-   Associate Professor of Biostatistics in the School of Public Health, also in the Knight Cancer Institute.
+-   My research: risk prediction, 'omics, large cohort studies, oncology trials.
+
+**This week**
+
+-   Bookmark the class website: <https://jessicaminnier.com/BSTA551_W27/>
+-   Homework 0 is due `r library(here); source(here('class_dates.R')); format(hw0, '%A %b %d')` at 11pm. It is a short, ungraded check-in on calculus and BSTA 550.
+:::
+
+::: {.column width="25%"}
+![](/images/Intro_slides/graduation1.jpeg){width="430" fig-alt="Jessica at a graduation ceremony"} ![](/images/Intro_slides/graduation2.jpg){width="430" fig-alt="Jessica at a graduation ceremony"}
+:::
+
+::: {.column width="25%"}
+![](/images/Intro_slides/kids2.png){fig-alt="Jessica's family"} ![](/images/Intro_slides/kids3.JPG){width="430" fig-alt="Jessica's family"}
+:::
+::::
+
+## How this course works
+
+| | What to expect |
+|:-------------------|:----------------------------------------------------------------------|
+| **Class** | Two 50-minute modules with a break. Each module ends with a group activity. |
+| **Exit tickets** (11%) | One per class, due in 7 days. Complete at least 11 of 18. |
+| **Homework** (35%) | HW 1-8, due Thursdays at 11pm, graded on completion. |
+| **Quizzes** (24%) | Three on Brightspace, open Wednesday to Sunday, about 30 minutes each. |
+| **Final** (30%) | Take-home, released `r library(here); source(here('class_dates.R')); format(final_open, '%b %d')` and due `r format(final_close, '%b %d')`. |
+
+. . .
+
+**How much math?** You will differentiate log-likelihoods for models with one parameter. You will not need to integrate. When a result needs an integral, I will state it and we will check it by simulation. The derivations are posted as optional reading.
+
+. . .
+
+**How much R?** Some in almost every class. Bring a laptop.
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Explain how an inference question differs from a probability question.
+2.  Name the population, parameter and statistic in a study description.
+3.  State what "independent and identically distributed" assumes, and identify studies where the assumption is doubtful.
+4.  Define a parametric family, and choose a plausible one for a health outcome.
+5.  Recognize location and scale parameters from a plot or a formula.
+
+**Reading:** Devore 1.1, 3.2 (families of distributions), 6.1; the end of 4.6 (location and scale)
+
+**R code for this module:** <a href="code_01_Inference_Problem.qmd" download>code_01_Inference_Problem.qmd</a>. Download it now so you can run it along with me.
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. A BSTA 550 question**
+
+A drug helps 30% of patients. We treat 20 patients. Let $X$ be the number who respond.
+
+What is the distribution of $X$? What is $E(X)$?
+
+::: fragment
+$$X \sim \text{Binomial}(20,\ 0.3), \qquad E(X) = 20(0.3) = 6$$
+
+Here the model is known, and the question is about the data.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. A BSTA 551 question**
+
+We treat 20 patients and 6 respond.
+
+What percentage of all patients does the drug help?
+
+::: fragment
+Our best guess is $6/20 = 30\%$, although 6 of 20 would also be a common result if the drug helped 20% or 40% of patients.
+
+Here the data are known, and the question is about the model.
+:::
+:::
+::::
+
+::: fragment
+**Statistical inference** uses data to learn about the model that produced them, and quantifies the uncertainty in what we learn.
+:::
+
+## Running example: a blood pressure trial
+
+Twenty-five patients take a new medication for 8 weeks. The outcome is each patient's drop in systolic blood pressure (mmHg). These are made-up data.
+
+```{r}
+#| label: bp-data
+bp_drop <- c(12, 8, 15, 10, 7, 14, 11, 9, 13, 16,
+             8, 12, 10, 14, 11, 9, 15, 13, 7, 12,
+             10, 8, 14, 11, 13)
+c(n = length(bp_drop), mean = mean(bp_drop), sd = sd(bp_drop)) |> round(2)
+```
+
+. . .
+
+Three questions we could ask:
+
+| Question | Kind of inference | When |
+|:-----------------------------------------------------|:------------------------|:---------------|
+| How much does the drug lower blood pressure, on average? | Point estimation | Modules 03-18 |
+| What range of average drops fits these data? | Confidence intervals | Modules 19-24 |
+| Could the true average drop be zero? | Hypothesis tests | Modules 25-33 |
+
+. . .
+
+All three questions are about the wider group of patients who could take the drug, so we need assumptions about how the 25 in the trial relate to that group.
+
+## Vocabulary
+
+::: callout-important
+## Definitions (Devore 1.1, 3.2, 6.1)
+
+-   The **population** is the whole collection of individuals or measurements we want to learn about.
+-   A **sample** is the part of the population that we observe.
+-   A **parameter** is a fixed number that describes the population or its distribution. We usually don't know it.
+-   A **statistic** is any quantity calculated from the sample.
+:::
+
+. . .
+
+**In the blood pressure trial:**
+
+| | |
+|:-------------|:-----------------------------------------------------------------------|
+| Population | All patients who could be prescribed the drug under the trial's entry criteria |
+| Sample | The 25 patients who took it |
+| Parameter | $\mu$, the mean drop in the population |
+| Statistic | $\bar{X}$, the mean drop in the sample. Here $\bar{x} = 11.28$ mmHg |
+
+. . .
+
+**Notation:** Greek letters are usually parameters. A capital $X$ or $\bar{X}$ is random, before we see data. A lowercase $x$ or $\bar{x}$ is the number we got.
+
+## Random samples
+
+::: callout-important
+## Definition (Devore 6.1)
+
+$X_1, \ldots, X_n$ are a **random sample** if they are independent and all have the same distribution. We say they are **independent and identically distributed (iid)**.
+:::
+
+. . .
+
+Most formulas in this course assume a random sample. Some common study designs that violate the assumption:
+
+| Study | What fails |
+|:--------------------------------------------------------------|:----------------------------------|
+| Two blood pressure readings from each patient | Independence: readings from one patient are alike |
+| Patients recruited from 5 clinics | Independence: patients in one clinic share doctors and neighborhoods |
+| Enrollment opens to sicker patients halfway through | Identically distributed |
+
+. . .
+
+If the observations are not independent, the estimate may still be reasonable, but the usual formula for its standard deviation is wrong. We will work through an example in Module 02.
+
+## Parametric families
+
+::: callout-important
+## Definition (Devore 3.2)
+
+A **family of distributions** is a collection of distributions with the same formula, $f(x; \theta)$, one for each possible value of the parameter $\theta$. The set of possible values of $\theta$ is the **parameter space**.
+:::
+
+A **parametric model** assumes that the data came from one member of the family, with $\theta$ unknown.
+
+. . .
+
+| Family | Parameter space | Outcome it might describe |
+|:-----------------------|:------------------------|:--------------------------------------------|
+| Bernoulli$(p)$ | $0 \le p \le 1$ | Whether a patient is readmitted in 30 days |
+| Poisson$(\lambda)$ | $\lambda > 0$ | Number of falls on a hospital ward in a month |
+| Exponential$(\lambda)$ | $\lambda > 0$ | Waiting time between ambulance calls |
+| Normal$(\mu, \sigma^2)$ | any $\mu$; $\sigma > 0$ | Drop in blood pressure |
+
+. . .
+
+Once we choose a family, learning about the population reduces to estimating $\theta$.
+
+## One family, many distributions {.nostretch}
+
+Days between ambulance calls to a small town, modeled as Exponential$(\lambda)$. The red ticks are 8 observed gaps.
+
+```{r}
+#| label: plot-exp-family
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.2
+#| out-width: "100%"
+gaps <- c(0.4, 1.1, 1.9, 0.2, 3.6, 0.9, 2.7, 1.2)
+
+expand_grid(lambda = c(0.2, 0.7, 2.5), x = seq(0, 8, by = 0.02)) |>
+  mutate(density = dexp(x, rate = lambda), rate = factor(lambda)) |>
+  ggplot(aes(x = x, y = density)) +
+  geom_line(aes(color = rate), linewidth = 1.8) +
+  geom_rug(data = tibble(x = gaps), aes(x = x), inherit.aes = FALSE,
+           color = "#D0101A", linewidth = 1.8, length = unit(0.06, "npc")) +
+  scale_color_manual(values = c("#5F84EF", "#1626C9", "#0A7A1F")) +
+  labs(x = "Days between calls", y = "Density", color = expression(lambda))
+```
+
+**Which curve looks most plausible for these gaps?** Why are the other two less plausible?
+
+::: fragment
+$\lambda = 0.7$. With $\lambda = 2.5$, gaps longer than 2 days should almost never happen, and we saw two. With $\lambda = 0.2$, more than half the gaps should be longer than 3 days, and only one of eight was. Maximum likelihood (Modules 07-10) is a formal version of this reasoning.
+:::
+
+## The choice of family changes the answer {.nostretch}
+
+A hospital's length of stay has mean 5 days and standard deviation 5 days. The hospital wants to know how often a stay is longer than 14 days.
+
+```{r}
+#| label: plot-two-models
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 3.3
+#| out-width: "100%"
+expand_grid(family = c("Exponential", "Normal"), x = seq(-10, 25, by = 0.05)) |>
+  mutate(density = if_else(family == "Normal", dnorm(x, mean = 5, sd = 5), dexp(x, rate = 1 / 5))) |>
+  ggplot(aes(x = x, y = density, color = family)) +
+  geom_line(linewidth = 1.8) +
+  geom_vline(xintercept = 14, linetype = "dashed", color = "grey40", linewidth = 1) +
+  scale_color_manual(values = c("#1626C9", "#D0101A")) +
+  labs(x = "Length of stay (days)", y = "Density", color = NULL)
+```
+
+::: fragment
+| Model with mean 5 and SD 5 | $P(X > 14)$ | $P(X < 0)$ |
+|:-------------------------|:-------------|:-------------|
+| Normal | 0.036 | 0.159 |
+| Exponential | 0.061 | 0 |
+:::
+
+::: fragment
+The two models have the same mean and SD, but the Exponential predicts about 70% more long stays. The Normal model also puts 16% of stays below zero days, so it is a poor choice for these data.
+:::
+
+## Location and scale parameters {.nostretch}
+
+```{r}
+#| label: plot-location-scale
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 5.6
+#| out-width: "100%"
+curves <- bind_rows(
+  tibble(panel = "Normal: change the location", loc = c(0, 3, 6),  scl = 1),
+  tibble(panel = "Normal: change the scale",    loc = 0, scl = c(1, 2, 3)),
+  tibble(panel = "Exponential: change the location", loc = c(0, 3, 6), scl = 1),
+  tibble(panel = "Exponential: change the scale",    loc = 0, scl = c(1, 2, 3))
+) |>
+  mutate(panel = fct_inorder(panel), curve = rep(c("1", "2", "3"), 4)) |>
+  expand_grid(x = seq(-8, 12, by = 0.02)) |>
+  mutate(z = (x - loc) / scl,
+         density = if_else(str_detect(panel, "Normal"), dnorm(z), dexp(z)) / scl)
+
+ggplot(curves, aes(x = x, y = density, color = curve)) +
+  geom_line(linewidth = 1.5) +
+  facet_wrap(~ panel, nrow = 2) +
+  scale_color_manual(values = c("#1626C9", "#D0101A", "#0A7A1F"), guide = "none") +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.y = element_blank(), strip.text = element_text(size = 20))
+```
+
+Changing the **location** shifts the curve without changing its shape. Changing the **scale** stretches or compresses it.
+
+## Location-scale families
+
+::: callout-important
+## Definition (Devore 4.6)
+
+$\theta_1$ is a **location parameter** and $\theta_2 > 0$ is a **scale parameter** if the cdf $F(x; \theta_1, \theta_2)$ depends on $x$ only through $\dfrac{x - \theta_1}{\theta_2}$.
+:::
+
+Equivalently, $X = \theta_1 + \theta_2 Z$ for a standard random variable $Z$ with no unknown parameters.
+
+. . .
+
+| Standard variable $Z$ | $X = \theta_1 + \theta_2 Z$ | $E(X)$ | $SD(X)$ |
+|:------------------------|:------------------------------|:--------------|:-----------|
+| Normal$(0, 1)$ | Normal, mean $\theta_1$, SD $\theta_2$ | $\theta_1$ | $\theta_2$ |
+| Exponential with rate 1 | Exponential that starts at $\theta_1$ | $\theta_1 + \theta_2$ | $\theta_2$ |
+
+. . .
+
+**The location is not always the mean.** In the shifted exponential, $\theta_1$ is the smallest possible value.
+
+. . .
+
+A change of units (Fahrenheit to Celsius, for example) is a shift and a rescaling, so data from a location-scale family stay in that family. We will also use $Z = (X - \theta_1)/\theta_2$ to construct confidence intervals in Module 19, because its distribution has no unknown parameters.
+
+## Activity: name the model {.activity background-color="#E4D422"}
+
+::: act-box
+**For each study, decide on:** (1) the population, (2) the parameter in words and as a symbol, (3) a plausible family, (4) one reason the observations might not be iid.
+
+| | Study |
+|:-:|:------------------------------------------------------------------------------------------|
+| **A** | A survey asks 300 adults in one county whether they currently smoke. 45 say yes. |
+| **B** | For 60 children with asthma, researchers count emergency visits over one year. |
+| **C** | For 40 people infected at known times, researchers record days until symptoms. Nobody has symptoms in the first 2 days. After that, the chance of developing symptoms is about the same each day. |
+| **D** | Fasting glucose is measured in 50 adults before and after a 12-week program. The outcome is the change for each person. |
+
+**Then, for study C:** write the model as $X = \theta_1 + \theta_2 Z$. What do $\theta_1$ and $\theta_2$ mean to a patient? Use the R file to draw it with a mean of 5 days.
+
+**Three groups at the whiteboards, 17 minutes:** 11 to work, then 6 to report. Group 1 presents A, Group 2 presents B, Group 3 presents C. We do D together.
+:::
+
+## Our models {.workspace}
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   Probability describes the data we expect from a known model. **Inference** uses observed data to learn about an unknown model.
+-   A **parameter** is fixed and unknown. A **statistic** is calculated from the sample.
+-   **iid** means independent, all from the same distribution. Whether it is reasonable depends on how the data were collected.
+-   A **parametric family** is a set of distributions indexed by $\theta$. The choice of family is an assumption, and conclusions can depend on it.
+-   A **location** parameter shifts a distribution, and a **scale** parameter stretches it.
+
+**Next:** Module 02, sampling distributions.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 1 (due `r library(here); source(here('class_dates.R')); format(hw1, '%a %b %d')`) uses this module for:
+
+-   Problem 1: for two studies, identify the population, the parameter and a plausible family, and discuss whether the iid assumption is reasonable.
+
+Homework 0 is due first, on `r format(hw0, '%a %b %d')`.
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 1.1 (populations and samples), Section 3.2 (parameters and families), Section 4.6 (location and scale parameters), Section 6.1 (statistics and random samples).
+-   2026 BSTA 551 Lesson 1 slides (source for the blood pressure example).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/01_Inference_Problem/01_Inference_Problem.html lessons/01_Inference_Problem/01_Inference_Problem.pdf
+```

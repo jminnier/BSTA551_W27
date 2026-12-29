@@ -1,0 +1,467 @@
+---
+title: "Module 02: Statistics and Sampling Distributions"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w1d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 02 - Sampling Distributions
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 20))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Explain why a statistic is a random variable, and what its sampling distribution describes.
+2.  Derive $E(\bar{X})$ and $\text{Var}(\bar{X})$, and say where independence is used.
+3.  Predict how the sampling distribution changes with $n$.
+4.  Define covariance and correlation.
+5.  Calculate the variance of a sum or a difference when the observations are correlated.
+
+**Reading:** Devore 6.1-6.2 and 5.2-5.3; [probability bridge](/readings/probability_bridge.qmd), item 1
+
+**R code for this module:** <a href="code_02_Sampling_Distributions.qmd" download>code_02_Sampling_Distributions.qmd</a>. Download it now so you can run it along with me.
+
+## Warm-up
+
+Both questions are from BSTA 550.
+
+:::: columns
+::: {.column width="48%"}
+**1. Rules for mean and variance**
+
+$X$ has mean $\mu$ and variance $\sigma^2$, and $a$ and $b$ are constants.
+
+What are $E(aX + b)$ and $\text{Var}(aX + b)$?
+
+::: fragment
+$$E(aX + b) = a\mu + b$$
+$$\text{Var}(aX + b) = a^2\sigma^2$$
+
+Adding $b$ shifts the distribution but does not change its spread.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. Averages of Normal data**
+
+$X_1, \ldots, X_n$ are iid Normal$(\mu, \sigma^2)$.
+
+What is the distribution of $\bar{X}$?
+
+::: fragment
+$$\bar{X} \sim \text{Normal}\left(\mu,\ \frac{\sigma^2}{n}\right)$$
+
+This is exact for any $n$ when the data are Normal. Today we look at which parts still hold when they are not.
+:::
+:::
+::::
+
+## What if we ran the trial again?
+
+The blood pressure trial in Module 01 found a mean drop of 11.28 mmHg in 25 patients. Another team runs the same trial with 25 different patients and finds 9.6. Are these results inconsistent?
+
+. . .
+
+Suppose the truth is a mean drop of 10 with standard deviation 4. Here are eight simulated trials:
+
+```{r}
+#| label: eight-trials
+#| code-fold: true
+tibble(trial = 1:8) |>
+  mutate(mean_drop = map_dbl(trial, \(t) mean(rnorm(25, mean = 10, sd = 4)))) |>
+  pivot_wider(names_from = trial, values_from = mean_drop, names_prefix = "Trial ") |>
+  knitr::kable(digits = 1)
+```
+
+. . .
+
+All eight trials have the same design and the same true mean, and their estimates still differ. To judge whether 11.28 and 9.6 are inconsistent, we need to know how much trials like this vary.
+
+. . .
+
+In practice we run one trial, so we use probability to describe the results we could have seen.
+
+## A statistic is a random variable
+
+::: callout-important
+## Definitions (Devore 6.1)
+
+-   A **statistic** is any quantity whose value can be calculated from the sample. Before the data are collected its value is uncertain, so it is a **random variable**.
+-   The **sampling distribution** of a statistic is its probability distribution. It describes how the statistic varies across all the samples we might have drawn.
+:::
+
+. . .
+
+**Three distributions that are often confused:**
+
+| | What varies | In the trial |
+|:------------------------------|:---------------------------|:------------------------------------|
+| Population distribution | One patient to the next | Drops in all eligible patients, SD $\sigma$ |
+| Distribution of the sample | The 25 values we have | A histogram of our data, SD $s$ |
+| **Sampling distribution** | One study to the next | Values of $\bar{X}$ over repeated trials |
+
+. . .
+
+The sampling distribution depends on the population, on $n$, and on how the sample was drawn.
+
+## A sampling distribution by hand (Devore Example 6.2) {.nostretch}
+
+An arrangement of flowers costs \$80, \$100 or \$120, with probabilities 0.2, 0.3 and 0.5. Two customers buy independently. What is the distribution of the average, $\bar{X} = (X_1 + X_2)/2$?
+
+:::: columns
+::: {.column width="47%"}
+There are nine possible pairs. For example,
+
+$$P(\bar{X} = 90) = \underbrace{(0.2)(0.3)}_{80,\ 100} + \underbrace{(0.3)(0.2)}_{100,\ 80} = 0.12$$
+
+::: fragment
+| $\bar{x}$ | 80 | 90 | 100 | 110 | 120 |
+|:-----------|:----:|:----:|:----:|:----:|:----:|
+| $P(\bar{X} = \bar{x})$ | 0.04 | 0.12 | 0.29 | 0.30 | 0.25 |
+:::
+
+::: fragment
+| | One customer, $X$ | Average of two, $\bar{X}$ |
+|:----------|:--------------:|:--------------:|
+| Mean | 106 | 106 |
+| Variance | 244 | 122 |
+
+Averaging two customers leaves the mean unchanged and cuts the variance in half.
+:::
+:::
+
+::: {.column width="3%"}
+:::
+
+::: {.column width="50%"}
+```{r}
+#| label: plot-flowers
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 5.6
+#| out-width: "100%"
+one <- tibble(cost = c(80, 100, 120), prob = c(0.2, 0.3, 0.5))
+pairs <- crossing(a = one, b = one) |>
+  unnest(c(a, b), names_sep = "_") |>
+  group_by(cost = (a_cost + b_cost) / 2) |>
+  summarise(prob = sum(a_prob * b_prob))
+
+bind_rows("One customer" = one, "Average of two" = pairs, .id = "what") |>
+  mutate(what = fct_inorder(what)) |>
+  ggplot(aes(x = cost, y = prob)) +
+  geom_col(width = 7, fill = "#5F84EF") +
+  geom_vline(xintercept = 106, color = "#D0101A", linewidth = 1.2) +
+  facet_wrap(~ what, nrow = 2) +
+  labs(x = "Cost ($)", y = "Probability", title = "Red: mean, $106")
+```
+:::
+::::
+
+## The mean of $\bar{X}$
+
+We can't list every possible sample when $n$ is large, so we use the rules for expected values.
+
+$X_1, \ldots, X_n$ each have mean $\mu$ and variance $\sigma^2$.
+
+::: fragment
+$$
+\begin{aligned}
+E(\bar{X}) &= E\left(\frac{1}{n}\sum_{i=1}^n X_i\right) && \text{definition of } \bar{X} \\
+&= \frac{1}{n}\sum_{i=1}^n E(X_i) && \text{constants come out; } E \text{ of a sum is the sum of the } E\text{s} \\
+&= \frac{1}{n}\,(n\mu) = \mu && \text{each } E(X_i) = \mu
+\end{aligned}
+$$
+:::
+
+::: fragment
+This uses only the assumption that each $X_i$ has mean $\mu$. The observations do not have to be independent or Normal.
+:::
+
+## The variance of $\bar{X}$
+
+::: fragment
+$$
+\begin{aligned}
+\text{Var}(\bar{X}) &= \text{Var}\left(\frac{1}{n}\sum_{i=1}^n X_i\right) = \frac{1}{n^2}\,\text{Var}\left(\sum_{i=1}^n X_i\right) && \text{constants come out squared} \\
+&= \frac{1}{n^2}\sum_{i=1}^n \text{Var}(X_i) && \textbf{only if the } X_i \textbf{ are independent} \\
+&= \frac{1}{n^2}\,(n\sigma^2) = \frac{\sigma^2}{n} && \text{each } \text{Var}(X_i) = \sigma^2
+\end{aligned}
+$$
+:::
+
+::: fragment
+::: callout-important
+## Result (Devore 6.2)
+
+For a random sample from any distribution with mean $\mu$ and variance $\sigma^2$, $\;E(\bar{X}) = \mu\;$ and $\;\text{Var}(\bar{X}) = \dfrac{\sigma^2}{n}$.
+:::
+:::
+
+::: fragment
+**Back to the two trials.** With $\sigma = 4$ and $n = 25$, the standard deviation of $\bar{X}$ is $4/\sqrt{25} = 0.8$ mmHg. The difference between two independent trials has SD $\sqrt{0.8^2 + 0.8^2} \approx 1.13$. The trials differed by $11.28 - 9.6 = 1.68$, about 1.5 SDs, so a difference this large is not unusual.
+:::
+
+## Precision and sample size
+
+$SD(\bar{X}) = \sigma/\sqrt{n}$. For blood pressure drops with $\sigma = 4$ mmHg:
+
+| $n$ | 25 | 100 | 400 | 1600 |
+|:------------------------|:------:|:------:|:------:|:------:|
+| $SD(\bar{X})$ (mmHg) | 0.80 | 0.40 | 0.20 | 0.10 |
+
+. . .
+
+To cut the SD in half we need **four times** as many patients.
+
+. . .
+
+This is why precision is expensive. If a trial with 100 patients costs \$1 million and cost grows in proportion to patients, halving the SD costs another \$3 million. Reducing $\sigma$, for example with a more careful measurement protocol, can be much cheaper.
+
+. . .
+
+In Module 04 the standard deviation of an estimator gets its own name, the **standard error**.
+
+## What about the shape? {.nostretch}
+
+Hospital length of stay, modeled as Exponential with mean 5 days. The population is very skewed.
+
+```{r}
+#| label: sim-across-n
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 2.7
+#| out-width: "100%"
+los <- expand_grid(n = c(2, 10, 50), rep = 1:10000) |>
+  mutate(xbar = map_dbl(n, \(size) mean(rexp(size, rate = 1 / 5))))
+
+los |>
+  group_by(n) |>
+  summarise(mean_of_xbar = mean(xbar), sd_of_xbar = sd(xbar)) |>
+  mutate(theory_sd = 5 / sqrt(n)) |>
+  knitr::kable(digits = 2, col.names = c("n", "Mean of the sample means", "SD of the sample means", "Theory: 5 / sqrt(n)"))
+
+los |>
+  mutate(size = fct_inorder(str_glue("n = {n}"))) |>
+  ggplot(aes(x = xbar)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.4, boundary = 0, fill = "#5F84EF", color = "white") +
+  geom_vline(xintercept = 5, color = "#D0101A", linewidth = 1.2) +
+  facet_wrap(~ size) +
+  coord_cartesian(xlim = c(0, 15)) +
+  labs(x = "Mean length of stay in the sample (days)", y = "Density") +
+  theme(strip.text = element_text(size = 22))
+```
+
+The center stays at 5 and the spread follows $\sigma/\sqrt{n}$. The shape becomes more Normal (CLT, Module 05).
+
+## When observations are related
+
+Two blood pressure readings from the same person tend to be high together or low together. Covariance and correlation measure how strongly.
+
+::: callout-important
+## Definitions (Devore 5.2)
+
+-   The **covariance** of $X$ and $Y$ is $\;\text{Cov}(X, Y) = E\big[(X - \mu_X)(Y - \mu_Y)\big] = E(XY) - \mu_X\mu_Y$.
+-   The **correlation** is $\;\rho = \text{Corr}(X, Y) = \dfrac{\text{Cov}(X, Y)}{\sigma_X\,\sigma_Y}$. It has no units and is always between $-1$ and $1$.
+:::
+
+. . .
+
+**Reading the sign:** if $X$ and $Y$ are usually on the same side of their means, the product $(X - \mu_X)(Y - \mu_Y)$ is usually positive, so the covariance is positive.
+
+. . .
+
+-   $\text{Cov}(X, X) = \text{Var}(X)$.
+-   If $X$ and $Y$ are independent, $\text{Cov}(X, Y) = 0$. The reverse is not true: covariance measures only a **linear** relationship.
+
+BSTA 550 did not cover covariance, and you will also need it in BSTA 512 this term.
+
+## What different correlations look like {.nostretch}
+
+```{r}
+#| label: plot-correlations
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.6
+#| out-width: "100%"
+# y has the same mean and SD as x, and correlation rho with x
+expand_grid(rho = c(-0.6, 0, 0.6, 0.9), i = 1:300) |>
+  mutate(x = rnorm(n()), y = rho * x + sqrt(1 - rho^2) * rnorm(n()),
+         label = fct_inorder(str_glue("rho == {rho}"))) |>
+  ggplot(aes(x = 130 + 12 * x, y = 130 + 12 * y)) +
+  geom_hline(yintercept = 130, color = "grey60") +
+  geom_vline(xintercept = 130, color = "grey60") +
+  geom_point(color = "#1626C9", alpha = 0.5, size = 2) +
+  facet_wrap(~ label, nrow = 1, labeller = label_parsed) +
+  labs(x = "First reading (mmHg)", y = "Second reading (mmHg)") +
+  theme(strip.text = element_text(size = 22))
+```
+
+Grey lines mark the two means. When $\rho > 0$, most points are in the upper right and lower left, where the product of the two deviations is positive.
+
+**Which panel would you expect for two readings on the same person, one week apart?** For readings on two unrelated people?
+
+## Variance of a sum and a difference
+
+::: callout-important
+## Result (Devore 5.3)
+
+For any two random variables,
+$$\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X, Y)$$
+$$\text{Var}(X - Y) = \text{Var}(X) + \text{Var}(Y) - 2\,\text{Cov}(X, Y)$$
+If $X$ and $Y$ are independent, both equal $\text{Var}(X) + \text{Var}(Y)$.
+:::
+
+. . .
+
+With positive covariance, $X$ and $Y$ tend to be high together, so their **sum** varies more than under independence. In the **difference** part of that shared variation cancels, so it varies less.
+
+. . .
+
+To use it with a correlation, substitute $\text{Cov}(X, Y) = \rho\,\sigma_X\sigma_Y$.
+
+<details>
+<summary>Optional derivation</summary>
+
+Write $U = X - \mu_X$ and $V = Y - \mu_Y$, which both have mean 0. Then
+$$\text{Var}(X + Y) = E\big[(U + V)^2\big] = E(U^2) + E(V^2) + 2E(UV) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X, Y).$$
+For the difference, replace $V$ with $-V$.
+
+</details>
+
+## Example: two readings per patient
+
+Each reading has SD 12 mmHg, so its variance is 144. The correlation between two readings on the same patient is $\rho = 0.7$, so the covariance is $0.7 \times 12 \times 12 = 100.8$.
+
+. . .
+
+| | Formula | If independent | With $\rho = 0.7$ |
+|:-----------------------------|:-------------------------------|:-------------|:-------------|
+| Change, $X - Y$ | $144 + 144 - 2(100.8) = 86.4$ | SD 17.0 | **SD 9.3** |
+| Average, $\frac{X + Y}{2}$ | $\frac{1}{4}\big[144 + 144 + 2(100.8)\big] = 122.4$ | SD 8.5 | **SD 11.1** |
+
+. . .
+
+For the **change**, positive correlation reduces the SD. This is why before-and-after designs can measure change more precisely than a comparison of two separate groups, and it is the basis of the paired $t$-test (Module 31).
+
+. . .
+
+For the **average**, positive correlation increases the SD. A second reading reduces it only from 12 to 11.1, compared with 8.5 if the readings were independent.
+
+. . .
+
+::: callout-warning
+## 30 readings on 15 patients is not $n = 30$
+
+If we use $\sigma^2/30$ we report too small a standard deviation, and our intervals will be too narrow.
+:::
+
+## Checking the formula by simulation {.nostretch}
+
+```{r}
+#| label: sim-correlation
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 5.2
+#| out-width: "100%"
+sigma <- 12
+checks <- expand_grid(rho = seq(-0.9, 0.9, by = 0.3), i = 1:20000) |>
+  mutate(x = rnorm(n()), y = rho * x + sqrt(1 - rho^2) * rnorm(n())) |>
+  group_by(rho) |>
+  summarise("Sum, X + Y" = var(sigma * (x + y)), "Difference, X - Y" = var(sigma * (x - y))) |>
+  pivot_longer(-rho, names_to = "what", values_to = "variance")
+
+theory <- expand_grid(rho = c(-0.9, 0.9), what = c("Sum, X + Y", "Difference, X - Y")) |>
+  mutate(variance = 2 * sigma^2 + if_else(what == "Sum, X + Y", 2, -2) * rho * sigma^2)
+
+ggplot(checks, aes(x = rho, y = variance, color = what)) +
+  geom_line(data = theory, linewidth = 1.3) +
+  geom_point(size = 5) +
+  geom_hline(yintercept = 2 * sigma^2, linetype = "dashed", color = "grey40") +
+  scale_color_manual(values = c("#D0101A", "#1626C9")) +
+  labs(x = expression("Correlation, " * rho), y = "Variance", color = NULL,
+       title = "Points: simulated. Lines: formula. Dashed: the answer if we assume independence")
+```
+
+The two lines cross at $\rho = 0$, where $\text{Var}(X) + \text{Var}(Y) = 288$ is correct for both.
+
+## Activity: the mean or the median? {.activity background-color="#E4D422"}
+
+::: act-box
+A clinic wants to report a "typical" waiting time from a sample of $n = 25$ patients. Should it report the sample mean or the sample median? We have a formula for $\text{Var}(\bar{X})$. We don't have one for the median, so we simulate.
+
+**Before running any code, sketch your predictions for both statistics:**
+
+1.  What number is each sampling distribution centered on? Is it the same number?
+2.  Which one is more spread out?
+3.  What shape is each one?
+
+**Then run the simulation in the R file for your population:**
+
+-   **Group A:** symmetric waiting times, Normal with mean 30 and SD 10 minutes
+-   **Group B:** skewed waiting times, lognormal with median 20 minutes
+-   **Group C:** the same skewed population as Group B, but compare $n = 25$ with $n = 100$
+
+**17 minutes:** 5 to sketch, 6 to simulate, 6 to report. Report anything that differed from your sketch, and what you think the clinic should use.
+:::
+
+## Predictions and results {.workspace}
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   A statistic is a random variable. Its **sampling distribution** describes how it varies from one study to the next.
+-   $E(\bar{X}) = \mu$ for any sample in which every observation has mean $\mu$.
+-   $\text{Var}(\bar{X}) = \sigma^2/n$ needs **independence**. To halve the SD, take four times the sample.
+-   $\text{Var}(X \pm Y) = \text{Var}(X) + \text{Var}(Y) \pm 2\,\text{Cov}(X, Y)$.
+-   Positive correlation makes a difference more precise and an average less precise.
+
+**Next:** Module 03, estimators and bias.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 1 (due `r library(here); source(here('class_dates.R')); format(hw1, '%a %b %d')`) uses this module for:
+
+-   Problem 2: two cholesterol measurements per patient. Find the variance of the average and of the change, and explain the error in treating correlated measurements as independent.
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 5.2 (covariance and correlation), Section 5.3 (linear combinations), Section 6.1 (Example 6.2), Section 6.2 (mean and variance of $\bar{X}$).
+-   2026 BSTA 551 Lesson 1 slides (source for part of this module).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/02_Sampling_Distributions/02_Sampling_Distributions.html lessons/02_Sampling_Distributions/02_Sampling_Distributions.pdf
+```

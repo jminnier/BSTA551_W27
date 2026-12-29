@@ -1,0 +1,79 @@
+---
+title: "Quiz Info"
+date-modified: "today"
+format:
+  html:
+    page-layout: full
+    link-external-newwindow: true
+---
+
+```{r setup, include=FALSE}
+library(here)
+source(here("class_dates.R"))
+```
+
+There are three online quizzes, each worth 8% of your grade (24% in total). They are run the same way as the BSTA 550 quizzes. No class time goes to quizzes. The homework on each quiz's modules is due before the quiz closes. For Quizzes 1 and 2 it is due on Thursday, the day after the quiz opens, so please finish the homework before you start the quiz. Modules 23-34 are assessed on the final.
+
+| Quiz | Modules | Related homework | Opens Wednesday \@ 3pm | Closes Sunday \@ 11pm | Link |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| Practice | 01-08 | 1-2 | available now | | [Practice quiz with answers](practice_quiz.qmd) |
+| 1 | 01-08 | 1-2 | `r q1_open %>% format("%m/%d")` | `r q1_close %>% format("%m/%d")` | [Quiz 1](https://brightspace.ohsu.edu/d2l/common/dialogs/quickLink/quickLink.d2l?ou=23363&type=quiz&rcode=A51C7398-E4FD-4C12-844F-190DA44C898D-126369) |
+| 2 | 09-14 | 3-4 | `r q2_open %>% format("%m/%d")` | `r q2_close %>% format("%m/%d")` | [Quiz 2](https://brightspace.ohsu.edu/d2l/common/dialogs/quickLink/quickLink.d2l?ou=23363&type=quiz&rcode=A51C7398-E4FD-4C12-844F-190DA44C898D-126372) |
+| 3 | 15-22 | 5-6 | `r q3_open %>% format("%m/%d")` | `r q3_close %>% format("%m/%d")` | [Quiz 3](https://brightspace.ohsu.edu/d2l/common/dialogs/quickLink/quickLink.d2l?ou=23363&type=quiz&rcode=A51C7398-E4FD-4C12-844F-190DA44C898D-126373) |
+
+Quizzes have 10-15 questions, mostly conceptual multiple choice, with some short calculations. Each quiz includes at least one question about a proof shown in class (for example, "which step uses sufficiency?"). You will not be asked to reproduce a proof.
+
+## Instructions for every quiz
+
+These appear at the start of each quiz in Brightspace.
+
+1.  The quiz is written to take about 30 minutes, but there is no time limit. You have from Wednesday at 3pm to Sunday at 11pm to finish it.
+
+2.  The quiz is open book and open notes. You may use books other than the class textbook, anything on this course website, and reference websites (for example, looking up the variance of a distribution).
+
+3.  No cheating will be tolerated. Cheating includes:
+
+    - Using ChatGPT or any other AI tool
+    - Copying and pasting a question from Brightspace into a search engine
+    - Using question-and-answer sites such as StackExchange, Quora, Reddit, Stack Overflow or Chegg
+    - Asking other students, or sharing quiz work or quiz results
+
+4.  Each question is worth 1 point, including multiple choice and free response questions. Partial credit is given for work and reasoning that you show.
+
+5.  For calculations, type your work or attach a clear photo or scan of it to that question.
+
+## Grading
+
+- Quizzes are graded for correctness, with partial credit for shown work and reasoning.
+- There are no corrections or retakes. You will get solutions and feedback after the quiz closes: use them before the next quiz and the final.
+- If you have approved accommodations, the untimed four-day window already covers extended time. Please contact me about any other accommodation.
+
+## Quiz 1 (modules 01-08)
+
+Quiz 1 has 12 questions: 7 multiple choice and 5 short calculations. The topics are:
+
+- parameters, estimators, estimates and sampling distributions
+- the variance of a sum or difference when the variables are correlated
+- bias, standard error and MSE
+- consistency and the Central Limit Theorem
+- method of moments
+- the likelihood, and the MLE for a model with one parameter
+
+You don't need R. A calculator is enough. The [practice quiz](practice_quiz.qmd) has 8 questions of the same kind, with answers.
+
+## Quiz 2 (modules 09-14)
+
+Quiz 2 has 12 questions: 7 multiple choice and 5 short calculations. The topics are:
+
+- MLEs with two parameters, invariance, and models whose support depends on the parameter
+- numerical maximum likelihood with `optim()`: starting values, convergence and the log scale
+- the score and Fisher information
+- the Cramér-Rao bound and efficiency
+- the large-sample distribution of the MLE, and the delta method
+- sufficient statistics and the factorization theorem
+
+You don't need to run R, but some questions ask about `optim()` output. A calculator is enough.
+
+## Quiz 3 (modules 15-22)
+
+Details will be posted here before the quiz opens.

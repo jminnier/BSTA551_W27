@@ -1,0 +1,39 @@
+---
+title: "Key Info and Announcements"
+subtitle: "Welcome"
+date: "`r library(here); source(here('class_dates.R')); w1d1`"
+engine: knitr
+format: 
+  html:
+    link-external-newwindow: true
+editor_options: 
+  chunk_output_type: console
+---
+
+## Welcome
+
+The welcome slides are at the start of [Module 01](/lessons/01_Inference_Problem/01_Inference_Problem.qmd). The format of this site is borrowed from Dr. Nicky Wakim's BSTA 550 site.
+
+## This week
+
+-   Bookmark the class website: <https://jessicaminnier.com/BSTA551_W27/>
+-   [Homework 0](/homework/HW_00.qmd) is due `r library(here); source(here('class_dates.R')); format(hw0, '%A, %B %d')` at 11pm. It is a short, ungraded check-in on calculus and BSTA 550.
+-   Read the [syllabus](/syllabus.qmd) and the [quiz information](/quizzes.qmd).
+-   Consider making an appointment with a learning specialist through the [Academic Success Center](https://ohsuitg.sharepoint.com/sites/AcademicSuccessCenter).
+
+## What the schedule columns mean
+
+| Column | What you will find |
+|:------------------|:-----------------------------------------------------------------|
+| Exit tix | The exit ticket for that class, due 7 days later |
+| Module and Topic | What we cover. **R code** downloads the file we run together in class |
+| TB | Sections of the textbook |
+| Key Info | Announcements, such as a changed due date or a common homework mistake |
+| Slides HTML | Slides that open in your browser |
+| Slides PDF | The same slides as a pdf, for taking notes |
+| Slides Notes | Slides with the notes I wrote in class, posted afterward |
+| Muddy Points | Extra explanation when several exit tickets ask about the same thing |
+
+## Textbook
+
+Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. [Available online through the OHSU Library](https://librarysearch.ohsu.edu/permalink/01ALLIANCE_OHSU/okd4j/alma99900609916301858). doi:10.1007/978-3-030-55156-8

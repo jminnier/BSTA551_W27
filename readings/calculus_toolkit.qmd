@@ -1,0 +1,88 @@
+---
+title: "Calculus Toolkit"
+subtitle: "BSTA 551: everything the course needs, on one page"
+date-modified: "today"
+format:
+  html:
+    link-external-newwindow: true
+    toc: true
+  pdf:
+    geometry: margin=0.7in
+    fontsize: 10pt
+editor_options:
+  chunk_output_type: console
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+set.seed(551)
+```
+
+::: callout-note
+## The calculus line
+
+You will differentiate log-likelihoods of one-parameter models, once or twice. You will not need to integrate. Results that require integration are stated and checked by simulation, with the derivation available as optional reading.
+:::
+
+Throughout, $\log$ is the natural logarithm (base $e$), as in R's `log()`. The rule names in **bold** are the titles of the "Toolkit" boxes in the slides.
+
+## Logs and exponentials
+
+| Rule | Statement | Why we need it |
+|:---|:---|:---|
+| **Log of a product** | $\log(ab) = \log a + \log b$, so $\log \prod_{i} a_i = \sum_i \log a_i$ | turns a likelihood (product) into a log-likelihood (sum) |
+| **Log of a power** | $\log(a^k) = k \log a$ | brings exponents down: $\log \theta^n = n \log \theta$ |
+| **Log and exp undo each other** | $\log(e^a) = a$ and $e^{\log a} = a$ | $\log(e^{-\lambda x}) = -\lambda x$ |
+| **Product of exponentials** | $\prod_i e^{a_i} = e^{\sum_i a_i}$ | collects the data into one sum, e.g. $e^{-\lambda \sum x_i}$ |
+
+## Six derivative rules
+
+| Rule | Statement | Example |
+|:---|:---|:---|
+| **Constant multiple** | $\frac{d}{d\theta}\, c\, g(\theta) = c\, g'(\theta)$ | $\frac{d}{d\theta}\, 5\theta^2 = 10\theta$ |
+| **Sum rule** | $\frac{d}{d\theta} \sum_i g_i(\theta) = \sum_i g_i'(\theta)$ | differentiate a log-likelihood term by term |
+| **Power rule** | $\frac{d}{d\theta}\, \theta^k = k\, \theta^{k-1}$ (any real $k$) | $\frac{d}{d\theta}\, \theta^{-1} = -\theta^{-2}$ |
+| **Derivative of log** | $\frac{d}{d\theta} \log \theta = \frac{1}{\theta}$ | $\frac{d}{d\lambda}\, n \log \lambda = \frac{n}{\lambda}$ |
+| **Derivative of exp** | $\frac{d}{d\theta}\, e^{\theta} = e^{\theta}$ | |
+| **Chain rule** | $\frac{d}{d\theta}\, f(g(\theta)) = f'(g(\theta))\, g'(\theta)$ | $\frac{d}{dp} \log(1-p) = \frac{-1}{1-p}$; $\frac{d}{d\theta}\, e^{a\theta} = a\, e^{a\theta}$ |
+
+## Finding a maximum
+
+**Find a maximum.** To maximise $\ell(\theta)$: (1) solve $\ell'(\theta) = 0$; (2) check the sign of $\ell''(\theta)$ at that point: negative means the curve bends down, so it is a peak. (3) Check the boundaries of the parameter space too: if the derivative is never zero there, the maximum may sit on a boundary (module 09).
+
+*Example.* $\ell(\lambda) = n \log \lambda - \lambda \sum x_i$ gives $\ell'(\lambda) = n/\lambda - \sum x_i = 0$, so $\hat\lambda = n / \sum x_i = 1/\bar{x}$, and $\ell''(\lambda) = -n/\lambda^2 < 0$: a maximum.
+
+**Partial derivative.** For a function of two parameters, $\frac{\partial}{\partial \mu} \ell(\mu, \sigma^2)$ is the ordinary derivative in $\mu$ with $\sigma^2$ held fixed, as if it were a number. Set both partial derivatives to zero and solve together (modules 09 and 17).
+
+## Integrals: for reading only
+
+**Integral as area and as expectation.** $\int_a^b f(x)\, dx$ is the area under $f$ between $a$ and $b$, so for a density, $P(a < X < b) = \int_a^b f(x)\,dx$. An expectation is a weighted average: $E[g(X)] = \int g(x) f(x)\, dx$ for a continuous variable, just as $E[g(X)] = \sum g(x) p(x)$ for a discrete one. You will read integrals like these in the slides; you will not be asked to compute them by hand.
+
+## Check your calculus in R
+
+R can differentiate simple expressions, find a maximum numerically, and compute an integral numerically. Use these to check your work.
+
+```{r}
+#| label: r-checks
+# Derivative of the exponential log-likelihood, in lambda
+D(expression(n * log(lambda) - lambda * s), "lambda")
+
+# Numerical maximum for wait times x (compare with 1 / mean(x))
+x <- c(2.1, 0.4, 1.3, 3.0, 0.8)
+loglik <- function(lambda) sum(dexp(x, rate = lambda, log = TRUE))
+optimize(loglik, interval = c(0.01, 10), maximum = TRUE)$maximum
+1 / mean(x)
+
+# Integral as expectation: E(X) for X ~ Exponential(rate = 2) is 1/2
+integrate(function(x) x * dexp(x, rate = 2), lower = 0, upper = Inf)$value
+```
+
+## More practice
+
+These links to [Paul's Online Math Notes](https://tutorial.math.lamar.edu/) come from Dr. Meike Niederhausen's calculus review for BSTA 550. Skip anything with trigonometry.
+
+- [Exponential and logarithm functions](http://tutorial.math.lamar.edu/Classes/Alg/ExpAndLog.aspx)
+- Calculus I: differentiation formulas, derivatives of exponential and log functions, chain rule ([notes](http://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx), [practice problems](http://tutorial.math.lamar.edu/Problems/CalcI/CalcI.aspx))
+- [Summation notation](http://tutorial.math.lamar.edu/Classes/CalcI/SummationNotation.aspx)

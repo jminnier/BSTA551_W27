@@ -1,0 +1,461 @@
+---
+title: "Module 03: Estimators and Bias"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w1d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 03 - Estimators and Bias
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 20))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Distinguish between a parameter, an estimator and an estimate.
+2.  Define bias and interpret it in terms of repeated studies.
+3.  Calculate the bias of an estimator from its expected value.
+4.  Adjust a biased estimator to make it unbiased.
+5.  Explain why the sample variance divides by $n - 1$.
+
+**Reading:** Devore 7.1
+
+**R code for this module:** <a href="code_03_Estimators_Bias.qmd" download>code_03_Estimators_Bias.qmd</a>. Download it now so you can run it along with me.
+
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 02**
+
+$X_1, \ldots, X_n$ are iid with mean $\mu$ and variance $\sigma^2$.
+
+What are $E(\bar{X})$ and $\text{Var}(\bar{X})$? Which one uses independence?
+
+::: fragment
+$$E(\bar{X}) = \mu, \qquad \text{Var}(\bar{X}) = \frac{\sigma^2}{n}$$
+
+Only the variance uses independence.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From BSTA 550**
+
+$X_1, \ldots, X_n$ are iid Uniform$(0, \theta)$.
+
+For $0 \le y \le \theta$, what is $P\big(\max(X_1, \ldots, X_n) \le y\big)$?
+
+::: fragment
+The maximum is at most $y$ only when every $X_i$ is at most $y$:
+
+$$P(\max \le y) = \prod_{i=1}^n P(X_i \le y) = \left(\frac{y}{\theta}\right)^n$$
+:::
+:::
+::::
+
+## One dataset, four reasonable answers
+
+Sixteen measurements of sodium fluoride solubility, in mmol/kg (Devore Example 7.2). We want the true mean $\mu$, and the distribution looks symmetric.
+
+```{r}
+#| label: naf
+naf <- c(956, 974, 980, 980, 982, 983, 983, 985,
+         985, 985, 987, 987, 995, 999, 1000, 1007)
+
+tibble(mean = mean(naf),
+       median = median(naf),
+       midrange = (min(naf) + max(naf)) / 2,
+       trimmed_mean = mean(naf, trim = 1/16)) |>   # drops the smallest and largest value
+  knitr::kable(digits = 1)
+```
+
+. . .
+
+We can't tell which estimate is closest to $\mu$, because $\mu$ is unknown.
+
+. . .
+
+We can use probability to work out which **formula** tends to be closest to $\mu$ over repeated studies. We will compare estimators this way throughout the course, and the same reasoning justifies the choice of method in an analysis plan.
+
+## Vocabulary
+
+::: callout-important
+## Definitions (Devore 7.1)
+
+-   A **parameter** $\theta$ is a fixed, unknown number that describes the population or the model.
+-   A **statistic** is any quantity calculated from the sample. It cannot involve unknown parameters.
+-   A **point estimator** $\hat{\theta}$ is a statistic chosen to estimate $\theta$. It is a random variable.
+-   A **point estimate** is the value of the estimator for the data we observed. It is a number.
+:::
+
+. . .
+
+**Example:** 52 of 80 participants in a vaccine trial develop protective antibodies.
+
+| | In the trial | Random? |
+|:-------------|:--------------------------------------------|:-----------|
+| Parameter | $p$, the probability that a vaccinated person develops antibodies | No |
+| Estimator | $\hat{p} = X/n$, where $X \sim \text{Binomial}(n, p)$ | Yes |
+| Estimate | $52/80 = 0.65$ | No |
+
+## Repeating the trial
+
+Suppose the true $p$ is 0.70. Here are 200 simulated trials with 80 participants each.
+
+```{r}
+#| label: plot-repeat-trials
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.6
+p_true <- 0.70
+trials <- tibble(trial = 1:200) |>
+  mutate(p_hat = rbinom(200, size = 80, prob = p_true) / 80)
+
+ggplot(trials, aes(x = trial, y = p_hat)) +
+  geom_hline(yintercept = p_true, color = "#D0101A", linewidth = 1.2) +
+  geom_point(color = "#1626C9", size = 2.5, alpha = 0.7) +
+  labs(x = "Simulated trial", y = expression(hat(p)),
+       title = expression("Each point is one trial's estimate. Red line: true " * p == 0.70))
+```
+
+-   The **sampling error** of one trial is $\hat{p} - p$, the distance from its point to the line. In a real study it is unknown.
+-   The distribution of all the points is the **sampling distribution** of $\hat{p}$.
+-   Bias describes how far the center of that distribution is from $p$.
+
+## Bias
+
+::: callout-important
+## Definition (Devore 7.1)
+
+The **bias** of an estimator is $\text{Bias}(\hat{\theta}) = E(\hat{\theta}) - \theta$. The estimator is **unbiased** if $E(\hat{\theta}) = \theta$ for every possible value of $\theta$.
+:::
+
+```{r}
+#| label: plot-bias-picture
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4
+expand_grid(center = c(8, 10, 12), x = seq(4, 16, by = 0.05)) |>
+  mutate(density = dnorm(x, mean = center, sd = 1.2),
+         type = factor(center, levels = c(8, 10, 12),
+                       labels = c("Negative bias", "Unbiased", "Positive bias"))) |>
+  ggplot(aes(x = x, y = density)) +
+  geom_area(fill = "#5F84EF", alpha = 0.5) +
+  geom_vline(aes(xintercept = center), color = "#1626C9", linewidth = 1, linetype = "dashed") +
+  geom_vline(xintercept = 10, color = "#D0101A", linewidth = 1.2) +
+  facet_wrap(~ type) +
+  labs(x = "Estimated reduction in systolic blood pressure (mmHg)", y = NULL,
+       title = expression("Red: true value " * theta * ".  Dashed: " * E(hat(theta)))) +
+  theme(axis.text.y = element_blank(), strip.text = element_text(size = 22))
+```
+
+An unbiased estimator can still be far from $\theta$ in any one study. Its errors average to zero over many studies.
+
+## Consequences of using a biased estimator
+
+**Bias is not visible in the data.** Nothing in a single estimate or its standard error tells us that the estimator is biased, so we have to derive the bias from the model.
+
+. . .
+
+**Pooling studies does not remove it.** Suppose $k$ small studies each use an estimator with bias $b$, and a meta-analysis averages them:
+$$E\left(\frac{1}{k}\sum_{j=1}^k \hat{\theta}_j\right) = \frac{1}{k}\sum_{j=1}^k (\theta + b) = \theta + b$$
+As $k$ grows the variance shrinks but the bias stays, so the pooled estimate is precise but still off by $b$.
+
+. . .
+
+**It carries into later calculations.** If we underestimate $\sigma^2$, our confidence intervals are too narrow and our next trial is too small.
+
+. . .
+
+::: callout-warning
+## Two uses of the word "bias"
+
+In epidemiology, bias usually comes from the design: selection, confounding, measurement error. Today the sample is a perfect random sample, and any bias comes from the **formula**.
+:::
+
+## Example: the sample proportion (Devore Example 7.4)
+
+$X$ of $n$ vaccinated participants develop antibodies, $X \sim \text{Binomial}(n, p)$, and $\hat{p} = X/n$. Is $\hat{p}$ unbiased?
+
+::: fragment
+$$
+\begin{aligned}
+E(\hat{p}) &= E\left(\frac{X}{n}\right) && \text{definition of } \hat{p} \\
+&= \frac{1}{n}\,E(X) && n \text{ is a constant} \\
+&= \frac{1}{n}\,(np) = p && \text{mean of a Binomial}
+\end{aligned}
+$$
+:::
+
+::: fragment
+$\text{Bias}(\hat{p}) = p - p = 0$ for every $p$ and every $n$, so $\hat{p}$ is unbiased.
+:::
+
+::: fragment
+::: callout-tip
+## To find the bias of any estimator
+
+1.  Write down $E(\hat{\theta})$ and simplify it with $E(aY + b) = aE(Y) + b$.
+2.  Subtract $\theta$.
+3.  Check the sign, and what happens as $n$ grows.
+:::
+:::
+
+## Example: longest possible reaction time (Devore Example 7.6)
+
+Reaction time to a stimulus, in seconds, is modeled as Uniform$(0, \theta)$. The upper limit $\theta$ is unknown. Five patients are measured:
+
+$$1.7, \quad 4.2, \quad 2.4, \quad 3.9, \quad 1.3$$
+
+. . .
+
+One estimator of $\theta$ is the sample maximum, $\hat{\theta}_b = \max(X_1, \ldots, X_n)$. The estimate here is 4.2 seconds.
+
+. . .
+
+::: callout-note
+## Before we calculate anything
+
+If we repeated this study many times with 5 patients each, would $\hat{\theta}_b$ be too high on average, too low, or about right? Write down your answer and a reason.
+:::
+
+## Bias of the sample maximum
+
+The maximum can never be larger than $\theta$ and is almost always smaller, so it is biased low. The next result gives the size of the bias.
+
+::: fragment
+::: callout-important
+## Result (Devore Example 7.6)
+
+If $X_1, \ldots, X_n$ are iid Uniform$(0, \theta)$, then $E(\hat{\theta}_b) = \dfrac{n}{n+1}\,\theta$.
+:::
+:::
+
+::: fragment
+$$\text{Bias}(\hat{\theta}_b) = \frac{n}{n+1}\,\theta - \theta = -\frac{\theta}{n+1}$$
+
+With $n = 5$ the maximum is low by $\theta/6$ on average, about 17%. With $n = 50$ it is low by about 2%.
+:::
+
+::: fragment
+The bias goes to 0 as $n \to \infty$. An estimator with this property is called **asymptotically unbiased**.
+:::
+
+<details>
+<summary>Optional derivation of the expected value</summary>
+
+From warm-up question 2, $M = \max(X_1, \ldots, X_n)$ has cdf $(y/\theta)^n$, so its density is $f_M(y) = n y^{n-1}/\theta^n$ on $(0, \theta)$. Then
+$$E(M) = \int_0^\theta y \cdot \frac{n y^{n-1}}{\theta^n}\, dy = \frac{n}{\theta^n} \cdot \frac{\theta^{n+1}}{n+1} = \frac{n}{n+1}\,\theta$$
+
+</details>
+
+## Correcting the bias
+
+$E(\hat{\theta}_b)$ is a known multiple of $\theta$, so we can divide by that multiple:
+
+$$\hat{\theta}_u = \frac{n+1}{n}\,\max(X_1, \ldots, X_n)$$
+
+::: fragment
+$$E(\hat{\theta}_u) = \frac{n+1}{n}\,E(\hat{\theta}_b) = \frac{n+1}{n} \cdot \frac{n}{n+1}\,\theta = \theta$$
+:::
+
+::: fragment
+A second unbiased estimator uses the mean. Since $E(\bar{X}) = \theta/2$, we have $E(2\bar{X}) = \theta$.
+:::
+
+::: fragment
+**Estimates from the five patients**
+
+| Estimator | Calculation | Estimate (s) | Unbiased? |
+|:---------------------|:---------------------|:------------|:-----------|
+| Maximum | $\max(x_i)$ | 4.20 | No |
+| Corrected maximum | $\frac{6}{5} \times 4.2$ | 5.04 | Yes |
+| Twice the mean | $2 \times 2.7$ | 5.40 | Yes |
+:::
+
+## Simulation: three estimators of $\theta$ {.nostretch}
+
+```{r}
+#| label: sim-uniform
+#| code-fold: true
+theta <- 4.5   # true upper limit (seconds), known only because we chose it
+n <- 5
+B <- 10000
+
+estimators <- tibble(rep = 1:B) |>
+  mutate(
+    x = map(rep, \(r) runif(n, min = 0, max = theta)),
+    maximum = map_dbl(x, max),
+    corrected_max = (n + 1) / n * maximum,
+    twice_mean = map_dbl(x, \(v) 2 * mean(v))
+  ) |>
+  select(-x) |>
+  pivot_longer(-rep, names_to = "estimator", values_to = "estimate") |>
+  mutate(estimator = fct_inorder(estimator))
+
+estimators |>
+  group_by(estimator) |>
+  summarise(mean = mean(estimate), bias = mean(estimate) - theta) |>
+  mutate(theory_bias = c(-theta / (n + 1), 0, 0))
+```
+
+```{r}
+#| label: plot-uniform
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 3.2
+#| out-width: "100%"
+estimators |>
+  mutate(estimator = fct_recode(estimator, "Maximum" = "maximum",
+                                "Corrected maximum" = "corrected_max",
+                                "Twice the mean" = "twice_mean")) |>
+  ggplot(aes(x = estimate)) +
+  geom_histogram(binwidth = 0.2, boundary = 0, fill = "#5F84EF", color = "white") +
+  geom_vline(xintercept = theta, color = "#D0101A", linewidth = 1.2) +
+  facet_wrap(~ estimator) +
+  labs(x = "Estimate (seconds)", y = "Simulated studies",
+       title = expression("10,000 studies of 5 patients. Red: true " * theta == 4.5)) +
+  theme(strip.text = element_text(size = 22))
+```
+
+. . .
+
+The last two are both unbiased, but twice the mean varies more from study to study. In Module 04 we measure that spread and use it to choose between them.
+
+## Why the sample variance divides by $n - 1$
+
+We would like the average squared distance from $\mu$. We don't know $\mu$, so we use $\bar{X}$, and the sum of squares around $\bar{X}$ is never larger than the sum of squares around $\mu$, so dividing it by $n$ gives an estimate that is too small on average.
+
+::: fragment
+::: callout-important
+## Result (Devore Example 7.8)
+
+For an iid sample from any distribution with variance $\sigma^2$, $\; E\left[\sum_{i=1}^n (X_i - \bar{X})^2\right] = (n-1)\,\sigma^2$.
+:::
+:::
+
+::: fragment
+| Estimator of $\sigma^2$ | Expected value | Bias |
+|:-----------------------------------------------|:--------------------|:------------|
+| $S^2 = \frac{1}{n-1}\sum (X_i - \bar{X})^2$ | $\sigma^2$ | $0$ |
+| $\tilde{S}^2 = \frac{1}{n}\sum (X_i - \bar{X})^2$ | $\frac{n-1}{n}\,\sigma^2$ | $-\sigma^2/n$ |
+
+In a pilot study with $n = 4$, dividing by $n$ underestimates the variance by 25% on average.
+:::
+
+<details>
+<summary>Optional derivation</summary>
+
+Use $E(Y^2) = \text{Var}(Y) + [E(Y)]^2$ and $\sum (X_i - \bar{X})^2 = \sum X_i^2 - n\bar{X}^2$:
+$$E\left[\sum X_i^2\right] = n(\sigma^2 + \mu^2), \qquad E[n\bar{X}^2] = n\left(\frac{\sigma^2}{n} + \mu^2\right)$$
+Subtracting gives $(n-1)\sigma^2$.
+
+</details>
+
+## Activity: the "add two" estimator {.activity background-color="#E4D422"}
+
+::: act-box
+$X \sim \text{Binomial}(n, p)$ counts the patients with an adverse event. Some analysts add two events and two non-events before calculating the proportion (Devore Example 7.7):
+$$\tilde{p} = \frac{X + 2}{n + 4}$$
+
+**In your group:**
+
+1.  Find $E(\tilde{p})$, starting from $E(X) = np$.
+2.  Find $\text{Bias}(\tilde{p})$ and write it as a single fraction.
+3.  When is the bias positive, negative, or zero? What happens as $n$ grows?
+4.  Type your formula into the R file and compare it with the simulated bias at $p = 0.1$, $0.5$ and $0.9$.
+5.  A trial of 20 patients has no adverse events. Compare $\hat{p}$ and $\tilde{p}$. Which would you report to a safety board?
+
+**Three groups at the whiteboards, 17 minutes:** 13 to work, then 4 to report. Group A presents question 3 with a sketch of bias against $p$, Group B shows the R check, and Group C presents question 5.
+:::
+
+
+## Bias of $\tilde{p}$ {.workspace}
+
+## If time: is $S$ unbiased for $\sigma$?
+
+We know $S^2$ is unbiased for $\sigma^2$. Does it follow that $S$ is unbiased for $\sigma$?
+
+. . .
+
+Apply the variance formula to $S$ itself:
+$$\text{Var}(S) = E(S^2) - [E(S)]^2 = \sigma^2 - [E(S)]^2$$
+
+. . .
+
+$S$ varies from sample to sample, so $\text{Var}(S) > 0$. That means $[E(S)]^2 < \sigma^2$, and $E(S) < \sigma$. The sample standard deviation is biased low.
+
+. . .
+
+For Normal data with $n = 5$, $E(S) \approx 0.94\,\sigma$. With $n = 30$ it is about $0.99\,\sigma$, so we rarely correct for it.
+
+. . .
+
+::: callout-warning
+## Nonlinear functions of unbiased estimators
+
+In general $E[g(\hat{\theta})] \ne g(E[\hat{\theta}])$. We will see this again with the delta method (Module 13).
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   An **estimator** is a random variable. An **estimate** is the number it gives for one dataset.
+-   $\text{Bias}(\hat{\theta}) = E(\hat{\theta}) - \theta$. It describes the average over repeated studies.
+-   $\hat{p}$, $\bar{X}$ and $S^2$ are unbiased. The maximum of a Uniform sample and the divisor-$n$ variance are biased low.
+-   If $E(\hat{\theta})$ is a known multiple of $\theta$, we can rescale to remove the bias.
+-   Several estimators can be unbiased, so we also need to compare their spread.
+
+**Next:** Module 04, standard error and mean squared error.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 1 (due `r library(here); source(here('class_dates.R')); format(hw1, '%a %b %d')`) uses this module for:
+
+-   Devore Exercise 7.11 (difference of two proportions: unbiasedness and standard error)
+-   Devore Exercise 7.17(a) (Rayleigh model for blood plasma beta concentration: find an unbiased estimator)
+-   A simulation: work out the bias of the divisor-$n$ variance $\tilde{S}^2$ for $n = 4$ and $\sigma^2 = 9$, then check your answer by simulating.
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.1 (Examples 7.2, 7.4, 7.6, 7.7, 7.8; Exercises 7.11, 7.17).
+-   2026 BSTA 551 Lesson 2 slides (source for this module).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/03_Estimators_Bias/03_Estimators_Bias.html lessons/03_Estimators_Bias/03_Estimators_Bias.pdf
+```

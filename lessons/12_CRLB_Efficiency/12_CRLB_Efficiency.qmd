@@ -1,0 +1,361 @@
+---
+title: "Module 12: The Cramér-Rao Bound and Efficiency"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w4d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 12 - The Cramér-Rao Bound and Efficiency
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  State the Cramér-Rao lower bound and the conditions it needs.
+2.  Decide whether an unbiased estimator is efficient, and calculate its efficiency.
+3.  Define the minimum variance unbiased estimator (MVUE).
+4.  Explain what efficiency does and does not tell us about an estimator.
+
+**Reading:** Devore 7.4, the Cramér-Rao inequality; Devore 7.1, on the MVUE
+
+**R code for this module:** <a href="code_12_CRLB_Efficiency.qmd" download>code_12_CRLB_Efficiency.qmd</a>
+
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 11**
+
+$X_1, \ldots, X_n$ are iid Normal$(\mu, \sigma)$ with $\sigma$ known, and $I(\mu) = 1/\sigma^2$. What is the information in the sample, and what is its reciprocal?
+
+::: fragment
+$$nI(\mu) = \frac{n}{\sigma^2}, \qquad \frac{1}{nI(\mu)} = \frac{\sigma^2}{n}$$
+The reciprocal is the variance of $\bar{X}$.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 04**
+
+Two estimators of $\theta$ are both unbiased. How do we choose between them?
+
+::: fragment
+Their MSEs are equal to their variances, so we prefer the one with the smaller variance.
+:::
+:::
+::::
+
+## Example: is there a better estimator?
+
+A trial measures the change in systolic blood pressure in 25 patients. The changes are approximately Normal, and we want to estimate the mean change $\mu$.
+
+Several estimators are unbiased when the distribution is symmetric:
+
+-   the sample mean
+-   the sample median
+-   the average of the smallest and largest values
+-   the mean after removing the lowest 10% and highest 10%
+
+. . .
+
+We could compare these four by simulation, but that would not tell us about estimators we have not thought of.
+
+. . .
+
+**Could any unbiased estimator have a smaller variance than the sample mean?** We can't check every possible estimator, but we can find a lower limit for the variance of all of them.
+
+## The Cramér-Rao lower bound
+
+::: callout-important
+## Cramér-Rao inequality (Devore 7.4)
+
+Let $X_1, \ldots, X_n$ be a random sample from $f(x; \theta)$, whose **support does not depend on** $\theta$. If $T$ is an **unbiased** estimator of $\theta$, then
+$$\text{Var}(T) \ge \frac{1}{nI(\theta)}$$
+:::
+
+. . .
+
+-   The right side is the **Cramér-Rao lower bound**, or CRLB. It depends on the model, on $n$ and on $\theta$, and is the same for every unbiased estimator.
+-   If the variance of an unbiased estimator is equal to the bound, no other unbiased estimator has a smaller variance.
+-   With more information, the bound is smaller.
+
+. . .
+
+For the blood pressure trial the bound is $\sigma^2/n$, and $\text{Var}(\bar{X}) = \sigma^2/n$. No unbiased estimator has a smaller variance than the sample mean, if the changes are Normal.
+
+## Where the bound comes from
+
+The proof looks at how an unbiased estimator $T$ varies together with the score $\ell'(\theta)$ over repeated samples.
+
+::: fragment
+**1.** For an unbiased $T$, it can be shown that $\;\text{Cov}\big(T,\ \ell'(\theta)\big) = 1$.
+:::
+
+::: fragment
+**2.** A correlation is between $-1$ and $1$, so a squared covariance is at most the product of the two variances:
+$$1 = \text{Cov}\big(T,\ \ell'(\theta)\big)^2 \;\le\; \text{Var}(T)\,\text{Var}\big(\ell'(\theta)\big)$$
+:::
+
+::: fragment
+**3.** The variance of the score is the information in the sample (Module 11), so $\;1 \le \text{Var}(T)\; nI(\theta)$. Divide by $nI(\theta)$ to get the bound.
+:::
+
+::: fragment
+Equality requires a correlation of $1$ or $-1$ between $T$ and the score, so that one is a linear function of the other. That happens for $\bar{X}$ in the Bernoulli, Poisson and Normal models. For the Poisson, for example, the score is $\frac{n}{\lambda}(\bar{X} - \lambda)$.
+:::
+
+## Efficiency
+
+::: callout-important
+## Definition (Devore 7.4)
+
+Let $T$ be an unbiased estimator of $\theta$. Its **efficiency** is the ratio of the Cramér-Rao lower bound to its variance:
+$$\text{efficiency of } T = \frac{1/(nI(\theta))}{\text{Var}(T)}$$
+$T$ is an **efficient estimator** if its efficiency is 1, meaning that its variance is equal to the bound.
+:::
+
+. . .
+
+**To check whether an estimator is efficient:**
+
+1.  Check that it is unbiased, and that the support does not depend on $\theta$.
+2.  Find $I(\theta)$ for one observation, and the bound $1/(nI(\theta))$.
+3.  Find the variance of the estimator and compare it with the bound.
+
+## Three efficient estimators
+
+| Model | $I(\theta)$ | Bound | Estimator | Its variance | Efficiency |
+|:-------------------------------|:----------:|:----------:|:----------:|:------------:|:---------:|
+| Bernoulli$(p)$ (Devore Example 7.35) | $\frac{1}{p(1-p)}$ | $\frac{p(1-p)}{n}$ | $\hat{p}$ | $\frac{p(1-p)}{n}$ | 1 |
+| Poisson$(\lambda)$ | $\frac{1}{\lambda}$ | $\frac{\lambda}{n}$ | $\bar{X}$ | $\frac{\lambda}{n}$ | 1 |
+| Normal$(\mu, \sigma)$, $\sigma$ known | $\frac{1}{\sigma^2}$ | $\frac{\sigma^2}{n}$ | $\bar{X}$ | $\frac{\sigma^2}{n}$ | 1 |
+
+. . .
+
+When we estimate a response rate by the sample proportion, we are using an unbiased estimator that can't be improved without more patients, more assumptions, or accepting some bias.
+
+## The minimum variance unbiased estimator
+
+::: callout-important
+## Definition (Devore 7.1)
+
+Among all estimators of $\theta$ that are unbiased, the one with the smallest variance is the **minimum variance unbiased estimator** (MVUE) of $\theta$.
+:::
+
+. . .
+
+-   An efficient estimator is the MVUE, because no unbiased estimator can have a variance below the bound.
+-   The MVUE is not always efficient. In some models no unbiased estimator reaches the bound, and the MVUE is the one that comes closest. We will see an example shortly.
+
+. . .
+
+So the Cramér-Rao bound can confirm that an estimator is the MVUE, but an efficiency below 1 does not rule it out. Module 15 gives a more general way to find the MVUE, using sufficient statistics.
+
+## Mean and median for Normal data {.nostretch}
+
+For Normal data in a large sample, $\text{Var}(\text{median}) \approx \dfrac{\pi}{2}\dfrac{\sigma^2}{n}$, so the efficiency of the median is about $\dfrac{2}{\pi} = 0.64$.
+
+```{r}
+#| label: sim-mean-median
+#| code-fold: true
+#| fig-width: 12.5
+#| fig-height: 4.4
+#| fig-align: center
+n <- 25; sigma <- 12; mu <- -8     # change in blood pressure, mmHg
+bp_sims <- tibble(rep = 1:10000) |>
+  mutate(x = map(rep, \(i) rnorm(n, mu, sigma)),
+         Mean = map_dbl(x, mean), Median = map_dbl(x, median)) |>
+  select(-x) |>
+  pivot_longer(c(Mean, Median), names_to = "estimator", values_to = "estimate")
+
+bp_var <- bp_sims |> group_by(estimator) |> summarise(variance = var(estimate)) |> deframe()
+
+ggplot(bp_sims, aes(x = estimate, fill = estimator)) +
+  geom_histogram(binwidth = 0.5, color = "white") +
+  geom_vline(xintercept = mu, linetype = "dashed") +
+  facet_wrap(~ estimator) +
+  scale_fill_manual(values = c("#1626C9", "#0A7A1F"), guide = "none") +
+  labs(x = "Estimated mean change (mmHg)", y = "Studies (of 10,000)")
+```
+
+In this simulation the variances are `r round(bp_var["Mean"], 1)` for the mean and `r round(bp_var["Median"], 1)` for the median. The bound is $12^2/25 = 5.76$, so the efficiency of the median is $5.76/`r round(bp_var["Median"], 1)` =$ `r round(5.76 / bp_var["Median"], 2)`.
+
+. . .
+
+An efficiency of 0.64 can be read as a sample size. A trial that uses the median needs about $\pi/2 \approx 1.57$ times as many patients to get the same standard error.
+
+## Efficiency depends on the model
+
+The median is the MLE for the double exponential model (Module 09), which has heavier tails than the Normal. For $f(x; \theta) = \frac{1}{2}\,e^{-|x - \theta|}$, the variance of one observation is 2 and the bound is $1/n$.
+
+```{r}
+#| label: sim-dexp
+#| code-fold: true
+rdexp <- function(n, theta = 0) theta + rexp(n) * sample(c(-1, 1), n, replace = TRUE)
+
+crossing(n = c(25, 100, 400), rep = 1:4000) |>
+  mutate(x = map(n, rdexp), mean = map_dbl(x, mean), median = map_dbl(x, median)) |>
+  group_by(n) |>
+  summarise(efficiency_mean = (1 / n[1]) / var(mean),
+            efficiency_median = (1 / n[1]) / var(median))
+```
+
+. . .
+
+Now the mean has an efficiency of about 0.5, and the efficiency of the median approaches 1 as $n$ grows.
+
+. . .
+
+"Efficient" describes an estimator **together with a model**. If we expect occasional extreme values, a median or a trimmed mean can be a better choice than the mean, even though the mean is efficient for Normal data. (The mean still has the advantage that it estimates the population mean when the distribution is skewed.)
+
+## When no unbiased estimator reaches the bound
+
+For the Exponential rate $\lambda$, $I(\lambda) = 1/\lambda^2$ and the bound is $\lambda^2/n$. The MLE $1/\bar{X}$ is biased (Module 08), but we can correct it:
+$$\tilde{\lambda} = \frac{n-1}{n} \cdot \frac{1}{\bar{X}} = \frac{n-1}{\sum X_i}, \qquad E(\tilde{\lambda}) = \lambda, \qquad \text{Var}(\tilde{\lambda}) = \frac{\lambda^2}{n-2} \quad (n > 2)$$
+
+. . .
+
+$$\text{efficiency of } \tilde{\lambda} = \frac{\lambda^2/n}{\lambda^2/(n-2)} = \frac{n-2}{n} < 1$$
+
+. . .
+
+With $n = 10$ patients the efficiency is 0.80, and with $n = 100$ it is 0.98.
+
+. . .
+
+$\tilde{\lambda}$ is still the MVUE: every other unbiased estimator of $\lambda$ has a larger variance. The bound is a lower limit, and here nothing reaches it. (We will be able to justify this after Module 15.)
+
+## Biased estimators can be below the bound
+
+The inequality applies only to **unbiased** estimators. For Normal data with both parameters unknown, we have two estimators of the variance $\sigma^2$. The bound for unbiased estimators of $\sigma^2$ is $2\sigma^4/n$.
+
+| Estimator of $\sigma^2$ | Bias | MSE | MSE when $n = 10$ |
+|:----------------------|:-------------:|:------------------:|:---------------:|
+| $S^2$, divisor $n - 1$ | $0$ | $\frac{2\sigma^4}{n-1}$ | $0.222\,\sigma^4$ |
+| MLE, divisor $n$ | $-\frac{\sigma^2}{n}$ | $\frac{(2n-1)\sigma^4}{n^2}$ | $0.190\,\sigma^4$ |
+| *Bound for unbiased estimators* | | $\frac{2\sigma^4}{n}$ | $0.200\,\sigma^4$ |
+
+. . .
+
+The MSE of the MLE is below the bound. This does not contradict the inequality, because the MLE is biased.
+
+. . .
+
+Penalized regression methods such as ridge and lasso use the same idea. They accept some bias to get a smaller MSE.
+
+## When the bound does not apply
+
+For Uniform$(0, \theta)$, $\log f(x; \theta) = -\log\theta$ and the score is $-1/\theta$ for every $x$. Its mean is not zero, so the results of Module 11 do not hold. The support depends on $\theta$.
+
+. . .
+
+If we ignore this and calculate $I(\theta) = E\big[(\ell'(\theta))^2\big] = 1/\theta^2$, the "bound" would be $\theta^2/n$. Compare it with the variances of two unbiased estimators from Module 04:
+
+| | Formula | $n = 5$ |
+|:------------------------------------|:---------------:|:--------------:|
+| "Bound" that does not apply | $\frac{\theta^2}{n}$ | $0.200\,\theta^2$ |
+| Twice the mean, $2\bar{X}$ | $\frac{\theta^2}{3n}$ | $0.067\,\theta^2$ |
+| Corrected maximum, $\frac{n+1}{n}\max(X_i)$ | $\frac{\theta^2}{n(n+2)}$ | $0.029\,\theta^2$ |
+
+. . .
+
+Both variances are far below the false bound (Devore Exercise 7.53). When the support depends on $\theta$, check this condition first and do not use the Cramér-Rao bound.
+
+## Activity: true, false, or it depends? {.activity background-color="#E4D422"}
+
+::: act-box
+| Group | Statements |
+|:-----:|:------------------------------------------------------------------------------------------|
+| **A** | **1.** An unbiased estimator is always better than a biased one.<br>**2.** If two unbiased estimators are both efficient, they have the same variance. |
+| **B** | **3.** The MLE is always unbiased.<br>**4.** If an unbiased estimator has a variance above the Cramér-Rao bound, a better unbiased estimator exists. |
+| **C** | **5.** An efficient estimator has the smallest MSE of all estimators.<br>**6.** The sample mean is an efficient estimator of the center of any symmetric distribution. |
+
+**For each statement:**
+
+1.  Decide whether it is true, false, or true only under some conditions.
+2.  Support your answer with a reason, or with a specific example from Modules 03 to 12.
+3.  If it is not true as written, rewrite it so that it is.
+
+**17 minutes:** 11 to work, then 6 to report. Each group presents one statement and its corrected version, and the other groups can object.
+:::
+
+## Corrected statements {.workspace}
+
+## If time: the cost of dichotomizing
+
+Blood pressure, BMI and lab values are often split into "high" and "low" before the analysis. If the variable is Normal with a known standard deviation, how much information about the mean do we lose by recording only whether each patient is above a cutoff near the mean?
+
+. . .
+
+The estimator based on the proportion above the cutoff has an efficiency of about $2/\pi = 0.64$, the same as the median.
+
+. . .
+
+So about 36% of the information is lost, as if we had left out more than a third of the patients. The loss is larger for cutoffs farther from the mean.
+
+. . .
+
+Altman and Royston (*BMJ* 2006) describe this cost for clinical readers. It is a useful reference when a collaborator wants to dichotomize an outcome.
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   **Cramér-Rao lower bound:** an unbiased estimator has variance at least $1/(nI(\theta))$, if the support does not depend on $\theta$.
+-   **Efficiency** is the bound divided by the variance. An efficient estimator reaches the bound, so it is the MVUE.
+-   The MVUE does not always reach the bound. The exponential rate is an example.
+-   Biased estimators are not covered by the bound, and some have a smaller MSE.
+-   Efficiency depends on the model. The mean is efficient for Normal data, and the median does better for the double exponential.
+
+**Next:** Module 13, the large-sample distribution of the MLE, whose variance is $1/(nI(\theta))$.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 4 (due `r library(here); source(here('class_dates.R')); format(hw4, '%a %b %d')`) uses this module for:
+
+-   Problem 1(b)-(c): the Cramér-Rao bound for a gamma rate, and an unbiased estimator that does not reach it
+-   Problem 2(b): is the MLE of an exponential mean efficient? (Devore Exercise 7.54)
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.4 (Cramér-Rao inequality and proof; Example 7.35; Exercise 7.53) and Section 7.1 (MVUE).
+-   Altman DG, Royston P. The cost of dichotomising continuous variables. *BMJ*. 2006;332(7549):1080. PMID 16675816.
+-   2026 BSTA 551 Lessons 3 and 6 slides (source for part of this module).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/12_CRLB_Efficiency/12_CRLB_Efficiency.html lessons/12_CRLB_Efficiency/12_CRLB_Efficiency.pdf
+```

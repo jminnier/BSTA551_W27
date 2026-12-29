@@ -1,0 +1,55 @@
+project:
+  type: website
+  output-dir: docs
+  # Without this list Quarto renders EVERY .qmd in the project, which published
+  # 30 superseded drafts plus leftover BSTA 550 material. Sources are kept on
+  # disk for reference; they are simply not part of the published site.
+  render:
+    - "**/*.qmd"
+    - "!keys_private/"                 # answer keys: gitignored, never published (see keys_private/README.md)
+    - "!lessons/**/code_*.qmd"         # in-class R files: students download the source, so copy it (see resources)
+    - "!lessons_2026/"                 # 2026 decks: source material only (2026 site links them as optional reading)
+    - "!readings/Calc_review.qmd"      # BSTA 550 leftover; to be trimmed into the calculus toolkit (plan Section 7)
+    - "!readings/Chapter_01.qmd"       # BSTA 550 leftover
+    - "!**/*_old*.qmd"                 # superseded drafts
+    - "!**/*_long*.qmd"                # alternate long-form drafts
+
+  resources:
+    - ".nojekyll"                    # stops GitHub Pages from altering the .qmd class files
+    - "lessons/**/code_*.qmd"
+
+website:
+  title: "Theory of Statistical Inference"
+  navbar:
+    background: primary
+    search: true
+    logo: "images/lummi_creative_data_logo.png"
+    logo-alt: "Painted pie chart"
+    foreground: "#fff"
+    collapse-below: sm
+    right:
+      - schedule.qmd
+      - href: syllabus.qmd
+        text: Syllabus
+      - href: instructors.qmd
+        text: Instructor
+      - href: homeworks.qmd
+        text: Homework
+      - href: quizzes.qmd
+        text: Quizzes
+      - text: Handouts
+        menu:
+          - href: readings/calculus_toolkit.qmd
+            text: Calculus toolkit
+          - href: readings/probability_bridge.qmd
+            text: Probability bridge
+
+execute:
+  freeze: auto
+
+format:
+  html:
+    theme:
+      - sandstone_NW_JM.scss
+    toc: true
+

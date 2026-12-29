@@ -1,0 +1,21 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+
+/.quarto/
+
+**/*.quarto_ipynb
+**/*_cache/
+*.aux
+*.log
+
+# Answer keys: never commit (public repo). See keys_private/README.md
+/keys_private/
+/docs/keys_private/
+
+# Local only: 2026 source slides (public in BSTA551_W26) and working notes
+/lessons_2026/
+/_freeze/lessons_2026/
+/CLAUDE.md

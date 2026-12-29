@@ -1,0 +1,116 @@
+---
+title: "Module 07: Likelihood and Log-Likelihood"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Comparing values of p
+
+```{r}
+lik <- function(p) p^14 * (1 - p)^6
+
+tibble(p = c(0.5, 0.6, 0.7, 0.8, 0.9)) |>
+  mutate(likelihood = lik(p), ratio = lik(0.7) / likelihood)
+```
+
+**Try it:** change the function to 28 successes and 12 failures, twice the data. What happens to the ratios?
+
+## Why we take logs
+
+```{r}
+relief_2000 <- rbinom(2000, size = 1, prob = 0.7)
+prod(dbinom(relief_2000, size = 1, prob = 0.7))
+sum(dbinom(relief_2000, size = 1, prob = 0.7, log = TRUE))
+```
+
+**Try it:** use only the first 500 patients, `relief_2000[1:500]`, then the first 1500. When does the product become 0?
+
+## Grid search
+
+```{r}
+waits <- c(4, 12, 7, 15, 9)
+
+grid <- tibble(lambda = seq(0.01, 0.40, by = 0.001)) |>
+  mutate(loglik = map_dbl(lambda, \(l) sum(dexp(waits, rate = l, log = TRUE))))
+
+slice_max(grid, loglik)
+ggplot(grid, aes(x = lambda, y = loglik)) + geom_line(linewidth = 1)
+```
+
+## optimize()
+
+```{r}
+loglik <- function(lambda) sum(dexp(waits, rate = lambda, log = TRUE))
+optimize(loglik, interval = c(0.001, 1), maximum = TRUE)
+```
+
+**Try it:** change the interval to `c(0.2, 1)`. How would you notice that the answer is wrong? Then remove `maximum = TRUE`.
+
+## Checking a derivative
+
+```{r}
+D(expression(5 * log(lambda) - 47 * lambda), "lambda")
+D(expression(-8 * log(theta) - 20 / theta), "theta")
+```
+
+## Activity: where is the peak?
+
+Sketch first. Then run your group's chunk.
+
+```{r}
+#| eval: false
+# Group A: 0 of 10 patients had a severe reaction
+x <- rep(0, 10)
+loglik <- function(p) sum(dbinom(x, size = 1, prob = p, log = TRUE))
+grid <- tibble(theta = seq(0, 0.6, by = 0.001))
+interval <- c(0, 1)
+```
+
+```{r}
+#| eval: false
+# Group B: fasting glucose, sigma known to be 10
+x <- c(92, 98, 110)
+loglik <- function(mu) sum(dnorm(x, mean = mu, sd = 10, log = TRUE))
+grid <- tibble(theta = seq(70, 130, by = 0.1))
+interval <- c(50, 200)
+```
+
+```{r}
+#| eval: false
+# Group C: falls per month
+x <- c(3, 0, 2, 5)
+loglik <- function(lambda) sum(dpois(x, lambda = lambda, log = TRUE))
+grid <- tibble(theta = seq(0.01, 8, by = 0.01))
+interval <- c(0.01, 20)
+```
+
+Everyone: plot, maximize, and find the 1/8 range.
+
+```{r}
+#| eval: false
+grid <- grid |>
+  mutate(loglik = map_dbl(theta, loglik),
+         relative = exp(loglik - max(loglik)))      # likelihood divided by its maximum
+
+ggplot(grid, aes(x = theta, y = relative)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 1 / 8, linetype = "dashed")
+
+optimize(loglik, interval = interval, maximum = TRUE)$maximum
+grid |> filter(relative >= 1 / 8) |> summarise(low = min(theta), high = max(theta))
+```
+
+For question 4, replace `x` with `rep(x, 4)` in your group's chunk and run both chunks again.

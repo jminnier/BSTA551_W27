@@ -1,0 +1,403 @@
+---
+title: "Module 05: Consistency and the Convergence Toolkit"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w2d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 05 - Consistency
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 20))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  State the Law of Large Numbers and the Central Limit Theorem, and say what each is for.
+2.  Explain convergence in probability and convergence in distribution in words and pictures.
+3.  Define a consistent estimator, and show consistency by showing that the MSE goes to 0.
+4.  Give an example of an unbiased estimator that isn't consistent, and a biased one that is.
+5.  Use the continuous mapping theorem and Slutsky's theorem to handle functions of estimators.
+
+**Reading:** Devore 6.2 (Law of Large Numbers) and 7.1 (Consistency); [probability bridge](../../readings/probability_bridge.qmd), item 6
+
+**R code for this module:** <a href="code_05_Consistency.qmd" download>code_05_Consistency.qmd</a>. You need it for the activity.
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 04**
+
+Length of stay has mean $\mu$ and variance $\sigma^2$. What is the MSE of $\bar{X}$ as an estimator of $\mu$? What happens to it as $n$ grows?
+
+::: fragment
+$\bar{X}$ is unbiased, so
+$$\text{MSE}(\bar{X}) = \text{Var}(\bar{X}) = \frac{\sigma^2}{n}$$
+It goes to 0.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From BSTA 550**
+
+Length of stay has mean 5 days and SD 5 days. What is the approximate distribution of the mean stay of 100 patients?
+
+::: fragment
+By the Central Limit Theorem,
+$$\bar{X} \;\dot\sim\; N\left(5, \frac{5^2}{100}\right)$$
+so its standard error is 0.5 days.
+:::
+:::
+::::
+
+## Three estimators as $n$ grows {.nostretch}
+
+True mean systolic blood pressure is 130 mmHg. One study enrolls patients one at a time and updates three estimates of the mean.
+
+```{r}
+#| label: plot-running
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.2
+#| out-width: "100%"
+tibble(n = 1:2000, x = rnorm(2000, mean = 130, sd = 15)) |>
+  mutate(`Mean of all patients` = cummean(x),
+         `First patient only` = x[1],
+         `Mean, but the cuff reads 5 mmHg high` = cummean(x + 5)) |>
+  select(-x) |>
+  pivot_longer(-n, names_to = "estimator", values_to = "estimate") |>
+  ggplot(aes(x = n, y = estimate, color = estimator)) +
+  geom_hline(yintercept = 130, linetype = "dashed") +
+  geom_line(linewidth = 1.2) +
+  scale_x_log10() +
+  scale_color_manual(values = c("#0A7A1F", "#1626C9", "#D0101A")) +
+  labs(x = "Patients enrolled so far (log scale)", y = "Estimate (mmHg)", color = NULL) +
+  theme(legend.position = "top")
+```
+
+Only the mean of all patients approaches 130. The mean from the faulty cuff approaches 135.
+
+This is a concern with large databases. With 100,000 records the standard error is very small, but a systematic measurement error does not shrink.
+
+## The Law of Large Numbers
+
+::: callout-important
+## Law of Large Numbers (Devore 6.2)
+
+If $X_1, \ldots, X_n$ are iid with mean $\mu$ and variance $\sigma^2$, then for any $\varepsilon > 0$
+$$P\big(|\bar{X} - \mu| \ge \varepsilon\big) \to 0 \quad \text{as } n \to \infty$$
+:::
+
+. . .
+
+**In words:** for any margin of error $\varepsilon$, the probability that $\bar{X}$ is off by more than $\varepsilon$ goes to 0 as the sample size increases.
+
+. . .
+
+::: callout-important
+## Definition
+
+$Y_n$ **converges in probability** to a constant $c$, written $Y_n \xrightarrow{P} c$, if $P(|Y_n - c| \ge \varepsilon) \to 0$ for every $\varepsilon > 0$.
+:::
+
+So the Law of Large Numbers says $\bar{X} \xrightarrow{P} \mu$.
+
+## Reading convergence in probability from a picture {.nostretch}
+
+Length of stay is Exponential with mean 5 days. The margin is half a day, so the shaded band is 4.5 to 5.5.
+
+```{r}
+#| label: plot-lln
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.6
+#| out-width: "100%"
+expand_grid(n = c(10, 50, 200, 1000), x = seq(0, 10, by = 0.01)) |>
+  mutate(density = dgamma(x, shape = n, rate = n / 5),     # exact distribution of the mean
+         outside = 1 - (pgamma(5.5, n, rate = n / 5) - pgamma(4.5, n, rate = n / 5)),
+         panel = fct_inorder(str_glue("n = {n}: P(miss) = {round(outside, 3)}"))) |>
+  ggplot(aes(x = x, y = density)) +
+  annotate("rect", xmin = 4.5, xmax = 5.5, ymin = 0, ymax = Inf, fill = "#E4D422", alpha = 0.5) +
+  geom_line(color = "#1626C9", linewidth = 1.3) +
+  facet_wrap(~ panel, nrow = 1, scales = "free_y") +
+  labs(x = "Mean length of stay (days)", y = "Density") +
+  theme(axis.text.y = element_blank(), strip.text = element_text(size = 19))
+```
+
+As $n$ grows, the distribution of $\bar{X}$ concentrates inside the band. The probability outside falls from 0.75 to 0.002.
+
+With a narrower band the same thing happens, but it takes a larger $n$.
+
+## The Law of Large Numbers and the Central Limit Theorem
+
+| | Law of Large Numbers | Central Limit Theorem |
+|:----------------|:----------------------------------|:----------------------------------|
+| Describes | The value $\bar{X}$ converges to | The distribution of $\bar{X}$ around $\mu$ for large $n$ |
+| Statement | $\bar{X} \xrightarrow{P} \mu$ | $\dfrac{\bar{X} - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} N(0, 1)$ |
+| The limit is | a number | a distribution |
+| We use it for | consistency | intervals and tests |
+
+. . .
+
+**Convergence in distribution** ($\xrightarrow{d}$) means that the CDF gets closer and closer to the CDF of the limit. We can then use the limit to approximate probabilities.
+
+. . .
+
+**Example.** The chance that 50 patients have a mean stay above 6 days:
+$$P(\bar{X} > 6) \approx P\left(Z > \frac{6 - 5}{5/\sqrt{50}}\right) = P(Z > 1.41) = 0.079$$
+
+The exact answer is 0.084. Length of stay is very skewed, and the approximation is already close.
+
+## Consistent estimators
+
+::: callout-important
+## Definition (Devore 7.1)
+
+$\hat{\theta}$ is a **consistent** estimator of $\theta$ if it converges to $\theta$ as $n \to \infty$: $\;\hat{\theta} \xrightarrow{P} \theta$, whatever the true value of $\theta$.
+:::
+
+. . .
+
+We usually treat consistency as a minimum requirement for an estimator. If an estimator is not consistent, a larger study will not bring it to the true value.
+
+. . .
+
+::: callout-important
+## Result: a way to check (Devore 7.1 and Exercise 7.24)
+
+If $\text{Bias}(\hat{\theta}) \to 0$ **and** $\text{Var}(\hat{\theta}) \to 0$, then $\text{MSE}(\hat{\theta}) \to 0$ and $\hat{\theta}$ is consistent.
+:::
+
+. . .
+
+So we can show consistency by calculating a bias and a variance, as in Modules 03 and 04.
+
+## Two quick checks
+
+**Sample proportion,** $\hat{p} = X/n$.
+
+::: fragment
+Bias is 0. Variance is $\dfrac{p(1-p)}{n} \to 0$. **Consistent.**
+:::
+
+. . .
+
+**The "add two" estimator,** $\tilde{p} = \dfrac{X+2}{n+4}$.
+
+::: fragment
+$$\text{Bias} = \frac{2 - 4p}{n+4} \to 0, \qquad \text{Var} = \frac{np(1-p)}{(n+4)^2} \to 0$$
+
+It is biased for every $n$ (unless $p = 0.5$), and it is **consistent**. The two added successes and two added failures have little effect when $n$ is large.
+:::
+
+. . .
+
+**Question:** is the sample variance $S^2$ consistent for $\sigma^2$?
+
+::: fragment
+Yes. It is unbiased, and its variance goes to 0 (for Normal data, $\text{Var}(S^2) = \frac{2\sigma^4}{n-1}$). See Homework 2.
+:::
+
+## Example: the longest reaction time
+
+$X_1, \ldots, X_n$ iid Uniform$(0, \theta)$. From Modules 03 and 04, the sample maximum has bias $-\dfrac{\theta}{n+1}$ and
+
+$$\text{MSE}(\max X_i) = \frac{2\theta^2}{(n+1)(n+2)}, \qquad\qquad \text{MSE}(2\bar{X}) = \frac{\theta^2}{3n}$$
+
+. . .
+
+Both go to 0, so both estimators are consistent, but at different rates:
+
+| | $n = 5$ | $n = 50$ | $n = 500$ |
+|:----------------------------|:----------------|:----------------|:------------------|
+| MSE of $2\bar{X}$ | $0.067\,\theta^2$ | $0.0067\,\theta^2$ | $0.00067\,\theta^2$ |
+| MSE of $\max X_i$ | $0.048\,\theta^2$ | $0.00075\,\theta^2$ | $0.000008\,\theta^2$ |
+
+. . .
+
+Ten times the patients divides the MSE of $2\bar{X}$ by 10, and the MSE of the maximum by about 60 to 100.
+
+Consistency is a large-sample property. To compare estimators at a particular $n$, such as 50 patients, we still need the MSE.
+
+## Unbiased and consistent are different properties
+
+Estimating a mean $\mu$ or an endpoint $\theta$:
+
+| | Consistent | Not consistent |
+|:-----------------|:-----------------------------------|:-----------------------------------|
+| **Unbiased** | $\bar{X}$ | $X_1$, the first patient only |
+| **Biased** | $\max X_i$ for Uniform$(0, \theta)$ | $\bar{X}$ from the cuff that reads 5 mmHg high |
+
+. . .
+
+-   $E(X_1) = \mu$, so $X_1$ is unbiased. But $\text{Var}(X_1) = \sigma^2$ for every $n$, so it is not consistent.
+-   The faulty cuff has bias $+5$ for every $n$. Its variance goes to 0, and its MSE goes to 25.
+
+. . .
+
+Unbiasedness is about the average over repeated studies of the same size $n$. Consistency is about what happens as $n$ increases.
+
+## Functions of consistent estimators
+
+We often need a function of an estimator: $S = \sqrt{S^2}$, a rate $1/\bar{X}$, a log odds.
+
+::: callout-important
+## Continuous mapping theorem
+
+If $\hat{\theta} \xrightarrow{P} \theta$ and $g$ is continuous at $\theta$, then $g(\hat{\theta}) \xrightarrow{P} g(\theta)$.
+:::
+
+. . .
+
+-   $S^2 \xrightarrow{P} \sigma^2$, so $S \xrightarrow{P} \sigma$. So $S$ is consistent, even though it is biased for $\sigma$ (Module 03).
+-   For Exponential$(\lambda)$ waiting times, $\bar{X} \xrightarrow{P} 1/\lambda$, so $1/\bar{X} \xrightarrow{P} \lambda$ (Devore Exercise 6.27).
+-   $\hat{p} \xrightarrow{P} p$, so $\log\dfrac{\hat{p}}{1 - \hat{p}} \xrightarrow{P} \log\dfrac{p}{1-p}$, as long as $0 < p < 1$.
+
+. . .
+
+Compare this with expected values. $E[g(\hat{\theta})]$ is usually **not** $g(E[\hat{\theta}])$. The continuous mapping theorem is about limits, and there is no similar result for expected values.
+
+## Slutsky's theorem
+
+The CLT standardizes with $\sigma$, which is almost always unknown. Slutsky's theorem justifies replacing it with $S$.
+
+::: callout-important
+## Slutsky's theorem
+
+If $Y_n \xrightarrow{d} Y$ and $W_n \xrightarrow{P} c$, a constant, then
+$$Y_n + W_n \xrightarrow{d} Y + c, \qquad W_n Y_n \xrightarrow{d} cY, \qquad Y_n / W_n \xrightarrow{d} Y/c \;\; (c \ne 0)$$
+:::
+
+. . .
+
+$$\frac{\bar{X} - \mu}{S/\sqrt{n}} \;=\; \underbrace{\frac{\bar{X} - \mu}{\sigma/\sqrt{n}}}_{\xrightarrow{d}\; N(0,1) \text{ by the CLT}} \;\Big/\; \underbrace{\frac{S}{\sigma}}_{\xrightarrow{P}\; 1} \;\xrightarrow{d}\; N(0, 1)$$
+
+. . .
+
+This holds for large $n$ even when the data are not Normal. We will use it for large-sample intervals and tests in Modules 13, 21 and 28.
+
+## How large is large? {.nostretch}
+
+If the statistic is close to $N(0,1)$, it should fall outside $\pm 1.96$ about 5% of the time. Before looking at the plot: for skewed lengths of stay, will plugging in $S$ make that happen more than 5% of the time, or less?
+
+```{r}
+#| label: sim-slutsky
+#| code-fold: true
+expand_grid(n = c(10, 50, 200, 1000), rep = 1:4000) |>
+  mutate(x = map(n, \(m) rexp(m, rate = 1 / 5)),
+         z_sigma = map2_dbl(x, n, \(v, m) (mean(v) - 5) / (5 / sqrt(m))),
+         z_s     = map2_dbl(x, n, \(v, m) (mean(v) - 5) / (sd(v) / sqrt(m)))) |>
+  group_by(n) |>
+  summarise(`Using sigma` = mean(abs(z_sigma) > 1.96),
+            `Using S` = mean(abs(z_s) > 1.96)) |>
+  knitr::kable(digits = 3)
+```
+
+::: fragment
+With 10 patients, using $S$ gives far more than 5%. By $n = 200$ it is close, and by $n = 1000$ there is little difference left. Slutsky's theorem does not say how large $n$ has to be, so for a particular study we can check by simulation.
+:::
+
+## Activity: which of these are consistent? {.activity background-color="#E4D422"}
+
+::: act-box
+Length of stay is Exponential with mean $\mu = 5$ days (so its SD is also 5). Here are four estimators of $\mu$:
+
+1.  $\hat{\mu}_1 = (X_1 + X_n)/2$, the average of the first and last patients
+2.  $\hat{\mu}_2 = \dfrac{\sum X_i}{n + 10}$
+3.  $\hat{\mu}_3$ = the sample median
+4.  $\hat{\mu}_4 = S$, the sample standard deviation
+
+**In your group:**
+
+1.  Without a computer, mark each one consistent or not consistent. Write your reason in a few words.
+2.  Run the simulation in the R file. Compare the results with your answers.
+3.  Explain one of them with a formula or a theorem from today: Group A takes estimator 1, Group B takes 2, Group C takes 3. If you finish early, explain 4.
+
+**17 minutes:** 11 to work, then 6 to report. Each group reports its predictions and explains its estimator.
+:::
+
+## Which are consistent, and why? {.workspace}
+
+## If time: when the Law of Large Numbers doesn't apply {.nostretch}
+
+The LLN needs $\mu$ to exist. The ratio of two independent $N(0,1)$ variables has a **Cauchy** distribution, which has no mean.
+
+```{r}
+#| label: plot-cauchy
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.6
+#| out-width: "100%"
+tibble(n = 1:10000) |>
+  mutate(`Normal` = cummean(rnorm(10000)),
+         `Ratio of two Normals` = cummean(rnorm(10000) / rnorm(10000))) |>
+  pivot_longer(-n) |>
+  ggplot(aes(x = n, y = value)) +
+  geom_line(color = "#1626C9", linewidth = 1) +
+  facet_wrap(~ name, scales = "free_y") +
+  labs(x = "Sample size", y = "Running mean") +
+  theme(strip.text = element_text(size = 20))
+```
+
+The running mean on the right can jump at any time, however much data we collect. Ratios with a denominator that can be near zero behave like this. Cost-effectiveness ratios, where the difference in benefit can be close to 0, are a real example.
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   **LLN:** $\bar{X}$ converges to $\mu$. **CLT:** the standardized $\bar{X}$ has approximately a $N(0,1)$ distribution.
+-   An estimator is **consistent** if it converges to the parameter as $n$ grows. Check it by showing that the bias and the variance both go to 0.
+-   Unbiased and consistent are different. An estimator can have one property without the other.
+-   **Continuous mapping:** a continuous function of a consistent estimator is consistent for the function of the parameter.
+-   **Slutsky:** we may replace $\sigma$ by $S$ in large samples.
+
+**Next:** Module 06, the method of moments.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 2 (due `r library(here); source(here('class_dates.R')); format(hw2, '%a %b %d')`) uses this module for:
+
+-   Problem 1: decide which estimators of a variance are consistent, and use the continuous mapping theorem for the coefficient of variation
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 6.2 (Law of Large Numbers; Exercise 6.27) and Section 7.1 (Consistency; Exercise 7.24).
+-   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Section 5.5 (continuous mapping and Slutsky, which Devore does not cover).
+-   [Probability bridge](../../readings/probability_bridge.qmd), item 6.
+-   2026 BSTA 551 Lesson 4 slides (source for part of this module).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/05_Consistency/05_Consistency.html lessons/05_Consistency/05_Consistency.pdf
+```

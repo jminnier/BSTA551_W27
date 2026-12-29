@@ -1,0 +1,458 @@
+---
+title: "Module 10: Numerical MLE in R"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w3d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 10 - Numerical MLE in R
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Write a negative log-likelihood function in R for a model with one or two parameters.
+2.  Maximize a likelihood with `optim()`, using method of moments estimates as starting values.
+3.  Check that the optimizer found the maximum.
+4.  Compare maximum likelihood and method of moments estimates for the same data.
+
+**Reading:** Devore 7.2 (Example 7.20 and the Weibull log-likelihood figure)
+
+**R code for this module:** <a href="code_10_Numerical_MLE.qmd" download>code_10_Numerical_MLE.qmd</a>. We will run most of today's code together.
+
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 07**
+
+This code should find the MLE of an exponential rate for five waiting times. What is wrong with it?
+
+```{r}
+#| eval: false
+waits <- c(4, 12, 7, 15, 9)
+lik <- function(l) prod(dexp(waits, l))
+optimize(lik, interval = c(0.5, 5))
+```
+
+::: fragment
+It minimizes instead of maximizing, and the interval does not contain the answer, 0.106. It also uses `prod()` instead of a sum of logs, which would fail with a large sample.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 06**
+
+For 25 recovery times after surgery, the mean is 6.77 days and the variance (divisor $n$) is 2.03. What are the method of moments estimates for a gamma model with a shape and a rate?
+
+::: fragment
+$$\tilde{\alpha} = \frac{\bar{x}^2}{\tilde{\sigma}^2} = 22.6, \qquad \text{rate} = \frac{\bar{x}}{\tilde{\sigma}^2} = 3.33$$
+
+We will use these again in a few minutes.
+:::
+:::
+::::
+
+## A model with no formula for the MLE
+
+In Module 06 we fitted a gamma model to recovery times by the method of moments. What is the MLE? With shape $\alpha$ and rate $\lambda$,
+$$\ell(\alpha, \lambda) = n\alpha\log\lambda - n\log\Gamma(\alpha) + (\alpha - 1)\sum \log x_i - \lambda\sum x_i$$
+
+. . .
+
+$$\frac{\partial\ell}{\partial\lambda} = \frac{n\alpha}{\lambda} - \sum x_i = 0 \quad\Rightarrow\quad \hat{\lambda} = \frac{\hat{\alpha}}{\bar{x}}$$
+
+. . .
+
+$$\frac{\partial\ell}{\partial\alpha} = n\log\lambda - n\,\frac{\Gamma'(\alpha)}{\Gamma(\alpha)} + \sum \log x_i = 0$$
+
+. . .
+
+The second equation can't be solved for $\alpha$ with algebra, because of the gamma function. The same is true for the Weibull, logistic regression, Cox models and most of the models you will fit in practice. For all of these, software finds the maximum numerically.
+
+## What an optimizer does
+
+An **optimizer** is an algorithm that searches for the maximum or minimum of a function:
+
+1.  Start from values that you supply.
+2.  Evaluate the function nearby and move to values that improve it.
+3.  Repeat until the improvement is smaller than a tolerance, then stop.
+
+. . .
+
+| R function | Parameters | You supply | Default |
+|:-----------------|:----------------|:---------------------------|:----------------|
+| `optimize()` | one | an interval | minimizes |
+| `optim()` | two or more | starting values | minimizes |
+
+. . .
+
+Because `optim()` minimizes, we give it the **negative log-likelihood**, $-\ell(\theta)$. The values that minimize $-\ell$ are the values that maximize $\ell$.
+
+. . .
+
+The optimizer only sees the function values it calculates. It has no way to know whether another, higher peak exists somewhere else.
+
+## Fitting the gamma model with `optim()`
+
+```{r}
+#| label: gamma-optim
+recovery <- c(4.2, 6.8, 5.1, 8.3, 7.2, 4.9, 6.1, 9.5, 5.7, 7.8, 6.4, 8.1, 5.3,
+              7.5, 6.9, 4.5, 8.7, 5.9, 7.1, 6.2, 9.2, 5.5, 7.4, 6.6, 8.4)
+
+# par holds both parameters: par[1] is the shape, par[2] is the rate
+nll_gamma <- function(par, x) {
+  -sum(dgamma(x, shape = par[1], rate = par[2], log = TRUE))
+}
+
+# method of moments estimates as starting values
+m <- mean(recovery)
+v <- mean(recovery^2) - m^2
+start <- c(shape = m^2 / v, rate = m / v)
+
+fit <- optim(par = start, fn = nll_gamma, x = recovery)
+c(fit$par, value = fit$value, convergence = fit$convergence)
+```
+
+The MLEs are a shape of 21.9 and a rate of 3.23 per day, close to the starting values. They satisfy the first equation on the earlier slide: $21.9/3.23 = 6.77 = \bar{x}$.
+
+## Reading the output
+
+| Element | Meaning | What to check |
+|:----------------|:------------------------------------------|:------------------------------------------|
+| `par` | The parameter values where it stopped | Are they possible, and in a sensible range? |
+| `value` | The function at `par`, here $-\ell(\hat{\theta})$ | Is it lower than at the starting values, and at other starting values? |
+| `convergence` | 0 if the stopping rule was met; 1 if it ran out of iterations | It should be 0 |
+
+. . .
+
+::: callout-important
+## Checks for a numerical MLE
+
+1.  `convergence` is 0.
+2.  At least one other reasonable starting point gives the same `par` and `value`.
+3.  The fitted model agrees with a plot of the data.
+:::
+
+. . .
+
+The first check is necessary but not enough. A code of 0 means that the algorithm stopped normally, and it can do that far from the maximum. We will see an example shortly.
+
+## The path of the optimizer {.nostretch}
+
+```{r}
+#| label: plot-path
+#| code-fold: true
+#| fig-width: 12.5
+#| fig-height: 5.4
+#| fig-align: center
+visited <- list()
+recorder <- function(par, x) {          # same function, but it records every point it is asked about
+  visited[[length(visited) + 1]] <<- par
+  nll_gamma(par, x)
+}
+invisible(optim(c(8, 4), recorder, x = recovery))
+path <- tibble(shape = map_dbl(visited, 1), rate = map_dbl(visited, 2), step = seq_along(visited))
+
+expand_grid(shape = seq(5, 45, by = 0.25), rate = seq(0.6, 6.6, by = 0.03)) |>
+  mutate(loglik = map2_dbl(shape, rate, \(a, r) -nll_gamma(c(a, r), recovery))) |>
+  ggplot(aes(x = shape, y = rate)) +
+  geom_contour(aes(z = loglik), breaks = -fit$value - c(0.2, 1, 2, 4, 8, 15, 30, 60), color = "#5F84EF") +
+  geom_path(data = path, color = "grey40") +
+  geom_point(data = path, aes(color = step), size = 2.5) +
+  annotate("point", x = fit$par[1], y = fit$par[2], color = "#D0101A", size = 5) +
+  scale_color_gradient(low = "#E4D422", high = "#0A7A1F") +
+  coord_cartesian(xlim = c(5, 45), ylim = c(0.6, 6.6)) +
+  labs(x = "Shape", y = "Rate", color = "Evaluation")
+```
+
+Starting from a shape of 8 and a rate of 4, `optim()` reaches the maximum (red) after `r nrow(path)` evaluations. The contours form a long, narrow ridge. Many pairs with the same mean, shape/rate, fit almost equally well, so with 25 patients we know the mean much more precisely than either parameter.
+
+## Keeping the parameters positive
+
+A shape and a rate must be positive, but `optim()` doesn't know that. If it tries a negative value, `dgamma()` returns `NaN` with a warning.
+
+. . .
+
+One solution is to optimize over $\log\alpha$ and $\log\lambda$, which can be any real numbers:
+
+```{r}
+#| label: log-scale
+nll_log <- function(log_par, x) nll_gamma(exp(log_par), x)
+
+fit_log <- optim(par = log(start), fn = nll_log, x = recovery)
+exp(fit_log$par)
+```
+
+. . .
+
+Exponentiating at the end gives the MLEs on the original scale, by the **invariance principle** (Module 09).
+
+. . .
+
+Much statistical software does this. A Weibull or negative binomial regression often reports a "log scale" or "log theta" parameter, and we exponentiate it to get the parameter itself.
+
+## Starting values
+
+Survival times (weeks) of 20 mice after radiation (Devore Example 7.20), fitted with a Weibull model from three starting points:
+
+```{r}
+#| label: weibull-starts
+#| code-fold: true
+mice <- c(152, 115, 109, 94, 88, 137, 152, 77, 160, 165,
+          125, 40, 128, 123, 136, 101, 62, 153, 83, 69)
+
+nll_weibull <- function(par, x) {
+  -sum(dweibull(x, shape = par[1], scale = par[2], log = TRUE))
+}
+
+tribble(~start_shape, ~start_scale,
+        1,            mean(mice),
+        1,            1,
+        10,           1) |>
+  mutate(fit = map2(start_shape, start_scale, \(a, b) optim(c(a, b), nll_weibull, x = mice)),
+         shape = map_dbl(fit, \(f) f$par[1]),
+         scale = map_dbl(fit, \(f) f$par[2]),
+         neg_loglik = map_dbl(fit, "value"),
+         convergence = map_dbl(fit, "convergence")) |>
+  select(-fit)
+```
+
+. . .
+
+All three report a convergence code of 0. The third is far from the maximum: its negative log-likelihood is 920, and the other two reached 99.
+
+. . .
+
+The third start implies survival times of about 1 week, when the data are around 100 weeks. There $-\ell$ is about $5 \times 10^{22}$, and the stopping rule of `optim()` is relative to that number, so the search stopped after 11 evaluations.
+
+. . .
+
+**To choose starting values,** use method of moments estimates if you have them. Otherwise pick values that give roughly the right mean. For a Weibull, a shape of 1 and a scale equal to $\bar{x}$ usually works. Running `optim()` again from the point where it stopped is another good check.
+
+## Comparing the two gamma fits {.nostretch}
+
+```{r}
+#| label: plot-gamma-fits
+#| code-fold: true
+#| fig-width: 12
+#| fig-height: 4.4
+#| fig-align: center
+tibble(x = seq(0.01, 13, by = 0.02)) |>
+  mutate(`Method of moments` = dgamma(x, start["shape"], start["rate"]),
+         `Maximum likelihood` = dgamma(x, fit$par[1], fit$par[2])) |>
+  pivot_longer(-x, names_to = "Method", values_to = "density") |>
+  ggplot(aes(x = x, y = density)) +
+  geom_histogram(data = tibble(x = recovery), aes(y = after_stat(density)),
+                 binwidth = 1, boundary = 0, fill = "grey85", color = "white") +
+  geom_line(aes(color = Method, linetype = Method), linewidth = 1.3) +
+  scale_color_manual(values = c("#D0101A", "#1626C9")) +
+  labs(x = "Recovery time (days)", y = "Density", color = NULL, linetype = NULL)
+```
+
+```{r}
+#| label: gamma-tail
+c(moments = 1 - pgamma(10, start["shape"], start["rate"]),
+  mle     = 1 - pgamma(10, fit$par[1], fit$par[2]))
+```
+
+The curves are almost identical, and both estimate that about 2% of patients need a bed for more than 10 days. For these data the choice of method makes little difference.
+
+## A case where the two methods differ {.nostretch}
+
+A simulation with a more skewed population: gamma with true shape 0.5, and 50 patients in each study.
+
+```{r}
+#| label: sim-mom-mle
+#| code-fold: true
+one_study <- function(n, shape, rate) {
+  x <- rgamma(n, shape = shape, rate = rate)
+  m <- mean(x)
+  v <- mean(x^2) - m^2
+  mle <- exp(optim(log(c(m^2 / v, m / v)), nll_log, x = x)$par)
+  tibble(moments = m^2 / v, mle = mle[1])
+}
+
+sims <- map(1:2000, \(i) one_study(n = 50, shape = 0.5, rate = 1)) |> list_rbind()
+
+sims |>
+  pivot_longer(everything(), names_to = "method", values_to = "shape_hat") |>
+  group_by(method) |>
+  summarise(mean = mean(shape_hat), sd = sd(shape_hat),
+            rmse = sqrt(mean((shape_hat - 0.5)^2)))
+```
+
+. . .
+
+Both methods overestimate the shape on average. The MLE has a smaller bias, and its RMSE is about half as large. To get the same improvement with the method of moments, we would need three to four times as many patients.
+
+. . .
+
+The sample variance is strongly affected by a few large values, and with skewed data those vary a lot from study to study. The MLE uses $\sum \log x_i$ and $\sum x_i$, which are more stable.
+
+## Functions that do this for you
+
+`MASS::fitdistr()` fits common distributions by maximum likelihood and chooses its own starting values:
+
+```{r}
+#| label: fitdistr
+MASS::fitdistr(recovery, "gamma")
+```
+
+. . .
+
+The numbers in parentheses are standard errors. They come from the curvature of the log-likelihood at the maximum, which we will study in Modules 11 and 13.
+
+. . .
+
+Regression functions such as `glm()` and `survival::coxph()` also maximize a likelihood numerically. When one of them warns that the algorithm **"did not converge"**, it means the search stopped before it met its stopping rule, and the estimates should not be reported as they are.
+
+## Activity: fit a Weibull model {.activity background-color="#E4D422"}
+
+::: act-box
+| Group | Data | Second starting point |
+|:-----:|:--------------------------------------------------|:-----------------------------|
+| **A** | Time to readmission, 20 heart failure patients (months) | shape 10, scale 1 |
+| **B** | Recovery after surgery, 25 patients (days) | shape 15, scale 1 |
+| **C** | Time on a ventilator, 20 patients (days) | shape 10, scale 1 |
+
+**In your group** (the data are in the R file):
+
+1.  Complete the negative log-likelihood and fit the model with `optim()`, starting from shape 1, scale $\bar{x}$.
+2.  Fit it again from the second starting point. Which fit would you report, and why?
+3.  Plot the fitted density over a histogram. Does the model fit?
+4.  With a shape above 1, the event becomes more likely the longer a patient has waited. With a shape below 1, it becomes less likely. What does your estimate suggest? Does that make sense clinically?
+
+**17 minutes:** 11 to work, 6 to report. Each group shows its plot and explains questions 2 and 4.
+:::
+
+## Weibull fits {.workspace}
+
+## If time: censored data
+
+A study follows 8 patients for 12 months after a transplant and records the time to the first infection, in months. Three patients had no infection by the end of the study.
+
+| Patient | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:-----------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Months | 2.1 | 3.3 | 4.5 | 7.8 | 10.2 | 12+ | 12+ | 12+ |
+
+. . .
+
+For the last three we know only that the time is longer than 12 months. These times are **right-censored**.
+
+. . .
+
+**What should we do with them?** Two simple approaches, assuming Exponential times:
+
+-   Leave them out: the mean of the other five is 5.6 months.
+-   Treat 12 months as the infection time: the mean of all eight is 8.0 months.
+
+. . .
+
+Both are biased low. The first removes the patients who went the longest without an infection, and the second replaces their times with values that are too small.
+
+## The likelihood with censoring
+
+Each patient contributes the probability of what we observed about them:
+
+-   An infection at time $t_i$ contributes the density, $f(t_i; \lambda) = \lambda e^{-\lambda t_i}$.
+-   A patient censored at time $t_i$ contributes $P(T > t_i) = e^{-\lambda t_i}$.
+
+. . .
+
+With $d$ infections among the $n$ patients,
+$$L(\lambda) = \prod_{\text{infected}} \lambda e^{-\lambda t_i} \prod_{\text{censored}} e^{-\lambda t_i} = \lambda^d\, e^{-\lambda \sum_{i=1}^n t_i}$$
+
+. . .
+
+$$\ell(\lambda) = d\log\lambda - \lambda\sum_{i=1}^n t_i, \qquad \ell'(\lambda) = \frac{d}{\lambda} - \sum_{i=1}^n t_i = 0 \quad\Rightarrow\quad \hat{\lambda} = \frac{d}{\sum t_i} = \frac{\text{number of events}}{\text{total time at risk}}$$
+
+. . .
+
+This is the **incidence rate** from epidemiology, events per person-time. For the transplant patients $\hat{\lambda} = 5/63.9 = 0.078$ per month, and the estimated mean time to infection is $1/\hat{\lambda} = 12.8$ months.
+
+## The same likelihood in R
+
+```{r}
+#| label: censored-fit
+time     <- c(2.1, 3.3, 4.5, 7.8, 10.2, 12, 12, 12)
+infected <- c(1, 1, 1, 1, 1, 0, 0, 0)
+
+loglik_cens <- function(lambda) {
+  sum(if_else(infected == 1,
+              dexp(time, rate = lambda, log = TRUE),                        # density
+              pexp(time, rate = lambda, lower.tail = FALSE, log.p = TRUE))) # P(T > t)
+}
+
+optimize(loglik_cens, interval = c(0.001, 1), maximum = TRUE)$maximum
+```
+
+. . .
+
+The same approach works for a Weibull model and `optim()`: use `dweibull()` for the events and `pweibull(..., lower.tail = FALSE)` for the censored times.
+
+. . .
+
+This assumes that censoring is unrelated to risk. Patients whose follow-up ends because the study closed usually satisfy that. Patients who drop out because they are getting sicker do not. You will see much more of this in BSTA 514.
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   When there is no formula for the MLE, minimize the negative log-likelihood with `optim()`.
+-   Use method of moments estimates, or values that give roughly the right mean, as starting values.
+-   Check the convergence code, try a second starting point, and plot the fitted model over the data.
+-   Optimizing on the log scale keeps parameters positive. By invariance, exponentiating gives the MLE.
+-   With skewed data the MLE can be much more precise than the method of moments estimate.
+
+**Next:** Module 11, the score and Fisher information.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 3 (due `r library(here); source(here('class_dates.R')); format(hw3, '%a %b %d')`) uses this module for:
+
+-   Problem 3: fit a gamma model to hospital costs with `optim()` and check the result
+-   Problem 4: estimating a failure rate when most components are still working at the end of the test (Devore Exercise 7.35)
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.2 (Example 7.20; Exercises 7.32 and 7.35).
+-   2026 BSTA 551 Lesson 4 slides (source for part of this module; recovery times are simulated teaching data).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/10_Numerical_MLE/10_Numerical_MLE.html lessons/10_Numerical_MLE/10_Numerical_MLE.pdf
+```

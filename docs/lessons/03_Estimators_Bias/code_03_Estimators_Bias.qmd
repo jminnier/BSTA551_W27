@@ -1,0 +1,137 @@
+---
+title: "Module 03: Estimators and Bias"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Four estimators of the same mean
+
+Sodium fluoride solubility, mmol/kg (Devore Example 7.2).
+
+```{r}
+naf <- c(956, 974, 980, 980, 982, 983, 983, 985,
+         985, 985, 987, 987, 995, 999, 1000, 1007)
+
+tibble(mean = mean(naf),
+       median = median(naf),
+       midrange = (min(naf) + max(naf)) / 2,
+       trimmed_mean = mean(naf, trim = 1/16))   # drops the smallest and largest value
+```
+
+**Try it:** change the last value from 1007 to 1100, as if it had been mistyped. Which estimates move the most?
+
+## Repeating a vaccine trial
+
+We choose the true `p`, so we can see the sampling error of each simulated trial.
+
+```{r}
+p_true <- 0.70
+n_participants <- 80
+
+trials <- tibble(trial = 1:200) |>
+  mutate(p_hat = rbinom(200, size = n_participants, prob = p_true) / n_participants,
+         sampling_error = p_hat - p_true)
+
+trials |> summarise(mean_p_hat = mean(p_hat), mean_error = mean(sampling_error))
+
+ggplot(trials, aes(x = trial, y = p_hat)) +
+  geom_hline(yintercept = p_true, color = "red") +
+  geom_point(color = "blue", alpha = 0.6) +
+  labs(x = "Simulated trial", y = expression(hat(p)))
+```
+
+**Try it:** set `n_participants` to 20, then 500. What changes, the center or the spread?
+
+## Three estimators of the longest reaction time
+
+Data from Devore Example 7.6, then 10,000 simulated studies.
+
+```{r}
+reaction <- c(1.7, 4.2, 2.4, 3.9, 1.3)
+n <- length(reaction)
+tibble(maximum = max(reaction),
+       corrected_max = (n + 1) / n * max(reaction),
+       twice_mean = 2 * mean(reaction))
+```
+
+```{r}
+theta <- 4.5     # true upper limit in seconds
+n <- 5           # patients per study
+B <- 10000       # number of simulated studies
+
+estimators <- tibble(rep = 1:B) |>
+  mutate(
+    x = map(rep, \(r) runif(n, min = 0, max = theta)),
+    maximum = map_dbl(x, max),
+    corrected_max = (n + 1) / n * maximum,
+    twice_mean = map_dbl(x, \(v) 2 * mean(v))
+  ) |>
+  select(-x) |>
+  pivot_longer(-rep, names_to = "estimator", values_to = "estimate") |>
+  mutate(estimator = fct_inorder(estimator))
+
+estimators |>
+  group_by(estimator) |>
+  summarise(mean = mean(estimate), bias = mean(estimate) - theta) |>
+  mutate(theory_bias = c(-theta / (n + 1), 0, 0))
+```
+
+```{r}
+ggplot(estimators, aes(x = estimate)) +
+  geom_histogram(binwidth = 0.2, boundary = 0, fill = "steelblue", color = "white") +
+  geom_vline(xintercept = theta, color = "red") +
+  facet_wrap(~ estimator) +
+  labs(x = "Estimate (seconds)", y = "Simulated studies")
+```
+
+**Try it:** set `n` to 50 and run both chunks again. What happens to the bias of the maximum?
+
+## Dividing by n or by n - 1
+
+```{r}
+sigma <- 10
+n_pilot <- 5
+
+variances <- tibble(rep = 1:10000) |>
+  mutate(x = map(rep, \(r) rnorm(n_pilot, mean = 120, sd = sigma)),
+         s2 = map_dbl(x, var),                        # divides by n - 1
+         s2_n = (n_pilot - 1) / n_pilot * s2,         # divides by n
+         s = sqrt(s2))
+
+variances |>
+  summarise(true_variance = sigma^2,
+            mean_s2 = mean(s2), mean_s2_n = mean(s2_n),
+            true_sd = sigma, mean_s = mean(s))
+```
+
+**Try it:** which of the three averages is close to its true value? Try `n_pilot <- 30`.
+
+## Activity: the "add two" estimator
+
+Derive the bias by hand first. Then type your formula in place of `NA` and compare it with the simulation.
+
+```{r}
+n_ae <- 20
+p_ae <- 0.10
+
+my_bias <- NA    # replace NA with your formula, using n_ae and p_ae
+
+tibble(x = rbinom(50000, size = n_ae, prob = p_ae)) |>
+  mutate(p_tilde = (x + 2) / (n_ae + 4)) |>
+  summarise(simulated_bias = mean(p_tilde) - p_ae, my_bias = my_bias)
+```
+
+**Try it:** change `p_ae` to 0.5 and then 0.9. Does your formula still match?

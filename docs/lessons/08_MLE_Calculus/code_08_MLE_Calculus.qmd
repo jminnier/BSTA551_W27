@@ -1,0 +1,121 @@
+---
+title: "Module 08: MLE by Calculus"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Antiemetic trial: the numerical answer
+
+14 of 20 patients had relief from nausea.
+
+```{r}
+relief <- c(rep(1, 14), rep(0, 6))
+loglik_bern <- function(p) sum(dbinom(relief, size = 1, prob = p, log = TRUE))
+optimize(loglik_bern, interval = c(0.001, 0.999), maximum = TRUE)
+```
+
+**Try it:** change the data to 9 of 20. Does the answer match your formula from the slides?
+
+## The likelihood and log-likelihood
+
+```{r}
+successes <- 14
+n <- 20
+
+tibble(p = seq(0.01, 0.99, by = 0.002)) |>
+  mutate(likelihood = p^successes * (1 - p)^(n - successes),
+         log_likelihood = successes * log(p) + (n - successes) * log(1 - p)) |>
+  pivot_longer(-p) |>
+  ggplot(aes(x = p, y = value)) +
+  geom_line(color = "blue") +
+  geom_vline(xintercept = successes / n, color = "red", linetype = "dashed") +
+  facet_wrap(~ name, scales = "free_y") +
+  labs(x = expression(p), y = NULL)
+```
+
+**Try it:** set `successes <- 140` and `n <- 200`. The peak stays at 0.70. What happens to its width?
+
+**Try it:** set `successes <- 1400` and `n <- 2000`. Why is the likelihood panel broken, and why is the log-likelihood fine?
+
+## Activity: check your MLE
+
+Work out the formula on the board first. Then run the chunk for your group, with your formula in place of `NA`.
+
+### Group A: adverse events per site, Poisson
+
+```{r}
+events <- c(2, 0, 3, 1, 4, 2, 1, 3)
+loglik_pois <- function(lambda) sum(dpois(events, lambda = lambda, log = TRUE))
+
+my_mle_A <- NA   # your formula, using events
+
+c(formula = my_mle_A,
+  numerical = optimize(loglik_pois, interval = c(0.001, 20), maximum = TRUE)$maximum)
+```
+
+### Group B: minutes until seen, Exponential
+
+```{r}
+waits <- c(12, 35, 8, 21, 47, 15, 26, 18)
+loglik_exp <- function(lambda) sum(dexp(waits, rate = lambda, log = TRUE))
+
+my_mle_B <- NA   # your formula, using waits
+
+c(formula = my_mle_B,
+  numerical = optimize(loglik_exp, interval = c(0.001, 1), maximum = TRUE)$maximum)
+```
+
+### Group C: transfers until pregnancy, Geometric
+
+`dgeom()` counts failures before the first success, so we give it `transfers - 1`.
+
+```{r}
+transfers <- c(1, 3, 2, 1, 4, 2, 1, 2)
+loglik_geom <- function(p) sum(dgeom(transfers - 1, prob = p, log = TRUE))
+
+my_mle_C <- NA   # your formula, using transfers
+
+c(formula = my_mle_C,
+  numerical = optimize(loglik_geom, interval = c(0.001, 0.999), maximum = TRUE)$maximum)
+```
+
+**If you finish early:** plot your log-likelihood, with a vertical line at your estimate. Group A can start from this.
+
+```{r}
+tibble(theta = seq(0.5, 5, by = 0.01)) |>
+  mutate(loglik = map_dbl(theta, loglik_pois)) |>
+  ggplot(aes(x = theta, y = loglik)) +
+  geom_line(color = "blue") +
+  labs(x = expression(theta), y = "Log-likelihood")
+```
+
+## Is the exponential MLE unbiased?
+
+```{r}
+lambda <- 0.04   # true rate: one patient seen every 25 minutes
+B <- 10000
+
+exp_bias <- crossing(n = c(5, 20, 100), rep = 1:B) |>
+  mutate(lambda_hat = map_dbl(n, \(m) 1 / mean(rexp(m, rate = lambda))))
+
+exp_bias |>
+  group_by(n) |>
+  summarise(mean_lambda_hat = mean(lambda_hat)) |>
+  mutate(theory = n / (n - 1) * lambda,
+         relative_bias = mean_lambda_hat / lambda - 1)
+```
+
+**Try it:** multiply `lambda_hat` by `(n - 1) / n` inside `mutate()`. What happens to the bias?

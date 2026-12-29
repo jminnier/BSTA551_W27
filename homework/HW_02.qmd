@@ -1,0 +1,105 @@
+---
+title: "Homework 2"
+subtitle: "BSTA 551"
+date-modified: "today"
+description: "Due: `r library(here); source(here('class_dates.R')); hw2 %>% format('%m/%d')` at 11pm"
+format:
+  html:
+    link-external-newwindow: true
+    toc: true
+  pdf: default
+editor_options:
+  chunk_output_type: console
+---
+
+```{r}
+#| label: "setup"
+#| include: false
+knitr::opts_chunk$set(echo = TRUE)
+
+library(here)
+source(here("class_dates.R"))
+```
+
+::: {.callout-tip appearance="minimal"}
+**Due `r hw2 %>% format("%m/%d")` at 11pm**
+:::
+
+## Directions
+
+**Please turn in this homework on Brightspace: [HW 2 submission](https://brightspace.ohsu.edu/d2l/common/dialogs/quickLink/quickLink.d2l?ou=23363&type=dropbox&rcode=A51C7398-E4FD-4C12-844F-190DA44C898D-126355).** Submit a pdf, or an html file rendered from a qmd. Please include the source qmd too. You can type your work or submit photos of handwritten work in a single file.
+
+*Show your work.* Homework is graded on completion, so a clear attempt with a wrong answer still counts.
+
+This homework covers Modules 05-08: consistency, method of moments, likelihood and maximum likelihood. The [calculus toolkit](../readings/calculus_toolkit.qmd) has every rule you need. For simulations, use `set.seed(551)`.
+
+The qmd for this page is on [GitHub](https://github.com/jminnier/BSTA551_W27/blob/main/homework/HW_02.qmd).
+
+## Questions
+
+### Problem 1: Consistent or not? (Module 05)
+
+A lab measures the same blood sample $n$ times to study the precision of an assay. The measurements are iid Normal$(\mu, \sigma^2)$ with $\mu > 0$. Recall that $E(S^2) = \sigma^2$ and $\text{Var}(S^2) = \dfrac{2\sigma^4}{n-1}$.
+
+**Part a.** Show that $S^2$ is a consistent estimator of $\sigma^2$.
+
+**Part b.** Is $\tilde{S}^2 = \frac{n-1}{n}S^2$ unbiased? Is it consistent? Show why.
+
+**Part c.** To save time, a technician uses only the first 5 measurements to calculate $S_5^2$, however large $n$ is. Is $S_5^2$ unbiased for $\sigma^2$? Is it consistent?
+
+**Part d.** Labs report the coefficient of variation, $\sigma/\mu$, and estimate it with $S/\bar{X}$. Explain in two or three sentences why $S/\bar{X}$ is consistent. Name the results you use.
+
+### Problem 2: Discharge times (Module 06)
+
+The time in hours from admission to discharge after a minor procedure has a minimum observation period $\theta$ plus a random wait. The model is a shifted exponential,
+$$f(x; \lambda, \theta) = \lambda e^{-\lambda(x - \theta)}, \quad x \ge \theta, \qquad \text{with} \quad E(X) = \theta + \frac{1}{\lambda}, \quad \text{Var}(X) = \frac{1}{\lambda^2}$$
+
+**Part a.** Derive the method of moments estimators $\tilde{\lambda}$ and $\tilde{\theta}$. Match the mean and the variance, using divisor $n$ for the sample variance.
+
+**Part b.** Calculate both estimates from these ten discharge times.
+
+```{r}
+#| label: discharge-data
+discharge <- c(3.4, 4.3, 2.9, 5.6, 3.7, 4.6, 3.3, 6.4, 4.1, 3.9)
+```
+
+**Part c.** Compare $\tilde{\theta}$ with the shortest discharge time. Why is this estimate unreasonable? Suggest a better estimate of $\theta$.
+
+### Problem 3: Time spent on a test (Modules 06-08; Devore Exercise 7.27)
+
+Let $X$ be the proportion of the allotted time that a randomly selected student spends working on an aptitude test. The model is
+$$f(x; \theta) = (\theta + 1)x^\theta, \quad 0 \le x \le 1, \quad \theta > -1, \qquad \text{with} \quad E(X) = \frac{\theta + 1}{\theta + 2}$$
+
+A random sample of ten students gives:
+
+```{r}
+#| label: test-data
+test_time <- c(0.92, 0.79, 0.90, 0.65, 0.86, 0.47, 0.73, 0.97, 0.94, 0.77)
+```
+
+**Part a.** Derive the method of moments estimator of $\theta$ and calculate the estimate.
+
+**Part b.** Write the log-likelihood and simplify it. Plot it in R for $\theta$ from 0 to 8.
+
+**Part c.** Derive the maximum likelihood estimator and calculate the estimate. Check that it is a maximum, and compare it with your plot and with `optimize()`.
+
+### Problem 4: Plasma beta concentration (Module 08; Devore Exercise 7.33(a))
+
+In Homework 1 you found an unbiased estimator of $\theta$ for the Rayleigh distribution, $f(x; \theta) = \frac{x}{\theta}\, e^{-x^2/(2\theta)}$ for $x > 0$. These are the ten blood plasma beta concentrations from Devore Exercise 7.17:
+
+```{r}
+#| label: beta-data
+beta_conc <- c(16.88, 10.23, 4.59, 6.66, 13.68, 14.23, 19.87, 9.40, 6.51, 10.95)
+```
+
+Derive the maximum likelihood estimator of $\theta$ and calculate the estimate. Is it the same as the unbiased estimator from Homework 1?
+
+### Problem 5: Predict, then check (Module 08)
+
+Let $X$ be the number of embryo transfers a patient needs until pregnancy, modeled as Geometric$(p)$ with $f(x) = (1-p)^{x-1}p$ for $x = 1, 2, \ldots$ The MLE is $\hat{p} = 1/\bar{X}$.
+
+**Part a.** *Predict.* A clinic has data for only $n = 3$ patients. Before you simulate, write down whether you think $\hat{p}$ is too high on average, too low, or about right, and why. Predictions are not graded for correctness.
+
+**Part b.** Simulate 10,000 clinics with $n = 3$ and true $p = 0.3$. Estimate the bias of $\hat{p}$. (R's `rgeom()` counts failures **before** the first success, so use `rgeom(3, prob = 0.3) + 1`.)
+
+**Part c.** Repeat with $n = 30$ and $n = 300$. What do you conclude about the bias and the consistency of $\hat{p}$? Compare the results with your prediction.

@@ -1,0 +1,17 @@
+{
+  "hash": "d84e1edbcfaa3994514dc96110571953",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Key Info and Announcements\"\nsubtitle: \"Welcome\"\ndate: \"2027-01-04\"\nengine: knitr\nformat: \n  html:\n    link-external-newwindow: true\neditor_options: \n  chunk_output_type: console\n---\n\n## Welcome\n\nThe welcome slides are at the start of [Module 01](/lessons/01_Inference_Problem/01_Inference_Problem.qmd). The format of this site is borrowed from Dr. Nicky Wakim's BSTA 550 site.\n\n## This week\n\n-   Bookmark the class website: <https://jessicaminnier.com/BSTA551_W27/>\n-   [Homework 0](/homework/HW_00.qmd) is due Thursday, January 07 at 11pm. It is a short, ungraded check-in on calculus and BSTA 550.\n-   Read the [syllabus](/syllabus.qmd) and the [quiz information](/quizzes.qmd).\n-   Consider making an appointment with a learning specialist through the [Academic Success Center](https://ohsuitg.sharepoint.com/sites/AcademicSuccessCenter).\n\n## What the schedule columns mean\n\n| Column | What you will find |\n|:------------------|:-----------------------------------------------------------------|\n| Exit tix | The exit ticket for that class, due 7 days later |\n| Module and Topic | What we cover. **R code** downloads the file we run together in class |\n| TB | Sections of the textbook |\n| Key Info | Announcements, such as a changed due date or a common homework mistake |\n| Slides HTML | Slides that open in your browser |\n| Slides PDF | The same slides as a pdf, for taking notes |\n| Slides Notes | Slides with the notes I wrote in class, posted afterward |\n| Muddy Points | Extra explanation when several exit tickets ask about the same thing |\n\n## Textbook\n\nDevore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. [Available online through the OHSU Library](https://librarysearch.ohsu.edu/permalink/01ALLIANCE_OHSU/okd4j/alma99900609916301858). doi:10.1007/978-3-030-55156-8\n",
+    "supporting": [
+      "00_Intro_key_info_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

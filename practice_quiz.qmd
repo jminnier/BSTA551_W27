@@ -1,0 +1,126 @@
+---
+title: "Practice Quiz"
+subtitle: "Modules 01-08, for Quiz 1"
+date-modified: "today"
+format:
+  html:
+    link-external-newwindow: true
+    toc: false
+---
+
+These 8 questions are similar in style and difficulty to Quiz 1, which has 12. The practice quiz is not graded and you don't submit it. Please try each question before you open its answer. The [Quiz Info](quizzes.qmd) page has the dates and rules for the graded quizzes.
+
+### Question 1 (Module 01)
+
+A trial reports that the mean drop in HbA1c among its 80 patients was 0.9 percentage points. The number 0.9 is
+
+A.  a parameter
+
+B.  an estimator
+
+C.  an estimate
+
+D.  a sampling distribution
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Answer
+
+**C.** It is the value of a statistic in one sample. The parameter is the mean drop in the population, and the estimator is the rule, $\bar{X}$.
+:::
+
+### Question 2 (Module 02)
+
+Pain scores are measured before and after physical therapy in $n = 20$ patients. Both variances are 25 and the covariance is 15. What is the standard error of the mean change?
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Answer
+
+$\text{Var}(Y - X) = 25 + 25 - 2(15) = 20$, so $SE = \sqrt{20/20} = 1$.
+:::
+
+### Question 3 (Module 02)
+
+In class we showed that $\text{Var}(\bar{X}) = \sigma^2/n$:
+$$\text{Var}\left(\frac{1}{n}\sum X_i\right) \overset{(1)}{=} \frac{1}{n^2}\,\text{Var}\left(\sum X_i\right) \overset{(2)}{=} \frac{1}{n^2}\sum \text{Var}(X_i) \overset{(3)}{=} \frac{1}{n^2}\, n\sigma^2 = \frac{\sigma^2}{n}$$
+Which step uses the assumption that the observations are independent?
+
+A.  Step 1
+
+B.  Step 2
+
+C.  Step 3
+
+D.  None of them
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Answer
+
+**B.** The variance of a sum is the sum of the variances only when the covariances are zero, and independence guarantees that. Step 1 is the rule $\text{Var}(aX) = a^2\text{Var}(X)$, and step 3 uses the assumption that all the variances are equal.
+:::
+
+### Question 4 (Module 03)
+
+$E(\hat{\theta}) = \frac{2}{3}\theta$. Find the bias of $\hat{\theta}$, and find a constant $c$ so that $c\,\hat{\theta}$ is unbiased.
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Answer
+
+The bias is $\frac{2}{3}\theta - \theta = -\frac{\theta}{3}$. With $c = \frac{3}{2}$, $E(c\,\hat{\theta}) = \theta$.
+:::
+
+### Question 5 (Module 04)
+
+An estimator has a bias of $-2$ and a variance of 5. What is its MSE?
+
+A.  3
+
+B.  7
+
+C.  9
+
+D.  29
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Answer
+
+**C.** $\text{MSE} = 5 + (-2)^2 = 9$.
+:::
+
+### Question 6 (Module 05)
+
+To save money, a study estimates $\mu$ from the average of only the first 10 patients, even if it enrolls 1,000. This estimator is
+
+A.  unbiased and consistent
+
+B.  unbiased but not consistent
+
+C.  biased but consistent
+
+D.  biased and not consistent
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Answer
+
+**B.** Its expected value is $\mu$, but its variance is $\sigma^2/10$ however many patients are enrolled.
+:::
+
+### Question 7 (Module 06)
+
+Reaction times are Uniform$(0, \theta)$, and a sample has $\bar{x} = 2.7$ seconds. What is the method of moments estimate of $\theta$?
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Answer
+
+$E(X) = \theta/2$, so set $\theta/2 = 2.7$. The estimate is $\tilde{\theta} = 5.4$ seconds.
+:::
+
+### Question 8 (Module 08)
+
+Out of $n$ clinic visits, $x$ are no-shows. The log-likelihood is $\ell(p) = x\log p + (n - x)\log(1 - p)$, up to a constant. Set the derivative to zero and find the MLE of $p$ for $x = 12$ and $n = 80$.
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Answer
+
+$\ell'(p) = \frac{x}{p} - \frac{n - x}{1 - p} = 0$ gives $x(1 - p) = (n - x)p$, so $\hat{p} = \frac{x}{n} = \frac{12}{80} = 0.15$.
+:::
+

@@ -1,0 +1,138 @@
+---
+title: "Module 13: Large-Sample Behavior of the MLE; the Delta Method"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Readmission data: estimate and standard error
+
+```{r}
+readmit <- c(7.5, 22.9, 2.3, 25.1, 5.7, 31.0, 27.1, 2.4, 12.4, 9.9,
+             7.1, 31.9, 18.7, 18.2, 17.2, 3.6, 6.5, 5.6, 0.7, 21.6)
+n_pat <- length(readmit)
+
+lambda_hat <- 1 / mean(readmit)
+se_lambda <- lambda_hat / sqrt(n_pat)   # 1 / sqrt(n * I(lambda_hat))
+c(lambda_hat = lambda_hat, se = se_lambda)
+```
+
+## Sampling distribution of the MLE
+
+`sim_mle()` simulates `B` studies and returns the MLE from each one. You give it a function that generates data, a function that calculates the MLE, and the sample size.
+
+```{r}
+sim_mle <- function(rgen, mle, size, B = 5000) {
+  tibble(rep = 1:B) |>
+    mutate(theta_hat = map_dbl(rep, \(r) mle(rgen(size))), n = size)
+}
+
+lambda <- 0.07
+exp_sims <- map(c(5, 20, 100),
+                \(m) sim_mle(\(k) rexp(k, rate = lambda), \(x) 1 / mean(x), m)) |>
+  list_rbind()
+
+exp_sims |>
+  group_by(n) |>
+  summarise(mean = mean(theta_hat), sd = sd(theta_hat)) |>
+  mutate(theory_sd = lambda / sqrt(n))
+```
+
+```{r}
+ggplot(exp_sims, aes(x = theta_hat)) +
+  geom_histogram(bins = 60, fill = "steelblue", color = "white") +
+  geom_vline(xintercept = lambda, color = "red") +
+  facet_wrap(~ n, scales = "free", labeller = label_both) +
+  labs(x = expression(hat(lambda)), y = "Simulated studies")
+```
+
+## Delta method: 12-month readmission-free probability
+
+```{r}
+g <- \(l) exp(-12 * l)
+g_prime <- \(l) -12 * exp(-12 * l)
+
+c(S12_hat = g(lambda_hat), se = abs(g_prime(lambda_hat)) * se_lambda)
+
+# compare the delta method with the simulated spread
+exp_sims |>
+  mutate(S12 = g(theta_hat)) |>
+  group_by(n) |>
+  summarise(simulated_sd = sd(S12)) |>
+  mutate(delta_se = abs(g_prime(lambda)) * lambda / sqrt(n))
+```
+
+**Try it:** do the same for the mean time to readmission, $g(\lambda) = 1/\lambda$. You need to change both `g` and `g_prime`.
+
+## Delta method: log odds of response
+
+```{r}
+x <- 45
+m <- 120
+p_hat <- x / m
+c(log_odds = log(p_hat / (1 - p_hat)), se = sqrt(1 / x + 1 / (m - x)))
+
+# logistic regression with only an intercept gives the same two numbers
+fit <- glm(c(rep(1, x), rep(0, m - x)) ~ 1, family = binomial)
+summary(fit)$coefficients
+```
+
+## Activity: how large is large enough?
+
+Write down your guess, then run the chunk for your group.
+
+```{r}
+qq_by_n <- function(rgen, mle, sizes = c(10, 30, 100, 300)) {
+  map(sizes, \(m) sim_mle(rgen, mle, m, B = 1000)) |>
+    list_rbind() |>
+    group_by(n) |>
+    mutate(z = (theta_hat - mean(theta_hat)) / sd(theta_hat)) |>   # same scale in every panel
+    ungroup() |>
+    ggplot(aes(sample = z)) +
+    stat_qq(size = 0.7, color = "steelblue") +
+    geom_abline(color = "red") +
+    facet_wrap(~ n, nrow = 1, labeller = label_both) +
+    labs(x = "Normal quantiles", y = "Standardized MLE quantiles")
+}
+```
+
+### Group A: Exponential
+
+```{r}
+#| fig-width: 10
+#| fig-height: 3.5
+rate_A <- 0.07
+qq_by_n(\(k) rexp(k, rate = rate_A), \(x) 1 / mean(x))
+```
+
+### Group B: Poisson
+
+```{r}
+#| fig-width: 10
+#| fig-height: 3.5
+lambda_B <- 0.5
+qq_by_n(\(k) rpois(k, lambda = lambda_B), \(x) mean(x))
+```
+
+### Group C: Bernoulli
+
+```{r}
+#| fig-width: 10
+#| fig-height: 3.5
+p_C <- 0.05
+qq_by_n(\(k) rbinom(k, size = 1, prob = p_C), \(x) mean(x))
+```
+
+**Try it:** change the true value for your group (for example `rate_A <- 0.5`, `lambda_B <- 5` or `p_C <- 0.3`). Does the sample size you need change?

@@ -1,0 +1,434 @@
+---
+title: "Module 09: MLE with Two Parameters, Boundaries and Invariance"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w3d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 09 - Two Parameters, Boundaries, Invariance
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Find the MLEs of the Normal mean and variance using partial derivatives.
+2.  Use the invariance principle to estimate a function of the parameters.
+3.  Write a likelihood with an indicator function when the range of the data depends on the parameter.
+4.  Recognize models where setting the derivative to zero does not give the MLE, and find the MLE another way.
+
+**Reading:** Devore 7.2 (Examples 7.19, 7.21 and 7.23); [calculus toolkit](../../readings/calculus_toolkit.qmd) (partial derivatives); [probability bridge](../../readings/probability_bridge.qmd), item 3 (indicators)
+
+**R code for this module:** <a href="code_09_MLE_TwoParameters.qmd" download>code_09_MLE_TwoParameters.qmd</a>. You need it for the activity.
+
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 08**
+
+What are the four steps for finding an MLE? What does the second derivative tell us?
+
+::: fragment
+Likelihood, log, differentiate, then solve and check. A negative second derivative at the solution means it is a maximum.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 03**
+
+$X_1, \ldots, X_n$ are iid with variance $\sigma^2$. What is the bias of $\frac{1}{n}\sum (X_i - \bar{X})^2$ as an estimator of $\sigma^2$?
+
+::: fragment
+$$E\left[\frac{1}{n}\sum (X_i - \bar{X})^2\right] = \frac{n-1}{n}\sigma^2$$
+
+The bias is $\frac{n-1}{n}\sigma^2 - \sigma^2 = -\sigma^2/n$, so it is too small on average.
+:::
+:::
+::::
+
+## Example: fasting glucose in a clinic
+
+A clinic measures fasting glucose (mg/dL) in a random sample of 12 patients. These are made-up data.
+
+```{r}
+#| label: glucose-data
+glucose <- c(98, 112, 91, 105, 134, 102, 88, 119, 96, 108, 127, 100)
+```
+
+A fasting glucose of 126 or higher is one of the criteria for diabetes. **What proportion of the clinic's patients are at or above 126?**
+
+. . .
+
+The sample proportion is $2/12 = 17\%$, but with 12 patients it is very imprecise. If we are willing to assume a Normal model, the proportion is
+$$P(X \ge 126) = 1 - \Phi\left(\frac{126 - \mu}{\sigma}\right),$$
+where $\Phi$ is the standard Normal cdf (`pnorm()` in R).
+
+. . .
+
+To estimate it by maximum likelihood we need two things that Module 08 did not cover:
+
+-   a way to estimate $\mu$ and $\sigma$ at the same time
+-   a way to go from the MLEs of $\mu$ and $\sigma$ to the MLE of this proportion
+
+## A log-likelihood with two parameters {.nostretch}
+
+With two parameters the log-likelihood is a surface. The contour lines join values of $(\mu, \sigma)$ with the same log-likelihood, like elevation on a hiking map.
+
+```{r}
+#| label: plot-normal-surface
+#| code-fold: true
+#| fig-width: 12
+#| fig-height: 5
+#| fig-align: center
+surface <- expand_grid(mu = seq(92, 122, by = 0.25), sigma = seq(7, 26, by = 0.2)) |>
+  mutate(loglik = map2_dbl(mu, sigma, \(m, s) sum(dnorm(glucose, m, s, log = TRUE))))
+
+ggplot(surface, aes(x = mu, y = sigma)) +
+  geom_contour(aes(z = loglik), breaks = max(surface$loglik) - c(0.1, 0.5, 1, 2, 3, 5, 8),
+               color = "#1626C9", linewidth = 0.9) +
+  geom_vline(xintercept = mean(glucose), linetype = "dashed", color = "grey50") +
+  geom_hline(yintercept = 13.52, linetype = "dashed", color = "grey50") +
+  annotate("point", x = mean(glucose), y = 13.52, color = "#D0101A", size = 5) +
+  labs(x = expression(mu), y = expression(sigma))
+```
+
+At the top of the surface, the slope is zero in the $\mu$ direction and in the $\sigma$ direction. So we need **two** derivatives, one along each dashed line, and we set both to zero.
+
+## The Normal log-likelihood
+
+::: callout-tip
+## Toolkit: Partial derivative
+$\frac{\partial}{\partial \mu}\, \ell(\mu, \sigma^2)$ is the ordinary derivative with respect to $\mu$, treating $\sigma^2$ as a constant. For the MLEs, set both partial derivatives to zero and solve the two equations together.
+:::
+
+To make the calculus easier, write $v = \sigma^2$ and differentiate with respect to $v$.
+
+$$f(x; \mu, v) = \frac{1}{\sqrt{2\pi v}}\, e^{-(x - \mu)^2/(2v)}$$
+
+::: fragment
+$$\ell(\mu, v) = \sum_{i=1}^n \log f(x_i; \mu, v) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log v - \frac{1}{2v}\sum_{i=1}^n (x_i - \mu)^2$$
+:::
+
+::: fragment
+The first term contains neither parameter, so its derivatives are zero.
+:::
+
+## Solving for both parameters
+
+**Differentiate with respect to $\mu$, with $v$ held constant** (chain rule):
+$$\frac{\partial \ell}{\partial \mu} = \frac{1}{v}\sum_{i=1}^n (x_i - \mu) = 0 \quad\Rightarrow\quad \sum x_i = n\mu \quad\Rightarrow\quad \hat{\mu} = \bar{x}$$
+
+. . .
+
+The solution does not depend on $v$, so $\bar{x}$ is the best value of $\mu$ whatever $v$ is.
+
+. . .
+
+**Differentiate with respect to $v$, with $\mu$ held constant** (derivative of log; power rule):
+$$\frac{\partial \ell}{\partial v} = -\frac{n}{2v} + \frac{1}{2v^2}\sum_{i=1}^n (x_i - \mu)^2 = 0$$
+
+. . .
+
+Multiply by $2v^2/n$, and substitute $\hat{\mu} = \bar{x}$:
+$$\hat{v} = \widehat{\sigma^2} = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2$$
+
+## The Normal MLEs
+
+::: callout-important
+## Result (Devore Examples 7.19 and 7.21)
+
+If $X_1, \ldots, X_n$ are iid Normal$(\mu, \sigma^2)$, the MLEs are $\;\hat{\mu} = \bar{X}\;$ and $\;\widehat{\sigma^2} = \dfrac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2$.
+:::
+
+-   The divisor is $n$, so the MLE of the variance is biased low by $\sigma^2/n$. It is consistent (Homework 2).
+-   These are the same as the method of moments estimators from Module 06.
+-   R's `var()` and `sd()` divide by $n - 1$, so they do not return the MLEs.
+
+. . .
+
+```{r}
+#| label: glucose-mle
+mu_hat    <- mean(glucose)
+sigma_hat <- sqrt(mean((glucose - mu_hat)^2))   # divisor n
+c(mu_hat = mu_hat, sigma_hat = sigma_hat, sd = sd(glucose))
+```
+
+. . .
+
+Is this point a maximum? With two parameters the second-derivative check involves a matrix, which we will not calculate by hand. The contour plot shows a single peak here, and in Module 10 we will check with `optim()`.
+
+## The invariance principle
+
+::: callout-important
+## Invariance principle (Devore 7.2)
+
+If $\hat{\theta}$ is the MLE of $\theta$, then for any function $h$ the MLE of $h(\theta)$ is $h(\hat{\theta})$. With several parameters, the MLE of $h(\theta_1, \ldots, \theta_m)$ is $h(\hat{\theta}_1, \ldots, \hat{\theta}_m)$.
+:::
+
+. . .
+
+| Model | Quantity of interest | MLE |
+|:--------------------|:-----------------------------------|:------------------------------|
+| Bernoulli$(p)$ | odds, $p/(1-p)$ | $\hat{p}/(1 - \hat{p})$ |
+| Normal$(\mu, \sigma^2)$ | standard deviation, $\sigma$ | $\sqrt{\widehat{\sigma^2}}$ |
+| Exponential$(\lambda)$ | mean, $1/\lambda$ | $1/\hat{\lambda} = \bar{X}$ |
+| Exponential$(\lambda)$ | median, $(\log 2)/\lambda$ | $(\log 2)/\hat{\lambda}$ |
+
+. . .
+
+Unbiasedness does not have this property: $S^2$ is unbiased for $\sigma^2$, but $S$ is biased for $\sigma$ (Module 03).
+
+## Why invariance holds {.nostretch}
+
+Months from discharge to readmission for 20 heart failure patients, modeled as Exponential. We can describe the same model with the rate $\lambda$ or with the mean $\mu = 1/\lambda$.
+
+```{r}
+#| label: plot-invariance
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.6
+#| out-width: "100%"
+readmit <- c(7.5, 22.9, 2.3, 25.1, 5.7, 31.0, 27.1, 2.4, 12.4, 9.9,
+             7.1, 31.9, 18.7, 18.2, 17.2, 3.6, 6.5, 5.6, 0.7, 21.6)
+ll_rate <- function(l) length(readmit) * log(l) - l * sum(readmit)
+lambda_hat <- 1 / mean(readmit)
+
+curves <- bind_rows(
+  tibble(value = seq(0.035, 0.14, by = 0.0005), panel = "Rate, per month",
+         loglik = ll_rate(value)),
+  tibble(value = seq(7, 28, by = 0.1), panel = "Mean, in months",
+         loglik = ll_rate(1 / value))) |>
+  mutate(panel = fct_inorder(panel))
+marks <- tibble(panel = fct_inorder(c("Rate, per month", "Mean, in months")),
+                peak = c(lambda_hat, 1 / lambda_hat), other = c(0.05, 1 / 0.05))
+
+ggplot(curves, aes(x = value, y = loglik)) +
+  geom_line(color = "#1626C9", linewidth = 1.5) +
+  geom_point(data = marks, aes(x = peak, y = ll_rate(lambda_hat)), color = "#D0101A", size = 5) +
+  geom_point(data = marks, aes(x = other, y = ll_rate(0.05)), color = "#0A7A1F", size = 5) +
+  facet_wrap(~ panel, scales = "free_x") +
+  labs(x = NULL, y = "Log-likelihood")
+```
+
+The green points are the same model: a rate of 0.05 per month is a mean of 20 months, so the likelihood of the data is the same. Changing how we label the horizontal axis does not change any heights, and the highest point (red) stays the highest: $\hat{\lambda} = 0.072$ per month on the left, and $\hat{\mu} = 1/0.072 = 13.9$ months on the right.
+
+## Example: staying out of the hospital for a year
+
+For the same 20 patients, $\hat{\lambda} = 1/\bar{x} =$ `r round(lambda_hat, 4)` per month. What is the probability that a patient goes 12 months without a readmission?
+
+. . .
+
+Under the Exponential model, $S(12) = P(X > 12) = e^{-12\lambda}$. By invariance,
+
+$$\widehat{S}(12) = e^{-12\hat{\lambda}} = `r round(exp(-12 * lambda_hat), 3)`$$
+
+. . .
+
+```{r}
+#| label: readmit-functions
+tibble(quantity = c("P(no readmission by 12 months)", "Median time (months)"),
+       mle      = c(exp(-12 * lambda_hat), log(2) / lambda_hat),
+       sample   = c(mean(readmit > 12), median(readmit)))
+```
+
+. . .
+
+The last column does not use the Exponential model. A large difference between the two columns would be a reason to question the model. In Module 13 we will find a standard error for $\widehat{S}(12)$.
+
+## Back to the glucose question
+
+What proportion of the clinic's patients have a fasting glucose of 126 or higher? By invariance we substitute both MLEs:
+
+$$\widehat{P}(X \ge 126) = 1 - \Phi\left(\frac{126 - \hat{\mu}}{\hat{\sigma}}\right) = 1 - \Phi\left(\frac{126 - 106.7}{13.5}\right) = 1 - \Phi(1.43)$$
+
+```{r}
+#| label: glucose-invariance
+1 - pnorm(126, mean = mu_hat, sd = sigma_hat)
+```
+
+. . .
+
+The estimate is about 8%, compared with 17% (2 of 12) from the sample proportion.
+
+-   The Normal estimate uses all 12 values, so it varies less from sample to sample when the model is right.
+-   It is also more sensitive to the model. Glucose is often skewed to the right, and then a Normal model underestimates the upper tail.
+
+. . .
+
+**Would you report 8% or 17% to the clinic?** What else would you want to know?
+
+## When setting the derivative to zero does not work
+
+The approach from Module 08 assumes that the log-likelihood is smooth and that its maximum is inside the parameter space. Some common models do not meet these conditions.
+
+| Situation | Example | What happens |
+|:-----------------------------------|:----------------------------------|:----------------------------------|
+| The range of the data depends on the parameter | Uniform$(0, \theta)$, shifted exponential | The likelihood drops to zero at a data value |
+| The maximum is on the edge of the parameter space | 0 of 10 patients have a reaction (Module 07) | The slope at the maximum is not zero |
+| The log-likelihood has corners | Double exponential | The derivative does not exist at some points |
+
+. . .
+
+In each case the definition of the MLE has not changed: it is the value of $\theta$ with the largest likelihood. **Sketch the likelihood** and look for the maximum directly.
+
+## Indicator functions
+
+::: callout-tip
+## Toolkit: Indicator
+$I(A)$ equals 1 when the statement $A$ is true and 0 when it is false. A product of indicators is 1 only if every one of them is 1.
+:::
+
+An indicator lets us write a density and its range in one formula. For Uniform$(0, \theta)$,
+$$f(x; \theta) = \frac{1}{\theta}\, I(0 \le x \le \theta)$$
+
+. . .
+
+For a sample of nonnegative values,
+$$\prod_{i=1}^n I(x_i \le \theta) = I(\text{every } x_i \le \theta) = I\big(\max(x_i) \le \theta\big)$$
+
+. . .
+
+The product of $n$ statements about the data becomes one statement about $\theta$: it has to be at least as large as the sample maximum.
+
+## Example: Uniform$(0, \theta)$ (Devore Example 7.23)
+
+The five reaction times from Module 03, in seconds: 4.2, 1.7, 2.4, 3.9, 1.3.
+
+$$L(\theta) = \prod_{i=1}^n \frac{1}{\theta}\, I(x_i \le \theta) = \theta^{-n}\, I\big(\theta \ge \max(x_i)\big)$$
+
+. . .
+
+If we ignored the indicator, we would get
+$$\ell(\theta) = -n\log\theta, \qquad \ell'(\theta) = -\frac{n}{\theta},$$
+which is never zero.
+
+. . .
+
+-   For $\theta < 4.2$ the likelihood is 0, because one patient took 4.2 seconds.
+-   For $\theta \ge 4.2$ the likelihood is $\theta^{-5}$, which decreases as $\theta$ increases.
+
+. . .
+
+So the largest likelihood is at the smallest value of $\theta$ that is possible given the data: $\hat{\theta} = \max(x_i) = 4.2$ seconds.
+
+## The Uniform likelihood {.nostretch}
+
+```{r}
+#| label: plot-uniform-lik
+#| code-fold: true
+#| fig-width: 12
+#| fig-height: 4.6
+#| fig-align: center
+reaction <- c(4.2, 1.7, 2.4, 3.9, 1.3)
+
+tibble(theta = seq(2, 9, by = 0.01)) |>
+  mutate(lik = if_else(theta >= max(reaction) - 1e-9, theta^(-length(reaction)), 0),
+         side = theta >= max(reaction) - 1e-9) |>
+  ggplot(aes(x = theta, y = lik, group = side)) +
+  geom_line(color = "#1626C9", linewidth = 1.5) +
+  geom_point(data = tibble(theta = max(reaction), lik = max(reaction)^-5, side = TRUE),
+             color = "#D0101A", size = 5) +
+  geom_rug(data = tibble(theta = reaction, lik = 0, side = TRUE), sides = "b", linewidth = 1.2) +
+  labs(x = expression(theta), y = expression(L(theta)))
+```
+
+-   The maximum is at the jump, where the likelihood has no derivative.
+-   The MLE is the uncorrected maximum, which is biased low (Module 03). For $n = 5$ the corrected maximum has a smaller MSE (Module 04), so maximum likelihood does not always give the estimator with the smallest MSE.
+-   The large-sample results for MLEs in Module 13 will not apply to this model.
+
+## Activity: finding the maximum without a derivative {.activity background-color="#E4D422"}
+
+::: act-box
+| Group | Model | Data |
+|:-----:|:------------------------------------------------------------|:------------------------|
+| **A** | Days from infection to symptoms, $f(x; \theta) = \frac{1}{3}\, e^{-(x - \theta)/3}$ for $x \ge \theta$. Nobody has symptoms before day $\theta$. | 3.1, 2.4, 6.0, 4.2, 8.3, 2.9 |
+| **B** | Drop in blood pressure (mmHg), Normal$(\mu, \sigma = 4)$. The team assumes that the drug can't raise blood pressure, so $\mu \ge 0$. | $-3, 1, -4, 2, -2$ |
+| **C** | Length of stay after surgery (days), double exponential, $f(x; \theta) = \frac{1}{2}\, e^{-|x - \theta|}$ | 4.1, 5.0, 5.3, 6.2, 19.4 |
+
+**In your group:**
+
+1.  Write the log-likelihood. Group A, include an indicator.
+2.  Try setting the derivative to zero. What goes wrong?
+3.  Sketch the log-likelihood and use the sketch to find the MLE. Check it with the plot in the R file.
+4.  Does the MLE seem like a reasonable estimate for this study? Give one advantage or one concern.
+
+**Three groups at the whiteboards, 17 minutes:** 11 to work, then 6 to report. Each group presents its sketch and its answer to question 4.
+:::
+
+## Sketches of the three log-likelihoods {.workspace}
+
+## If time: the divisor in software
+
+The MLE of a variance uses divisor $n$, and most software does not. With $p$ regression coefficients, the MLE of the residual variance is
+$$\widehat{\sigma^2} = \frac{1}{n}\sum (y_i - \hat{y}_i)^2, \qquad \text{while R's } \texttt{lm()} \text{ reports } \quad s^2 = \frac{1}{n - p}\sum (y_i - \hat{y}_i)^2$$
+
+. . .
+
+The bias of the MLE grows with the number of coefficients. With $n = 30$ and $p = 6$, the MLE is too small by 20% on average.
+
+. . .
+
+Mixed models have the same problem with their variance estimates. **Restricted maximum likelihood** (REML) adjusts for the estimated coefficients, and it is the default in `lme4::lmer()`. You will see an argument `REML = TRUE` in the output or documentation of many mixed model functions.
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   With two parameters, set both partial derivatives to zero and solve the equations together.
+-   The Normal MLEs are $\bar{X}$ and the variance with divisor $n$.
+-   **Invariance:** the MLE of $h(\theta)$ is $h(\hat{\theta})$. We can estimate a survival probability, a median or an odds by substituting the MLE.
+-   Use an **indicator** in the likelihood when the range of the data depends on $\theta$. For Uniform$(0, \theta)$ the MLE is the sample maximum.
+-   If the derivative is never zero or does not exist, sketch the likelihood and find the maximum from the sketch.
+
+**Next:** Module 10, finding MLEs numerically when there is no formula.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 3 (due `r library(here); source(here('class_dates.R')); format(hw3, '%a %b %d')`) uses this module for:
+
+-   Problem 1: Normal MLEs and the invariance principle for bagel weights (Devore Exercise 7.30)
+-   Problem 2: MLEs of both parameters of a shifted exponential model of flood rates (Devore Exercise 7.34)
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.2 (Examples 7.19, 7.21 and 7.23; the invariance principle; Exercises 7.30, 7.34 and 7.37).
+-   [Calculus toolkit](../../readings/calculus_toolkit.qmd) and [probability bridge](../../readings/probability_bridge.qmd) handouts.
+-   2026 BSTA 551 Lesson 4 slides (source for part of this module).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/09_MLE_TwoParameters/09_MLE_TwoParameters.html lessons/09_MLE_TwoParameters/09_MLE_TwoParameters.pdf
+```

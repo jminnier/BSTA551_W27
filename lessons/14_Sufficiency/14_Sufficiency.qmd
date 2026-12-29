@@ -1,0 +1,379 @@
+---
+title: "Module 14: Sufficiency and the Factorization Theorem"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w4d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 14 - Sufficiency and Factorization
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Explain what it means for a statistic to be sufficient for a parameter.
+2.  Use the factorization theorem to find a sufficient statistic.
+3.  Explain why the sample mean is not sufficient for some models.
+4.  Describe what is lost when only a sufficient statistic is kept.
+
+**Reading:** Devore 7.3, through the factorization theorem and jointly sufficient statistics; [probability bridge](../../readings/probability_bridge.qmd), item 3 (indicators)
+
+**R code for this module:** <a href="code_14_Sufficiency.qmd" download>code_14_Sufficiency.qmd</a>. You need it for the activity.
+
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 07**
+
+Three sites report $2, 0$ and $3$ adverse events, modeled as Poisson$(\mu)$. Write the likelihood.
+
+::: fragment
+$$L(\mu) = \frac{\mu^2 e^{-\mu}}{2!} \cdot \frac{\mu^0 e^{-\mu}}{0!} \cdot \frac{\mu^3 e^{-\mu}}{3!} = \frac{\mu^5 e^{-3\mu}}{12}$$
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 09**
+
+Write $\prod_{i=1}^n I(x_i \le \theta)$ as a single indicator.
+
+::: fragment
+$$\prod_{i=1}^n I(x_i \le \theta) = I\big(\max(x_i) \le \theta\big)$$
+Every observation is at most $\theta$ exactly when the largest one is.
+:::
+:::
+::::
+
+## Example: what should each site report?
+
+In a multicenter trial, eight sites count serious adverse events each month. The coordinating center wants to estimate $\mu$, the mean number of events per site per month, with a Poisson model.
+
+| Site | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Total |
+|:-----------|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:------:|
+| Events | 2 | 0 | 3 | 1 | 4 | 2 | 1 | 3 | **16** |
+
+. . .
+
+Suppose the center receives only the total, 16 events from 8 sites. **Has it lost any information about** $\mu$**?**
+
+. . .
+
+Summarizing data always discards something. **Sufficiency** tells us when what we discard is irrelevant for the parameter we want to estimate.
+
+## Two datasets with the same total {.nostretch}
+
+```{r}
+#| label: plot-same-total
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.6
+#| fig-align: center
+sites_a <- c(2, 0, 3, 1, 4, 2, 1, 3)   # total 16
+sites_b <- c(2, 2, 2, 2, 2, 2, 2, 2)   # total 16
+loglik <- function(mu, x) sum(dpois(x, mu, log = TRUE))
+
+expand_grid(mu = seq(0.8, 4, by = 0.01), data = c("Sites as reported", "Two events at every site")) |>
+  mutate(ll = map2_dbl(mu, data, \(m, d) loglik(m, if (d == "Sites as reported") sites_a else sites_b))) |>
+  group_by(data) |> mutate(`Minus its maximum` = ll - max(ll)) |> ungroup() |>
+  rename(`Log-likelihood` = ll) |>
+  pivot_longer(c(`Log-likelihood`, `Minus its maximum`)) |>
+  ggplot(aes(x = mu, y = value, color = data, linetype = data)) +
+  geom_line(linewidth = 1.6) +
+  facet_wrap(~ name, scales = "free_y") +
+  scale_color_manual(values = c("#1626C9", "#D0101A")) +
+  labs(x = expression(mu), y = NULL, color = NULL, linetype = NULL) +
+  theme(legend.position = "top", strip.text = element_text(size = 20))
+```
+
+The two curves differ by a constant (left). Once each is shifted by its maximum, they are the same curve (right), with the same MLE and the same curvature. For estimating $\mu$ with a Poisson model, the two datasets are equivalent.
+
+## Sufficient statistics
+
+::: callout-important
+## Definition (Devore 7.3)
+
+A statistic $T = t(X_1, \ldots, X_n)$ is **sufficient** for $\theta$ if the conditional distribution of $X_1, \ldots, X_n$ given $T = t$ does not depend on $\theta$, for every possible value $t$.
+:::
+
+. . .
+
+In other words: once we know $T$, the remaining details of the sample have the same distribution whatever $\theta$ is. They can't tell us anything more about $\theta$.
+
+. . .
+
+**For the eight sites,** the claim is that once we know there were 16 events in total, the way they were divided among the sites does not depend on $\mu$. We can check this in a smaller example.
+
+## Checking the definition: 4 events at 3 sites (Devore Example 7.25)
+
+Three sites, $X_i \sim \text{Poisson}(\mu)$, and the total is $T = 4$. Then $T \sim \text{Poisson}(3\mu)$. What is the probability that the counts were $(2, 1, 1)$?
+
+. . .
+
+$$P(2, 1, 1 \mid T = 4) = \frac{\dfrac{\mu^2 e^{-\mu}}{2!} \cdot \dfrac{\mu e^{-\mu}}{1!} \cdot \dfrac{\mu e^{-\mu}}{1!}}{\dfrac{(3\mu)^4 e^{-3\mu}}{4!}} = \frac{\mu^4 e^{-3\mu}/2}{81\,\mu^4 e^{-3\mu}/24} = \frac{12}{81} = \frac{4}{27} = 0.148$$
+
+. . .
+
+Everything that involves $\mu$ cancels. A simulation with two different rates gives about the same answer:
+
+```{r}
+#| label: sim-conditional
+map(c(1, 3), \(mu) {
+  tibble(x1 = rpois(4e5, mu), x2 = rpois(4e5, mu), x3 = rpois(4e5, mu)) |>
+    filter(x1 + x2 + x3 == 4) |>
+    summarise(mu = mu, studies = n(), prob_211 = mean(x1 == 2 & x2 == 1 & x3 == 1))
+}) |> list_rbind()
+```
+
+. . .
+
+Given the total, it is as if each of the 4 events had been assigned to one of the 3 sites at random.
+
+## The factorization theorem
+
+Using the definition directly is slow, and it requires a guess for $T$. The next result finds $T$ from the likelihood.
+
+::: callout-important
+## Neyman factorization theorem (Devore 7.3)
+
+$T = t(X_1, \ldots, X_n)$ is sufficient for $\theta$ if and only if the joint pmf or pdf can be written as
+$$f(x_1, \ldots, x_n; \theta) = g\big(t(x_1, \ldots, x_n);\ \theta\big) \cdot h(x_1, \ldots, x_n)$$
+where $g$ involves the data only through $t$, and $h$ does not involve $\theta$.
+:::
+
+. . .
+
+**To use it:**
+
+1.  Write the joint density, including indicators if the range depends on $\theta$.
+2.  Collect everything that involves $\theta$ into one factor. The rest is $h$, which can be equal to 1.
+3.  Find the function of the data that appears together with $\theta$. That is $T$.
+
+. . .
+
+Devore proves the discrete case. We will use the theorem without a proof.
+
+## Examples: Poisson and Bernoulli
+
+**Poisson** (Devore Example 7.26)
+$$\prod_{i=1}^n \frac{\mu^{x_i} e^{-\mu}}{x_i!} = \underbrace{\mu^{\sum x_i}\, e^{-n\mu}}_{g\left(\sum x_i;\ \mu\right)} \cdot \underbrace{\frac{1}{\prod x_i!}}_{h(x_1, \ldots, x_n)}$$
+
+$T = \sum X_i$ is sufficient for $\mu$. The coordinating center needs only the total number of events and the number of sites.
+
+. . .
+
+**Bernoulli**
+$$\prod_{i=1}^n p^{x_i}(1 - p)^{1 - x_i} = \underbrace{p^{\sum x_i}(1 - p)^{n - \sum x_i}}_{g\left(\sum x_i;\ p\right)} \cdot \underbrace{1}_{h}$$
+
+$T = \sum X_i$ is sufficient for $p$. For the antiemetic trial in Module 08, "14 of 20 patients responded" contains all the information about $p$. The order of the responses adds nothing, if the patients are independent with the same $p$.
+
+## Two parameters: the Normal model (Devore Example 7.29)
+
+Expand the square in the exponent:
+$$\prod_{i=1}^n \frac{1}{\sqrt{2\pi}\,\sigma}\, e^{-(x_i - \mu)^2/(2\sigma^2)} = \left(\frac{1}{\sqrt{2\pi}\,\sigma}\right)^n \exp\left\{-\frac{1}{2\sigma^2}\left(\sum x_i^2 - 2\mu\sum x_i + n\mu^2\right)\right\}$$
+
+. . .
+
+The data appear only in $\sum x_i$ and $\sum x_i^2$. These two statistics are **jointly sufficient** for $(\mu, \sigma)$.
+
+. . .
+
+From $\sum x_i$ and $\sum x_i^2$ we can calculate $\bar{x}$ and $s$, and the reverse. So $(\bar{X}, S)$ is also jointly sufficient.
+
+. . .
+
+This is a reason to report $n$, the mean and the SD for each group in a paper. If the data are Normal, a reader can use them to calculate confidence intervals and t-tests without the individual values.
+
+## A model where the sum is not sufficient (Devore Example 7.27)
+
+::: callout-tip
+## Toolkit: Indicator
+$I(A)$ equals 1 when the statement $A$ is true and 0 when it is false. A product of indicators is 1 only if every one of them is 1.
+:::
+
+For the Uniform$(0, \theta)$ model of reaction times,
+$$\prod_{i=1}^n \frac{1}{\theta}\, I(0 \le x_i \le \theta) = \underbrace{\frac{1}{\theta^n}\, I\big(\max(x_i) \le \theta\big)}_{g\left(\max(x_i);\ \theta\right)} \cdot \underbrace{I\big(\min(x_i) \ge 0\big)}_{h(x_1, \ldots, x_n)}$$
+
+. . .
+
+$T = \max(X_i)$ is sufficient for $\theta$. Once we know the longest reaction time, the other values don't tell us anything more about $\theta$.
+
+. . .
+
+The sum does not appear with $\theta$ at all.
+
+## Same mean, different likelihoods {.nostretch}
+
+```{r}
+#| label: plot-uniform-same-mean
+#| code-fold: true
+#| fig-width: 13
+#| fig-height: 4.8
+#| fig-align: center
+react_1 <- c(4.2, 1.7, 2.4, 3.9, 1.3)   # Module 03; mean 2.7
+react_2 <- c(2.5, 2.9, 2.6, 2.8, 2.7)   # mean 2.7
+lik_unif <- function(theta, x) if_else(theta >= max(x), theta^(-length(x)), 0)
+
+expand_grid(theta = seq(2, 8, by = 0.005), sample = c("Maximum 4.2", "Maximum 2.9")) |>
+  mutate(lik = map2_dbl(theta, sample, \(t, s) lik_unif(t, if (s == "Maximum 4.2") react_1 else react_2))) |>
+  group_by(sample) |> mutate(lik = lik / max(lik)) |>
+  ggplot(aes(x = theta, y = lik, color = sample, linetype = sample)) +
+  geom_line(linewidth = 1.5) +
+  scale_color_manual(values = c("#D0101A", "#1626C9")) +
+  labs(x = expression(theta), y = "Likelihood / its maximum", color = NULL, linetype = NULL)
+```
+
+Both samples have $n = 5$ and a mean of 2.7 seconds, but their likelihoods are different. The mean is not sufficient for this model, and an estimator based on it, such as $2\bar{X}$, leaves out information. That is why $2\bar{X}$ had a larger standard error than the corrected maximum in Module 04.
+
+## Facts about sufficient statistics
+
+| Model | Sufficient statistic |
+|:-----------------------------------------|:-----------------------------------------|
+| Bernoulli$(p)$, Poisson$(\mu)$ | $\sum X_i$ |
+| Normal$(\mu, \sigma)$, $\sigma$ known | $\sum X_i$ |
+| Normal$(\mu, \sigma)$, both unknown | $\big(\sum X_i,\ \sum X_i^2\big)$ |
+| Uniform$(0, \theta)$ | $\max(X_i)$ |
+
+. . .
+
+-   **It is not unique.** A one-to-one function of a sufficient statistic is also sufficient. $\bar{X}$ and $\sum X_i$ carry the same information when $n$ is known.
+-   **The full dataset is always sufficient,** but it does not reduce anything. A sufficient statistic that reduces the data as much as possible is called **minimal sufficient**. The statistics in the table are minimal.
+-   **It depends on the model.** The same data can have a different sufficient statistic under a different model.
+
+## The MLE and sufficiency
+
+If $T$ is sufficient, the likelihood is $L(\theta) = g(T; \theta)\, h(x_1, \ldots, x_n)$. The factor $h$ does not involve $\theta$, so it has no effect on where the maximum is.
+
+. . .
+
+**The MLE depends on the data only through a sufficient statistic.** For example, $\hat{\mu} = \sum X_i/n$ for the Poisson and $\hat{\theta} = \max(X_i)$ for the Uniform.
+
+. . .
+
+Method of moments estimators don't always have this property. For the Uniform model, $2\bar{X}$ uses the sum, which is not sufficient.
+
+. . .
+
+In Module 15 we will see that an unbiased estimator that is not based on a sufficient statistic can be improved by using one (the Rao-Blackwell theorem).
+
+## Sufficient for the parameter, if the model is right
+
+Three possible reports from the eight sites. All have 16 events in total, so all give the same likelihood for $\mu$ and the same MLE, $\hat{\mu} = 2$.
+
+| Site | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Total | Sample variance |
+|:-------------------|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:----------:|
+| As reported | 2 | 0 | 3 | 1 | 4 | 2 | 1 | 3 | 16 | 1.7 |
+| All the same | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 16 | 0 |
+| One site | 0 | 0 | 0 | 16 | 0 | 0 | 0 | 0 | 16 | 32 |
+
+. . .
+
+In the last row something is clearly wrong at site 4. A Poisson model with one rate for all sites does not fit, and the total can't show it.
+
+. . .
+
+A sufficient statistic keeps the information about the parameter, **assuming that the model is correct**. We need the individual values to check the model. A coordinating center should therefore ask for the counts by site.
+
+## Activity: find the sufficient statistic {.activity background-color="#E4D422"}
+
+::: act-box
+| Group | Model |
+|:-----:|:---------------------------------------------------------------------------------------------------|
+| **A** | Months to readmission: $f(x; \lambda) = \lambda e^{-\lambda x}$, $x \ge 0$ (Devore Exercise 7.40) |
+| **B** | Hospital costs above a \$2,000 deductible, in thousands (Pareto): $f(x; \alpha) = \dfrac{\alpha\, 2^\alpha}{x^{\alpha + 1}}$, $x \ge 2$ |
+| **C** | Measurement error of a lab instrument: Normal with mean 0, $f(x; \sigma) = \dfrac{1}{\sqrt{2\pi}\,\sigma}\, e^{-x^2/(2\sigma^2)}$ |
+
+**In your group:**
+
+1.  Write the joint density of $x_1, \ldots, x_n$. Factor it, and identify $g$, $h$ and a sufficient statistic $T$.
+2.  Is $\bar{X}$ also sufficient for your model? Explain how you know.
+3.  Your R file has a small dataset. Make up a second dataset of the same size with the same value of $T$, and plot both log-likelihoods. What do you see?
+
+**17 minutes:** 11 to work, then 6 to report. Each group presents its factorization and its answer to question 2.
+:::
+
+## Factorization for your model {.workspace}
+
+## If time: summary data in a meta-analysis
+
+A systematic review has a table with $n$, the mean and the SD of the outcome in each arm of 12 published trials. The authors don't have the patient data.
+
+. . .
+
+If the outcome is Normal in each arm, $(\bar{x}, s)$ is jointly sufficient for that arm's $\mu$ and $\sigma$. The table contains everything the patient data could say about the mean differences.
+
+. . .
+
+**What can the authors not do with the table?**
+
+::: fragment
+-   Check whether the outcome is Normal, or find data errors.
+-   Adjust for baseline covariates, or look at subgroups.
+-   Analyze a different parameter, such as the proportion of patients above a clinical cutoff, without relying on the Normal model.
+:::
+
+::: fragment
+These are the main reasons for individual patient data meta-analysis.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   A **sufficient** statistic contains all the information in the sample about $\theta$. Given its value, the rest of the data do not depend on $\theta$.
+-   **Factorization theorem:** write the joint density as $g(T; \theta)\, h(x_1, \ldots, x_n)$. $T$ is the part of the data that appears with $\theta$.
+-   $\sum X_i$ is sufficient for many models, but not for all. For Uniform$(0, \theta)$ it is $\max(X_i)$.
+-   The MLE depends on the data only through a sufficient statistic.
+-   Sufficiency assumes the model is correct. Keep the individual data to check it.
+
+**Next:** Module 15, exponential families and the Rao-Blackwell theorem.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 4 (due `r library(here); source(here('class_dates.R')); format(hw4, '%a %b %d')`) uses this module for:
+
+-   Problem 3: sufficient statistics for a geometric model and for a Uniform distribution on $(\theta, 2\theta)$ (Devore Exercise 7.45), and what is lost when a site reports only part of its data
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.3 (definition of sufficiency; Examples 7.25, 7.26, 7.27 and 7.29; factorization theorem; Exercises 7.40 and 7.45).
+-   [Probability bridge](../../readings/probability_bridge.qmd) handout.
+-   2026 BSTA 551 Lesson 5 slides (source for part of this module). The multicenter trial is a made-up example.
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/14_Sufficiency/14_Sufficiency.html lessons/14_Sufficiency/14_Sufficiency.pdf
+```

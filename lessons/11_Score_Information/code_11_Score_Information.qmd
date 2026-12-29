@@ -1,0 +1,99 @@
+---
+title: "Module 11: The Score and Fisher Information"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Curvature of the log-likelihood
+
+```{r}
+xbar <- 2
+expand_grid(n = c(10, 50, 200), lambda = seq(1, 3.3, by = 0.005)) |>
+  mutate(rel_loglik = n * (xbar * log(lambda) - lambda) - n * (xbar * log(xbar) - xbar),
+         n = factor(n)) |>
+  ggplot(aes(x = lambda, y = rel_loglik, color = n)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = -2, linetype = "dashed") +
+  coord_cartesian(ylim = c(-8, 0)) +
+  labs(y = "Log-likelihood minus its maximum")
+```
+
+**Try it:** add a study with 1,000 patient-months.
+
+## The score is a random variable
+
+```{r}
+# score for n Poisson observations with total `total`, evaluated at lambda
+score <- function(total, n, lambda) total / lambda - n
+
+totals <- replicate(5000, sum(rpois(10, lambda = 2)))   # the true rate is 2
+
+c(mean_at_2 = mean(score(totals, 10, 2)),
+  mean_at_3 = mean(score(totals, 10, 3)),
+  var_at_2  = var(score(totals, 10, 2)))
+```
+
+The variance of the score at the true value should be close to $nI(\lambda) = 10/2 = 5$.
+
+**Try it:** evaluate the score at a rate that is too small, such as 1.5. Is its mean positive or negative?
+
+## Planning the safety study
+
+```{r}
+rates <- replicate(10000, mean(rpois(50, lambda = 2)))
+c(simulated_se = sd(rates), formula = sqrt(2 / 50))
+```
+
+**Try it:** change the true rate to 3. How many patient-months do you need to bring the standard error back to 0.2?
+
+## Observed information from `optim()`
+
+```{r}
+recovery <- c(4.2, 6.8, 5.1, 8.3, 7.2, 4.9, 6.1, 9.5, 5.7, 7.8, 6.4, 8.1, 5.3,
+              7.5, 6.9, 4.5, 8.7, 5.9, 7.1, 6.2, 9.2, 5.5, 7.4, 6.6, 8.4)
+nll_gamma <- function(par, x) -sum(dgamma(x, shape = par[1], rate = par[2], log = TRUE))
+
+# hessian = TRUE returns the matrix of second derivatives at the minimum
+fit <- optim(c(22, 3), nll_gamma, x = recovery, hessian = TRUE)
+sqrt(diag(solve(fit$hessian)))
+
+MASS::fitdistr(recovery, "gamma")
+```
+
+## Activity: check your information by simulation
+
+After you have a formula for $I(\theta)$, you can check it here. Replace the `NA`s with the score for **one** observation from your model, and with your formula.
+
+```{r}
+# Group A: Exponential with rate 0.1 per month
+x_A <- rexp(1e5, rate = 0.1);  theta_A <- 0.1
+
+# Group B: Geometric with p = 0.4. rgeom() counts failures, so add 1 to count transfers
+x_B <- rgeom(1e5, prob = 0.4) + 1;  theta_B <- 0.4
+
+# Group C: Normal with mean 95 and known SD 10
+x_C <- rnorm(1e5, mean = 95, sd = 10);  theta_C <- 95
+
+x <- x_A            # change these two lines to your group
+theta <- theta_A
+
+my_score <- function(x, theta) rep(NA_real_, length(x))
+my_info  <- function(theta) NA_real_
+
+c(mean_score = mean(my_score(x, theta)),       # should be close to 0
+  var_score  = var(my_score(x, theta)),        # should be close to the next number
+  my_info    = my_info(theta))
+```

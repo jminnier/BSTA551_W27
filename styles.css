@@ -1,0 +1,214 @@
+/* Additional custom styles */
+
+/* =============================================================================
+   TITLE/HEADER ALIGNMENT - Remove indentation, align with body
+   ============================================================================= */
+
+/* Remove Quarto's default title indentation */
+.quarto-title {
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.quarto-title-block {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#title-block-header {
+  padding: 0 !important;
+  margin: 0 0 1.5rem 0 !important;
+}
+
+#title-block-header.quarto-title-block.default {
+  padding: 0 !important;
+  margin: 0 0 1.5rem 0 !important;
+}
+
+/* Ensure h1 title has no left margin/padding */
+h1.title, 
+.quarto-title h1,
+#title-block-header h1 {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* Remove any container indentation */
+.quarto-title-meta-container {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+
+/* Make sure the navbar title link works like Jekyll */
+.navbar-title {
+  font-weight: 300 !important;
+}
+
+/* Home page specific styling */
+.home-intro {
+  overflow: hidden;
+}
+
+/* Footer styling consistency */
+footer.footer {
+  margin-top: 3rem;
+}
+
+/* External link indicator - optional */
+a[href^="http"]:not([href*="jessicaminnier.com"]):after {
+  /* content: " ↗"; */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .profile-image {
+    max-width: 150px;
+  }
+  
+  h1.title {
+    font-size: 1.75rem;
+  }
+}
+
+/* Publication list styling */
+.pub-title {
+  font-weight: 500;
+}
+
+.pub-authors {
+  color: #666;
+}
+
+.pub-venue {
+  font-style: italic;
+}
+
+/* Teaching page styling */
+.course-title {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.course-info {
+  margin-bottom: 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid #428bca;
+}
+
+
+/* Global Card Grid Layouts */
+.skill-cards,
+.talk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Shared Card Style */
+.card {
+  background: #f9f9f9;
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.card:hover {
+  transform: scale(1.03);
+  background-color: #f0f8ff;
+}
+
+/* Specific to talks: slightly smaller shadow, no image */
+.talk-grid .card {
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+/* Optional: bold title line */
+.card strong {
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.workshop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.workshop-item {
+  text-align: center;
+}
+
+.workshop-item img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease;
+}
+
+.workshop-item img:hover {
+  transform: scale(1.10);
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+.book-card {
+  background: #f9f9f9;
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition: transform 0.2s ease;
+  text-align: center;
+}
+
+.book-card:hover {
+  transform: scale(1.03);
+  background-color: #f0f8ff;
+}
+
+.book-cover {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 0 6px rgba(0,0,0,0.1);
+  margin-bottom: 0.75rem;
+}
+
+.book-text {
+  text-align: left;
+}
+
+.about-photo {
+  float: left;
+  width: 300px;
+  margin: 0 1.5rem 1rem 0;
+  border-radius: 10px;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
+}
+
+.two-col {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+}
+.two-col > div {
+  flex: 1 1 47%;
+  min-width: 360px;
+}
+img.rounded {
+  border-radius: 80%;
+  max-width: 100%;
+  height: auto;
+}

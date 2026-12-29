@@ -1,0 +1,485 @@
+---
+title: "Module 07: Likelihood and Log-Likelihood"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w2d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 07 - Likelihood
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 20))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Write the likelihood function for iid data.
+2.  Explain the difference between a probability and a likelihood.
+3.  Simplify a log-likelihood with the rules for logs.
+4.  Find the value that maximizes a likelihood from a graph, a grid search and `optimize()`.
+5.  Differentiate a simple log-likelihood and interpret the derivative.
+
+**Reading:** Devore 7.2 (Maximum Likelihood Estimation); [calculus toolkit](../../readings/calculus_toolkit.qmd)
+
+**R code for this module:** <a href="code_07_Likelihood.qmd" download>code_07_Likelihood.qmd</a>. You need it for the activity.
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From BSTA 550**
+
+Five urgent care waits, in minutes: 4, 12, 7, 15, 9. The model is Exponential$(\lambda)$. Which value fits these waits best: $\lambda = 0.05$, $0.1$ or $0.3$?
+
+::: fragment
+$\lambda = 0.1$, a mean wait of 10 minutes. The data average 9.4 minutes. With $\lambda = 0.3$ the mean wait would be 3.3 minutes, and every wait we saw was longer than that.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 06**
+
+What is the method of moments estimate of $\lambda$ for these waits?
+
+::: fragment
+$$\tilde{\lambda} = \frac{1}{\bar{x}} = \frac{1}{9.4} = 0.106 \text{ per minute}$$
+:::
+:::
+::::
+
+## Which values of $p$ could have produced these data?
+
+A new antiemetic relieved nausea in 14 of 20 chemotherapy patients. Let $p$ be the probability of relief.
+
+. . .
+
+The method of moments estimate is $\bar{x} = 0.70$. The clinical team might also ask:
+
+-   The standard drug works for 50% of patients. Could the new drug be no better than that?
+-   Could the true value be as high as 90%?
+
+. . .
+
+To answer these we compare all possible values of $p$ by how probable each one makes the observed result, 14 out of 20. The **likelihood function** does this.
+
+. . .
+
+Logistic regression, Cox models and mixed models are all fitted by maximizing a likelihood or a close relative of one. The log-likelihood, AIC and likelihood ratio tests in software output are based on it.
+
+## Probability and likelihood {.nostretch}
+
+```{r}
+#| label: plot-prob-vs-lik
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 3.9
+#| out-width: "100%"
+prob <- tibble(value = 0:20, height = dbinom(0:20, size = 20, prob = 0.5),
+               panel = "Probability: p fixed at 0.5, data vary")
+lik  <- tibble(value = seq(0, 1, by = 0.002), height = dbinom(14, size = 20, prob = value),
+               panel = "Likelihood: data fixed at 14, p varies")
+
+ggplot(prob, aes(x = value, y = height)) +
+  geom_col(fill = "#5F84EF") +
+  geom_col(data = filter(prob, value == 14), fill = "#D0101A") +
+  geom_line(data = lik, color = "#1626C9", linewidth = 1.5) +
+  geom_point(data = tibble(value = 0.5, height = dbinom(14, 20, 0.5), panel = lik$panel[1]),
+             color = "#D0101A", size = 5) +
+  facet_wrap(~ fct_rev(panel), scales = "free") +
+  labs(x = "Number relieved (left) or value of p (right)", y = NULL) +
+  theme(strip.text = element_text(size = 21))
+```
+
+The red bar and the red point are the same number: $P(X = 14)$ when $p = 0.5$.
+
+| | Probability | Likelihood |
+|:-------------|:------------------------------------|:------------------------------------|
+| Fixed | the parameter | the data |
+| Varies | the data | the parameter |
+| Question | What data should we expect if $p = 0.5$? | Which $p$ explains the data we got? |
+
+## The likelihood function
+
+::: callout-important
+## Definition (Devore 7.2)
+
+The **likelihood function** is the joint pmf or pdf of the sample, with the observed data plugged in, viewed as a function of the parameter. For iid data,
+$$L(\theta) = f(x_1; \theta) \cdot f(x_2; \theta) \cdots f(x_n; \theta) = \prod_{i=1}^n f(x_i; \theta)$$
+:::
+
+. . .
+
+We multiply because the observations are independent. We use the same $f$ and the same $\theta$ each time because they are identically distributed.
+
+. . .
+
+**For the antiemetic,** each patient is Bernoulli$(p)$. Each success contributes $p$ and each failure contributes $1 - p$:
+
+$$L(p) = p^{14}(1 - p)^{6}$$
+
+. . .
+
+The binomial version has an extra factor $\binom{20}{14}$. It doesn't contain $p$, so it changes the height of the curve but not its shape. We can drop any factor that doesn't contain the parameter.
+
+## Comparing values of $p$
+
+A single likelihood value is hard to interpret, so we compare values using ratios.
+
+| $p$ | $L(p) = p^{14}(1-p)^6$ | $L(0.7)/L(p)$ |
+|:--------|:------------------------------|:-------------------|
+| $0.5$ | $9.5 \times 10^{-7}$ | $5.2$ |
+| $0.7$ | $49.4 \times 10^{-7}$ | $1$ |
+| $0.9$ | $2.3 \times 10^{-7}$ | $21.6$ |
+
+. . .
+
+-   The data are about 5 times as probable if $p = 0.7$ as if $p = 0.5$. This is modest evidence that the new drug is better.
+-   They are about 22 times as probable if $p = 0.7$ as if $p = 0.9$.
+
+. . .
+
+::: callout-warning
+## The likelihood isn't a probability distribution for $p$
+
+$L(p)$ is the probability of the **data** for a given $p$. It isn't the probability that $p$ takes that value, and the area under $L$ isn't 1. A statement such as "there is a 70% chance that $p$ is near 0.7" requires a Bayesian analysis with a prior distribution (Module 35).
+:::
+
+## Why we take logs
+
+**Reason 1: products of many small numbers.** Here are 2,000 patients with the same true relief rate.
+
+```{r}
+#| label: underflow
+relief_2000 <- rbinom(2000, size = 1, prob = 0.7)
+prod(dbinom(relief_2000, size = 1, prob = 0.7))              # likelihood
+sum(dbinom(relief_2000, size = 1, prob = 0.7, log = TRUE))   # log-likelihood
+```
+
+. . .
+
+The likelihood is positive but smaller than the smallest number R can store, so R returns 0. The log-likelihood avoids this.
+
+. . .
+
+**Reason 2: calculus.** It is much easier to differentiate a sum than a product.
+
+. . .
+
+::: callout-important
+## Definition
+
+The **log-likelihood** is $\ell(\theta) = \log L(\theta) = \displaystyle\sum_{i=1}^n \log f(x_i; \theta)$, using the natural log.
+:::
+
+The log is an increasing function, so whichever $\theta$ gives the largest $L$ also gives the largest $\ell$.
+
+## Rules for logs
+
+:::: columns
+::: {.column width="48%"}
+::: callout-tip
+## Toolkit: Log of a product
+
+$\log(ab) = \log a + \log b$, so $\log \prod_{i} a_i = \sum_i \log a_i$
+:::
+
+::: callout-tip
+## Toolkit: Log of a power
+
+$\log(a^k) = k \log a$
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+::: callout-tip
+## Toolkit: Log and exp undo each other
+
+$\log(e^a) = a$ and $e^{\log a} = a$
+:::
+
+::: callout-tip
+## Toolkit: Product of exponentials
+
+$\prod_i e^{a_i} = e^{\sum_i a_i}$
+:::
+:::
+::::
+
+. . .
+
+**The antiemetic.** Which rules do we use?
+$$\ell(p) = \log\big[p^{14}(1-p)^6\big] = 14 \log p + 6 \log(1 - p)$$
+
+::: fragment
+Log of a product, then log of a power, twice.
+:::
+
+. . .
+
+**A common mistake:** $\log(1 - p)$ is **not** $\log 1 - \log p$. There is no rule for the log of a sum or a difference.
+
+## Example: urgent care waits
+
+Exponential$(\lambda)$: $f(x; \lambda) = \lambda e^{-\lambda x}$. The data are 4, 12, 7, 15, 9, with sum 47.
+
+**Likelihood**
+
+::: fragment
+$$L(\lambda) = \prod_{i=1}^5 \lambda e^{-\lambda x_i} = \lambda^5 \, e^{-\lambda \sum x_i} = \lambda^5 e^{-47\lambda}$$
+:::
+
+**Log-likelihood**
+
+::: fragment
+$$\ell(\lambda) = \log(\lambda^5) + \log(e^{-47\lambda}) = 5\log\lambda - 47\lambda$$
+:::
+
+::: fragment
+**In general,** for $n$ observations:
+$$\ell(\lambda) = n \log\lambda - \lambda \sum_{i=1}^n x_i$$
+
+The data enter only through $n$ and $\sum x_i$. For this model, two clinics with the same number of patients and the same total wait have the same likelihood, whatever the individual waits were. We will return to this in Module 14 (sufficiency).
+:::
+
+## Finding the maximum: try many values {.nostretch}
+
+A **grid search** evaluates the log-likelihood at many values and keeps the largest.
+
+:::: columns
+::: {.column width="50%"}
+```{r}
+#| label: grid-search
+waits <- c(4, 12, 7, 15, 9)
+
+loglik <- function(l)
+  sum(dexp(waits, rate = l, log = TRUE))
+
+grid <- tibble(
+  lambda = seq(0.01, 0.40, by = 0.001),
+  loglik = map_dbl(lambda, loglik))
+
+slice_max(grid, loglik)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| label: plot-grid
+#| code-fold: true
+#| fig-width: 8
+#| fig-height: 5
+#| out-width: "100%"
+ggplot(grid, aes(x = lambda, y = loglik)) +
+  geom_line(color = "#1626C9", linewidth = 1.5) +
+  geom_vline(xintercept = 0.106, color = "#D0101A", linetype = "dashed", linewidth = 1) +
+  labs(x = expression(lambda ~ "(per minute)"), y = expression("\u2113"(lambda)))
+```
+:::
+::::
+
+The largest value is at $\lambda = 0.106$. The curve drops quickly on the left and slowly on the right, so these data are less compatible with values of $\lambda$ well below the maximum than with values the same distance above it.
+
+## Finding the maximum: `optimize()`
+
+```{r}
+#| label: optimize-waits
+loglik <- function(lambda) sum(dexp(waits, rate = lambda, log = TRUE))
+optimize(loglik, interval = c(0.001, 1), maximum = TRUE)
+```
+
+. . .
+
+`$maximum` is the value of $\lambda$ and `$objective` is the height of the curve there.
+
+. . .
+
+::: callout-warning
+## Check your `optimize()` call
+
+1.  `maximum = TRUE`. The default is to find a **minimum**.
+2.  `log = TRUE` inside the density function, and `sum()` rather than `prod()`.
+3.  The interval must contain the answer. If the result is at one end of your interval, make the interval wider.
+:::
+
+. . .
+
+The estimate, 0.106, equals the method of moments estimate from the warm-up. The two methods agree for some models but not for all.
+
+## What the slope tells us {.nostretch}
+
+```{r}
+#| label: plot-tangents
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 5
+#| out-width: "100%"
+ell   <- function(l) 5 * log(l) - 47 * l
+slope <- function(l) 5 / l - 47
+
+tangents <- tibble(at = c(0.05, 5 / 47, 0.25)) |>
+  mutate(x = at - 0.02, xend = at + 0.02,
+         y = ell(at) - 0.02 * slope(at), yend = ell(at) + 0.02 * slope(at),
+         label = paste("slope", round(slope(at))))
+
+ggplot(tibble(l = seq(0.02, 0.35, by = 0.001)), aes(x = l, y = ell(l))) +
+  geom_line(color = "#1626C9", linewidth = 1.5) +
+  geom_segment(data = tangents, aes(x = x, xend = xend, y = y, yend = yend),
+               color = "#D0101A", linewidth = 2) +
+  geom_text(data = tangents, aes(x = at + c(0.012, -0.008, 0.012), y = ell(at) + c(-0.6, -0.8, 0.7), label = label),
+            color = "#D0101A", size = 7, hjust = 0) +
+  labs(x = expression(lambda), y = expression("\u2113"(lambda)))
+```
+
+The **derivative** $\ell'(\lambda)$ is the slope of the curve at $\lambda$.
+
+-   Positive slope: a larger $\lambda$ fits better. Negative slope: a smaller $\lambda$ fits better.
+-   At the top the slope is **zero**. With a formula for the slope, we can solve for the maximum directly.
+
+## Rules for derivatives
+
+:::: columns
+::: {.column width="48%"}
+::: callout-tip
+## Toolkit: Sum rule
+
+$\frac{d}{d\theta} \sum_i g_i(\theta) = \sum_i g_i'(\theta)$
+:::
+
+::: callout-tip
+## Toolkit: Constant multiple
+
+$\frac{d}{d\theta}\, c\, g(\theta) = c\, g'(\theta)$
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+::: callout-tip
+## Toolkit: Derivative of log
+
+$\frac{d}{d\theta} \log \theta = \frac{1}{\theta}$
+:::
+
+::: callout-tip
+## Toolkit: Power rule
+
+$\frac{d}{d\theta}\, \theta^k = k\, \theta^{k-1}$ (any real $k$)
+:::
+:::
+::::
+
+**The waits:** $\;\ell(\lambda) = 5\log\lambda - 47\lambda$
+
+::: fragment
+$$\ell'(\lambda) = \frac{5}{\lambda} - 47, \qquad\qquad \frac{5}{\lambda} - 47 = 0 \;\Rightarrow\; \lambda = \frac{5}{47} = 0.106$$
+:::
+
+. . .
+
+**Your turn (2 minutes).** Differentiate with respect to $\theta$:
+
+**(a)** $\;12\log\theta - 4\theta$ $\qquad\qquad$ **(b)** $\;-8\log\theta - 20\,\theta^{-1}$
+
+::: fragment
+**(a)** $12/\theta - 4$, which is zero at $\theta = 3$. $\qquad$ **(b)** $-8/\theta + 20/\theta^2$, which is zero at $\theta = 2.5$.
+:::
+
+## Activity: where is the peak? {.activity background-color="#E4D422"}
+
+::: act-box
+-   **Group A, severe reactions:** 0 of 10 patients had one. Bernoulli$(p)$
+-   **Group B, fasting glucose (mg/dL):** 92, 98, 110. Normal$(\mu, \sigma = 10)$, with $\sigma$ known
+-   **Group C, falls per month on a ward:** 3, 0, 2, 5. Poisson$(\lambda)$
+
+**In your group:**
+
+1.  *Predict.* Sketch the likelihood on the board before you use R. Where is the peak? Is the curve symmetric?
+2.  Plot it in R and find the maximum with `optimize()`. Correct your sketch.
+3.  Find the range of parameter values with a likelihood of at least 1/8 of the maximum. Which values of your parameter are hard to reconcile with the data?
+4.  Suppose you had four times as much data with the same average. Predict what happens to the peak and to your range, then check.
+
+**17 minutes:** 11 to work, then 6 to report. Each group shows its sketch next to the plot.
+:::
+
+## Sketches {.workspace}
+
+## If time: combining two studies
+
+A second study of the antiemetic found relief in 30 of 50 patients. The studies are independent, so their likelihoods **multiply** and their log-likelihoods **add**:
+
+$$\ell(p) = \underbrace{14\log p + 6 \log(1-p)}_{\text{study 1}} + \underbrace{30 \log p + 20 \log(1-p)}_{\text{study 2}} = 44 \log p + 26\log(1-p)$$
+
+. . .
+
+This is the log-likelihood of one study with 44 of 70 relieved, and it peaks at $44/70 = 0.63$.
+
+. . .
+
+-   The larger study automatically has more influence.
+-   It assumes that both studies have the **same** $p$. A random-effects meta-analysis relaxes that.
+-   Patients whose outcome is only partly known, such as those still waiting when the study ended, can contribute their own term to the sum. That is how survival analysis handles censoring.
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   The **likelihood** is the joint pmf or pdf with the data fixed, viewed as a function of the parameter.
+-   For iid data it is a product. The **log-likelihood** turns the product into a sum, and has its maximum at the same place.
+-   Compare likelihoods with ratios. The likelihood isn't a probability distribution for the parameter.
+-   Find the maximum with a graph, a grid search or `optimize()`.
+-   The derivative of the log-likelihood is its slope, and it is zero at a smooth peak.
+
+**Next:** Module 08, using the derivative to get a formula for the maximum.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 2 (due `r library(here); source(here('class_dates.R')); format(hw2, '%a %b %d')`) uses this module for:
+
+-   Problem 3: write, plot and maximize a log-likelihood for the proportion of time spent on a test (Devore Exercise 7.27)
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.2 (definition of the likelihood function; Examples 7.16, 7.17; Exercise 7.27).
+-   BSTA 550 Fall 2026, Lesson 18 (urgent care wait times).
+-   [Calculus toolkit](../../readings/calculus_toolkit.qmd) handout.
+-   2026 BSTA 551 Lesson 4 slides (source for this module).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/07_Likelihood/07_Likelihood.html lessons/07_Likelihood/07_Likelihood.pdf
+```

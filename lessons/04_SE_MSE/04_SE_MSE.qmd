@@ -1,0 +1,371 @@
+---
+title: "Module 04: Standard Error and Mean Squared Error"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w1d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 04 - Standard Error and MSE
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 20))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Calculate the standard error of an estimator, and estimate it from data.
+2.  Explain the difference between a standard deviation and a standard error.
+3.  Define mean squared error, and show that it equals variance plus squared bias.
+4.  Compare estimators by MSE.
+5.  Give an example where a biased estimator is the better choice.
+
+**Reading:** Devore 7.1
+
+**R code for this module:** <a href="code_04_SE_MSE.qmd" download>code_04_SE_MSE.qmd</a>. Download it now so you can run it along with me.
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 03**
+
+For Uniform$(0, \theta)$ reaction times we had two unbiased estimators of $\theta$: twice the mean, $2\bar{X}$, and the corrected maximum, $\frac{n+1}{n}\max(X_i)$.
+
+How would you choose between them?
+
+::: fragment
+Both are unbiased, so we prefer the one with the smaller variance, because its estimates are usually closer to $\theta$.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 02 and BSTA 550**
+
+$X \sim \text{Binomial}(n, p)$ has variance $np(1-p)$.
+
+What is $\text{Var}(\hat{p})$, where $\hat{p} = X/n$?
+
+::: fragment
+$$\text{Var}(\hat{p}) = \frac{1}{n^2}\,\text{Var}(X) = \frac{np(1-p)}{n^2} = \frac{p(1-p)}{n}$$
+:::
+:::
+::::
+
+## Bias and spread {.nostretch}
+
+Four estimators of the same drop in blood pressure. The true value is 10 mmHg.
+
+```{r}
+#| label: plot-accuracy-precision
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 5.6
+#| out-width: "100%"
+expand_grid(bias = c(0, 3), sd = c(0.8, 2.5), x = seq(0, 20, by = 0.05)) |>
+  mutate(density = dnorm(x, mean = 10 + bias, sd = sd),
+         bias = if_else(bias == 0, "Unbiased", "Biased by 3"),
+         sd = if_else(sd < 1, "Small spread", "Large spread"),
+         across(c(bias, sd), fct_inorder)) |>
+  ggplot(aes(x = x, y = density)) +
+  geom_area(fill = "#5F84EF", alpha = 0.6) +
+  geom_vline(xintercept = 10, color = "#D0101A", linewidth = 1.2) +
+  facet_grid(bias ~ sd) +
+  labs(x = "Estimated drop (mmHg)", y = NULL, title = "Red: true value") +
+  theme(axis.text.y = element_blank(), strip.text = element_text(size = 20))
+```
+
+The top left is best and the bottom right is worst. **Would you prefer the top right or the bottom left?** Mean squared error gives us one way to compare them.
+
+## Standard error
+
+::: callout-important
+## Definitions (Devore 7.1)
+
+-   The **standard error** of an estimator is its standard deviation: $\;SE(\hat{\theta}) = \sqrt{\text{Var}(\hat{\theta})}$.
+-   If the formula contains unknown parameters, we substitute estimates of them. The result is the **estimated standard error**, $\widehat{SE}(\hat{\theta})$.
+:::
+
+. . .
+
+| Estimator | Standard error | Estimated standard error |
+|:--------------------|:----------------------------|:----------------------------|
+| Mean, $\bar{X}$ | $\dfrac{\sigma}{\sqrt{n}}$ | $\dfrac{s}{\sqrt{n}}$ |
+| Proportion, $\hat{p}$ | $\sqrt{\dfrac{p(1-p)}{n}}$ | $\sqrt{\dfrac{\hat{p}(1-\hat{p})}{n}}$ |
+
+. . .
+
+The standard error describes how far an estimate typically falls from its own mean over repeated studies. It does not include bias.
+
+## Example: two estimated standard errors
+
+**Blood pressure trial (Module 01).** $n = 25$, $\bar{x} = 11.28$ mmHg, $s = 2.64$ mmHg.
+
+::: fragment
+$$\widehat{SE}(\bar{X}) = \frac{2.64}{\sqrt{25}} = 0.53 \text{ mmHg}$$
+:::
+
+::: fragment
+**Vaccine trial (Module 03).** 52 of 80 participants develop antibodies, so $\hat{p} = 0.65$.
+
+$$\widehat{SE}(\hat{p}) = \sqrt{\frac{0.65 \times 0.35}{80}} = 0.053$$
+:::
+
+::: fragment
+::: callout-warning
+## Standard deviation or standard error?
+
+Papers often write "11.3 ± 0.5" without saying which one it is.
+
+-   The **SD** (2.64) describes how much **patients** differ. It does not shrink as $n$ grows.
+-   The **SE** (0.53) describes how much the **estimate** would differ between studies. It shrinks as $n$ grows.
+
+Report the SD to describe a sample. Report the SE, or better a confidence interval, to describe an estimate.
+:::
+:::
+
+## Using the standard error to plan a study
+
+How many participants do we need for the standard error of $\hat{p}$ to be at most 0.04?
+
+::: fragment
+$$\sqrt{\frac{p(1-p)}{n}} \le 0.04 \quad\Longrightarrow\quad n \ge \frac{p(1-p)}{0.04^2}$$
+:::
+
+::: fragment
+The formula depends on $p$, which we don't know before the study. Two common approaches:
+
+| Approach | Value of $p$ | $n$ needed |
+|:------------------------------------|:------------|:-----------------------|
+| Use the pilot estimate | $0.65$ | $0.2275/0.0016 = 142.2$, so **143** |
+| Assume the worst case | $0.50$ | $0.25/0.0016 = 156.25$, so **157** |
+:::
+
+::: fragment
+$p(1-p)$ is largest at $p = 0.5$, so the second sample size is large enough for any $p$.
+:::
+
+## Comparing two unbiased estimators
+
+Back to the Uniform$(0, \theta)$ reaction times. Both estimators are unbiased, so compare variances (Devore Example 7.9 gives the second):
+
+$$\text{Var}(2\bar{X}) = 4 \cdot \frac{\theta^2/12}{n} = \frac{\theta^2}{3n}, \qquad\qquad \text{Var}(\hat{\theta}_u) = \frac{\theta^2}{n(n+2)}$$
+
+. . .
+
+| | $n = 5$ | $n = 50$ |
+|:-----------------------------|:----------------|:-----------------|
+| $SE(2\bar{X})$ | $0.258\,\theta$ | $0.082\,\theta$ |
+| $SE(\hat{\theta}_u)$, corrected maximum | $0.169\,\theta$ | $0.020\,\theta$ |
+
+. . .
+
+With 5 patients the corrected maximum has about two thirds of the standard error. With 50 patients it has about one quarter. To get the same standard error at $n = 50$ from $2\bar{X}$, we would need about 17 times as many patients.
+
+. . .
+
+But the uncorrected maximum $\hat{\theta}_b$ has an even smaller standard error than $\hat{\theta}_u$: $0.141\,\theta$ when $n = 5$. It is also biased, so we need a criterion that combines bias and variance.
+
+## Mean squared error
+
+::: callout-important
+## Definition (Devore 7.1)
+
+The **mean squared error** of an estimator is $\;\text{MSE}(\hat{\theta}) = E\big[(\hat{\theta} - \theta)^2\big]$, the average squared distance from the truth.
+:::
+
+. . .
+
+::: callout-important
+## Result (Devore 7.1)
+
+$$\text{MSE}(\hat{\theta}) = \text{Var}(\hat{\theta}) + \big[\text{Bias}(\hat{\theta})\big]^2$$
+:::
+
+. . .
+
+-   For an unbiased estimator, the MSE is the variance.
+-   Its square root, the **RMSE**, is in the original units: a typical distance from the truth.
+-   MSE compares estimators of the **same** parameter. A smaller MSE is better.
+
+. . .
+
+**The four panels:** the top right has MSE $2.5^2 + 0 = 6.25$. The bottom left has MSE $0.8^2 + 3^2 = 9.64$. By this measure, the unbiased estimator with the larger spread is better.
+
+## Why MSE = variance + bias²
+
+Let $m = E(\hat{\theta})$, so that $\text{Bias} = m - \theta$. We add and subtract $m$ inside the square.
+
+::: fragment
+$$
+\begin{aligned}
+E\big[(\hat{\theta} - \theta)^2\big] &= E\Big[\big((\hat{\theta} - m) + (m - \theta)\big)^2\Big] && \text{add and subtract } m \\[6pt]
+&= E\big[(\hat{\theta} - m)^2\big] + 2(m - \theta)\,E\big[\hat{\theta} - m\big] + (m - \theta)^2 && \text{expand; } m - \theta \text{ is a constant} \\[6pt]
+&= \text{Var}(\hat{\theta}) + 0 + \text{Bias}^2 && E[\hat{\theta} - m] = m - m = 0
+\end{aligned}
+$$
+:::
+
+::: fragment
+The same step, adding and subtracting a mean, is used to partition sums of squares in ANOVA and regression. You will see it again in Module 17 and in BSTA 512.
+:::
+
+## MSE for the longest reaction time (Devore Example 7.9)
+
+With $n = 5$ patients, everything is a multiple of $\theta^2$:
+
+| Estimator | Bias² | Variance | MSE |
+|:-------------------------------|:-------------|:-------------|:-------------|
+| Maximum, $\hat{\theta}_b$ | $0.0278\,\theta^2$ | $0.0198\,\theta^2$ | $0.0476\,\theta^2$ |
+| Corrected maximum, $\hat{\theta}_u$ | $0$ | $0.0286\,\theta^2$ | $\mathbf{0.0286\,\theta^2}$ |
+| Twice the mean, $2\bar{X}$ | $0$ | $0.0667\,\theta^2$ | $0.0667\,\theta^2$ |
+
+. . .
+
+-   Correcting the maximum **raised** its variance, because multiplying by $\frac{6}{5}$ multiplies the variance by $\frac{36}{25}$. The MSE is still smaller because the bias is gone.
+-   The **biased** maximum has a smaller MSE than the unbiased $2\bar{X}$.
+
+. . .
+
+For the five patients in Module 03, we would report $\hat{\theta}_u = 5.04$ seconds.
+
+## Checking the table by simulation
+
+```{r}
+#| label: sim-mse
+#| code-fold: true
+theta <- 4.5
+n <- 5
+
+tibble(rep = 1:20000) |>
+  mutate(x = map(rep, \(r) runif(n, min = 0, max = theta)),
+         maximum = map_dbl(x, max),
+         corrected_max = (n + 1) / n * maximum,
+         twice_mean = map_dbl(x, \(v) 2 * mean(v))) |>
+  select(-x) |>
+  pivot_longer(-rep, names_to = "estimator", values_to = "estimate") |>
+  mutate(estimator = fct_inorder(estimator)) |>
+  group_by(estimator) |>
+  summarise(bias_sq = (mean(estimate) - theta)^2,
+            variance = var(estimate),
+            mse = mean((estimate - theta)^2)) |>      # straight from the definition
+  mutate(theory_mse = c(0.0476, 0.0286, 0.0667) * theta^2)
+```
+
+`mse` is calculated from the definition, without using the formula. It matches `bias_sq + variance` and the theory.
+
+. . .
+
+Papers that compare estimators by simulation usually report these same columns. You will write your own version in Homework 1.
+
+## Two estimators of a proportion (Devore Example 7.7)
+
+In Module 03 you found the bias of the "add two" estimator, $\tilde{p} = \dfrac{X + 2}{n + 4}$.
+
+| | $\hat{p} = \dfrac{X}{n}$ | $\tilde{p} = \dfrac{X + 2}{n + 4}$ |
+|:-----------|:--------------------------|:-----------------------------------------|
+| Bias | $0$ | $\dfrac{2 - 4p}{n + 4}$ |
+| Variance | $\dfrac{p(1-p)}{n}$ | $\dfrac{np(1-p)}{(n + 4)^2}$ |
+
+. . .
+
+**With $n = 20$ and $p = 0.10$:**
+
+$$\text{MSE}(\hat{p}) = \frac{0.09}{20} = 0.0045, \qquad \text{MSE}(\tilde{p}) = \underbrace{\frac{20(0.09)}{24^2}}_{0.0031} + \underbrace{\left(\frac{1.6}{24}\right)^2}_{0.0044} = 0.0076$$
+
+. . .
+
+$\tilde{p}$ always has the smaller variance. At $p = 0.10$ the squared bias is larger than the reduction in variance, so $\hat{p}$ has the smaller MSE. In the activity you will look at other values of $p$.
+
+## Activity: when would you accept bias? {.activity background-color="#E4D422"}
+
+::: act-box
+Three teams each have to choose $\hat{p}$ or $\tilde{p}$ **before** they collect data.
+
+-   **Group A, drug safety:** a serious side effect, expected in about 2% of patients, $n = 50$
+-   **Group B, clinic survey:** the share of patients who skip doses, somewhere between 30% and 70%, $n = 20$
+-   **Group C, national survey:** vaccination coverage, could be anything, $n = 2000$
+
+**In your group:**
+
+1.  Predict which estimator has the smaller MSE for your team, and why.
+2.  Calculate both MSEs in the R file for a few values of $p$ your team thinks are plausible.
+3.  Plot both MSEs against $p$ for your $n$. For which $p$ does $\tilde{p}$ have the smaller MSE?
+4.  Write the one sentence you would put in the analysis plan to justify your choice.
+
+**17 minutes:** 11 to work, then 6 to report. Each group shows its plot and reads its sentence.
+:::
+
+## Comparing the two estimators {.workspace}
+
+## If time: biased estimators in practice
+
+**The sample variance.** For Normal data, dividing $\sum (X_i - \bar{X})^2$ by $n + 1$ gives a smaller MSE than dividing by $n - 1$ or $n$ (Devore Example 7.8). With $n = 5$:
+
+| Divisor | $n - 1$ | $n$ | $n + 1$ |
+|:---------------|:----------------|:----------------|:----------------|
+| Bias | $0$ | $-0.20\,\sigma^2$ | $-0.33\,\sigma^2$ |
+| MSE | $0.50\,\sigma^4$ | $0.36\,\sigma^4$ | $0.33\,\sigma^4$ |
+
+We still use $n - 1$. The MSE result needs Normal data, and underestimating a variance makes later intervals too narrow. MSE also penalizes overestimates and underestimates equally, which is not always appropriate.
+
+. . .
+
+**Shrinkage.** Pulling estimates toward a central value adds some bias but can reduce the variance by more. Ridge regression, the lasso and mixed models all do this. $\tilde{p}$, which pulls toward 0.5, is the simplest example.
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   The **standard error** is the standard deviation of an estimator. It describes variation from study to study.
+-   $\text{MSE} = \text{variance} + \text{bias}^2$. It measures the average squared distance from the truth.
+-   Among unbiased estimators, prefer the smaller standard error.
+-   A biased estimator can have the smaller MSE. Which estimator has the smaller MSE can depend on the unknown parameter.
+
+**Next:** Module 05, consistency.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 1 (due `r library(here); source(here('class_dates.R')); format(hw1, '%a %b %d')`) uses this module for:
+
+-   Problem 3: the standard error of a difference of two proportions (Devore Exercise 7.11)
+-   Problem 4: predict which variance estimator has the smaller MSE, then simulate
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.1 (Examples 7.7, 7.8, 7.9; Exercises 7.11, 7.23).
+-   2026 BSTA 551 Lesson 2 slides (source for this module).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/04_SE_MSE/04_SE_MSE.html lessons/04_SE_MSE/04_SE_MSE.pdf
+```

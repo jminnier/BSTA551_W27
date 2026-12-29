@@ -1,0 +1,26 @@
+---
+title: "Instructor: Jessica Minnier, PhD"
+---
+
+::: columns
+::: {.column width="68%"}
+-   **Email:** [minnier\@ohsu.edu](mailto:minnier@ohsu.edu)
+
+-   **Office:** (see [Brightspace](https://brightspace.ohsu.edu/d2l/home/23363))
+
+**Pronouns:** she/her/hers
+
+Names I go by: *Jessica, Dr. Minnier (pronounced "MIN-ee-ay" the François way, but no I don't speak French), Dr. Jessica, Professor, Professor Minnier*
+
+**Best method to contact:** Office hours or email for general course questions.
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="30%"}
+![](images/minnier_headshot_full.jpeg){fig-align="right" width="256"}
+:::
+:::
+
+[more about me](http://jessicaminnier.com/)

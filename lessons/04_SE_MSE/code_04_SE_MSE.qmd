@@ -1,0 +1,113 @@
+---
+title: "Module 04: Standard Error and Mean Squared Error"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Estimated standard errors
+
+```{r}
+bp_drop <- c(12, 8, 15, 10, 7, 14, 11, 9, 13, 16,
+             8, 12, 10, 14, 11, 9, 15, 13, 7, 12,
+             10, 8, 14, 11, 13)
+c(mean = mean(bp_drop), sd = sd(bp_drop), se = sd(bp_drop) / sqrt(length(bp_drop)))
+
+p_hat <- 52 / 80
+c(p_hat = p_hat, se = sqrt(p_hat * (1 - p_hat) / 80))
+```
+
+**Try it:** suppose the vaccine trial had 520 of 800 participants with antibodies. What happens to `p_hat` and to its standard error?
+
+## Planning a sample size
+
+```{r}
+target_se <- 0.04
+
+tibble(p = c(0.5, 0.65, 0.8, 0.95)) |>
+  mutate(n_needed = ceiling(p * (1 - p) / target_se^2))
+```
+
+**Try it:** change `target_se` to 0.02. By what factor does each `n_needed` change?
+
+## MSE of three estimators
+
+Reaction times are Uniform(0, `theta`).
+
+```{r}
+theta <- 4.5
+n <- 5
+
+tibble(rep = 1:20000) |>
+  mutate(x = map(rep, \(r) runif(n, min = 0, max = theta)),
+         maximum = map_dbl(x, max),
+         corrected_max = (n + 1) / n * maximum,
+         twice_mean = map_dbl(x, \(v) 2 * mean(v))) |>
+  select(-x) |>
+  pivot_longer(-rep, names_to = "estimator", values_to = "estimate") |>
+  mutate(estimator = fct_inorder(estimator)) |>
+  group_by(estimator) |>
+  summarise(bias_sq = (mean(estimate) - theta)^2,
+            variance = var(estimate),
+            mse = mean((estimate - theta)^2)) |>
+  mutate(var_plus_bias_sq = variance + bias_sq,
+         theory_mse = c(2 / ((n + 1) * (n + 2)), 1 / (n * (n + 2)), 1 / (3 * n)) * theta^2)
+```
+
+**Try it:** set `n` to 2, then to 1. Does the corrected maximum always win?
+
+## Three divisors for the sample variance (if time)
+
+Normal data with variance 1.
+
+```{r}
+n_small <- 5
+tibble(rep = 1:50000) |>
+  mutate(ss = (n_small - 1) * map_dbl(rep, \(r) var(rnorm(n_small)))) |>    # sum of squares
+  expand_grid(divisor = c(n_small - 1, n_small, n_small + 1)) |>
+  mutate(estimate = ss / divisor) |>
+  group_by(divisor) |>
+  summarise(bias = mean(estimate) - 1, mse = mean((estimate - 1)^2))
+```
+
+## Activity: when would you accept bias?
+
+Set `n` for your group: 50 (A), 20 (B) or 2000 (C).
+
+```{r}
+n <- 20
+
+mse_standard <- function(p, n) p * (1 - p) / n
+mse_add_two  <- function(p, n) {
+  bias     <- (2 - 4 * p) / (n + 4)
+  variance <- n * p * (1 - p) / (n + 4)^2
+  variance + bias^2
+}
+
+# Question 2: put in the values of p that your team finds plausible
+tibble(p = c(0.10, 0.50)) |>
+  mutate(standard = mse_standard(p, n), add_two = mse_add_two(p, n))
+```
+
+For question 3, finish the plot. Which column goes on each axis?
+
+```{r}
+#| eval: false
+tibble(p = seq(0, 1, by = 0.005)) |>
+  mutate(standard = mse_standard(p, n), add_two = mse_add_two(p, n)) |>
+  pivot_longer(-p, names_to = "estimator", values_to = "mse") |>
+  ggplot(aes(x = ___, y = ___, color = estimator)) +
+  geom_line(linewidth = 1)
+```

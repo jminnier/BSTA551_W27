@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-d25edc396fff276a54cff300dfd21c05.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-99.9.9">
+
+  <meta name="author" content="Jessica Minnier">
+  <meta name="dcterms.date" content="2027-01-06">
+  <title>Theory of Statistical Inference – Module 04: Standard Error and Mean Squared Error</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #383a42;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #383a42; } /* Normal */
+    code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+    code span.an { color: #50a14f; } /* Annotation */
+    code span.at { color: #a626a4; } /* Attribute */
+    code span.bn { color: #986801; } /* BaseN */
+    code span.bu { color: #a626a4; } /* BuiltIn */
+    code span.cf { color: #a626a4; } /* ControlFlow */
+    code span.ch { color: #50a14f; } /* Char */
+    code span.cn { color: #986801; } /* Constant */
+    code span.co { color: #a0a1a7; font-style: italic; } /* Comment */
+    code span.cv { color: #e45649; font-style: italic; } /* CommentVar */
+    code span.do { color: #e45649; } /* Documentation */
+    code span.dt { color: #a626a4; } /* DataType */
+    code span.dv { color: #986801; } /* DecVal */
+    code span.er { color: #f44747; text-decoration: underline; } /* Error */
+    code span.ex { color: #4078f2; font-weight: bold; } /* Extension */
+    code span.fl { color: #986801; } /* Float */
+    code span.fu { color: #4078f2; } /* Function */
+    code span.im { color: #50a14f; } /* Import */
+    code span.in { color: #c45b00; } /* Information */
+    code span.kw { color: #a626a4; } /* Keyword */
+    code span.op { color: #a626a4; } /* Operator */
+    code span.ot { color: #27ae60; } /* Other */
+    code span.pp { color: #a626a4; } /* Preprocessor */
+    code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+    code span.sc { color: #0184bc; } /* SpecialChar */
+    code span.ss { color: #da4453; } /* SpecialString */
+    code span.st { color: #50a14f; } /* String */
+    code span.va { color: #e45649; } /* Variable */
+    code span.vs { color: #da4453; } /* VerbatimString */
+    code span.wa { color: #da4453; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-8a4c2d7164a7f49321360b550cb6ab8a.css">
+  <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-color="#1626C9" class="quarto-title-block center">
+  <h1 class="title">Module 04: Standard Error and Mean Squared Error</h1>
+  <p class="subtitle">BSTA 551: Statistical Inference</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Jessica Minnier
+</div>
+</div>
+</div>
+
+  <p class="date">2027-01-06</p>
+</section>
+<section id="today" class="slide level2 scrollable">
+<h2>Today</h2>
+<p>By the end of this module you should be able to:</p>
+<ol type="1">
+<li>Calculate the standard error of an estimator, and estimate it from data.</li>
+<li>Explain the difference between a standard deviation and a standard error.</li>
+<li>Define mean squared error, and show that it equals variance plus squared bias.</li>
+<li>Compare estimators by MSE.</li>
+<li>Give an example where a biased estimator is the better choice.</li>
+</ol>
+<p><strong>Reading:</strong> Devore 7.1</p>
+<p><strong>R code for this module:</strong> <a href="code_04_SE_MSE.qmd" download="">code_04_SE_MSE.qmd</a>. Download it now so you can run it along with me.</p>
+</section>
+<section id="warm-up" class="slide level2">
+<h2>Warm-up</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><strong>1. From Module 03</strong></p>
+<p>For Uniform<span class="math inline">\((0, \theta)\)</span> reaction times we had two unbiased estimators of <span class="math inline">\(\theta\)</span>: twice the mean, <span class="math inline">\(2\bar{X}\)</span>, and the corrected maximum, <span class="math inline">\(\frac{n+1}{n}\max(X_i)\)</span>.</p>
+<p>How would you choose between them?</p>
+<div class="fragment">
+<p>Both are unbiased, so we prefer the one with the smaller variance, because its estimates are usually closer to <span class="math inline">\(\theta\)</span>.</p>
+</div>
+</div><div class="column" style="width:4%;">
+
+</div><div class="column" style="width:48%;">
+<p><strong>2. From Module 02 and BSTA 550</strong></p>
+<p><span class="math inline">\(X \sim \text{Binomial}(n, p)\)</span> has variance <span class="math inline">\(np(1-p)\)</span>.</p>
+<p>What is <span class="math inline">\(\text{Var}(\hat{p})\)</span>, where <span class="math inline">\(\hat{p} = X/n\)</span>?</p>
+<div class="fragment">
+<p><span class="math display">\[\text{Var}(\hat{p}) = \frac{1}{n^2}\,\text{Var}(X) = \frac{np(1-p)}{n^2} = \frac{p(1-p)}{n}\]</span></p>
+</div>
+</div></div>
+</section>
+<section id="bias-and-spread" class="slide level2 nostretch">
+<h2>Bias and spread</h2>
+<p>Four estimators of the same drop in blood pressure. The true value is 10 mmHg.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">expand_grid</span>(<span class="at">bias =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>), <span class="at">sd =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">2.5</span>), <span class="at">x =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">20</span>, <span class="at">by =</span> <span class="fl">0.05</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-2"><a></a>  <span class="fu">mutate</span>(<span class="at">density =</span> <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="dv">10</span> <span class="sc">+</span> bias, <span class="at">sd =</span> sd),</span>
+<span id="cb1-3"><a></a>         <span class="at">bias =</span> <span class="fu">if_else</span>(bias <span class="sc">==</span> <span class="dv">0</span>, <span class="st">"Unbiased"</span>, <span class="st">"Biased by 3"</span>),</span>
+<span id="cb1-4"><a></a>         <span class="at">sd =</span> <span class="fu">if_else</span>(sd <span class="sc">&lt;</span> <span class="dv">1</span>, <span class="st">"Small spread"</span>, <span class="st">"Large spread"</span>),</span>
+<span id="cb1-5"><a></a>         <span class="fu">across</span>(<span class="fu">c</span>(bias, sd), fct_inorder)) <span class="sc">|&gt;</span></span>
+<span id="cb1-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> density)) <span class="sc">+</span></span>
+<span id="cb1-7"><a></a>  <span class="fu">geom_area</span>(<span class="at">fill =</span> <span class="st">"#5F84EF"</span>, <span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb1-8"><a></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">10</span>, <span class="at">color =</span> <span class="st">"#D0101A"</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb1-9"><a></a>  <span class="fu">facet_grid</span>(bias <span class="sc">~</span> sd) <span class="sc">+</span></span>
+<span id="cb1-10"><a></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Estimated drop (mmHg)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">title =</span> <span class="st">"Red: true value"</span>) <span class="sc">+</span></span>
+<span id="cb1-11"><a></a>  <span class="fu">theme</span>(<span class="at">axis.text.y =</span> <span class="fu">element_blank</span>(), <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">20</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="04_SE_MSE_files/figure-revealjs/plot-accuracy-precision-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The top left is best and the bottom right is worst. <strong>Would you prefer the top right or the bottom left?</strong> Mean squared error gives us one way to compare them.</p>
+</section>
+<section id="standard-error" class="slide level2">
+<h2>Standard error</h2>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Definitions (Devore 7.1)</strong></p>
+</div>
+<div class="callout-content">
+<ul>
+<li>The <strong>standard error</strong> of an estimator is its standard deviation: <span class="math inline">\(\;SE(\hat{\theta}) = \sqrt{\text{Var}(\hat{\theta})}\)</span>.</li>
+<li>If the formula contains unknown parameters, we substitute estimates of them. The result is the <strong>estimated standard error</strong>, <span class="math inline">\(\widehat{SE}(\hat{\theta})\)</span>.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="fragment">
+<table class="caption-top">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 36%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estimator</th>
+<th style="text-align: left;">Standard error</th>
+<th style="text-align: left;">Estimated standard error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mean, <span class="math inline">\(\bar{X}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{\sigma}{\sqrt{n}}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{s}{\sqrt{n}}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Proportion, <span class="math inline">\(\hat{p}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sqrt{\dfrac{p(1-p)}{n}}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sqrt{\dfrac{\hat{p}(1-\hat{p})}{n}}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment">
+<p>The standard error describes how far an estimate typically falls from its own mean over repeated studies. It does not include bias.</p>
+</div>
+</section>
+<section id="example-two-estimated-standard-errors" class="slide level2">
+<h2>Example: two estimated standard errors</h2>
+<p><strong>Blood pressure trial (Module 01).</strong> <span class="math inline">\(n = 25\)</span>, <span class="math inline">\(\bar{x} = 11.28\)</span> mmHg, <span class="math inline">\(s = 2.64\)</span> mmHg.</p>
+<div class="fragment">
+<p><span class="math display">\[\widehat{SE}(\bar{X}) = \frac{2.64}{\sqrt{25}} = 0.53 \text{ mmHg}\]</span></p>
+</div>
+<div class="fragment">
+<p><strong>Vaccine trial (Module 03).</strong> 52 of 80 participants develop antibodies, so <span class="math inline">\(\hat{p} = 0.65\)</span>.</p>
+<p><span class="math display">\[\widehat{SE}(\hat{p}) = \sqrt{\frac{0.65 \times 0.35}{80}} = 0.053\]</span></p>
+</div>
+<div class="fragment">
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Standard deviation or standard error?</strong></p>
+</div>
+<div class="callout-content">
+<p>Papers often write “11.3 ± 0.5” without saying which one it is.</p>
+<ul>
+<li>The <strong>SD</strong> (2.64) describes how much <strong>patients</strong> differ. It does not shrink as <span class="math inline">\(n\)</span> grows.</li>
+<li>The <strong>SE</strong> (0.53) describes how much the <strong>estimate</strong> would differ between studies. It shrinks as <span class="math inline">\(n\)</span> grows.</li>
+</ul>
+<p>Report the SD to describe a sample. Report the SE, or better a confidence interval, to describe an estimate.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="using-the-standard-error-to-plan-a-study" class="slide level2">
+<h2>Using the standard error to plan a study</h2>
+<p>How many participants do we need for the standard error of <span class="math inline">\(\hat{p}\)</span> to be at most 0.04?</p>
+<div class="fragment">
+<p><span class="math display">\[\sqrt{\frac{p(1-p)}{n}} \le 0.04 \quad\Longrightarrow\quad n \ge \frac{p(1-p)}{0.04^2}\]</span></p>
+</div>
+<div class="fragment">
+<p>The formula depends on <span class="math inline">\(p\)</span>, which we don’t know before the study. Two common approaches:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 17%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Approach</th>
+<th style="text-align: left;">Value of <span class="math inline">\(p\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(n\)</span> needed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Use the pilot estimate</td>
+<td style="text-align: left;"><span class="math inline">\(0.65\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.2275/0.0016 = 142.2\)</span>, so <strong>143</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Assume the worst case</td>
+<td style="text-align: left;"><span class="math inline">\(0.50\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.25/0.0016 = 156.25\)</span>, so <strong>157</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment">
+<p><span class="math inline">\(p(1-p)\)</span> is largest at <span class="math inline">\(p = 0.5\)</span>, so the second sample size is large enough for any <span class="math inline">\(p\)</span>.</p>
+</div>
+</section>
+<section id="comparing-two-unbiased-estimators" class="slide level2">
+<h2>Comparing two unbiased estimators</h2>
+<p>Back to the Uniform<span class="math inline">\((0, \theta)\)</span> reaction times. Both estimators are unbiased, so compare variances (Devore Example 7.9 gives the second):</p>
+<p><span class="math display">\[\text{Var}(2\bar{X}) = 4 \cdot \frac{\theta^2/12}{n} = \frac{\theta^2}{3n}, \qquad\qquad \text{Var}(\hat{\theta}_u) = \frac{\theta^2}{n(n+2)}\]</span></p>
+<div class="fragment">
+<table class="caption-top">
+<colgroup>
+<col style="width: 46%">
+<col style="width: 26%">
+<col style="width: 27%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><span class="math inline">\(n = 5\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(n = 50\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(SE(2\bar{X})\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.258\,\theta\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.082\,\theta\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(SE(\hat{\theta}_u)\)</span>, corrected maximum</td>
+<td style="text-align: left;"><span class="math inline">\(0.169\,\theta\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.020\,\theta\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment">
+<p>With 5 patients the corrected maximum has about two thirds of the standard error. With 50 patients it has about one quarter. To get the same standard error at <span class="math inline">\(n = 50\)</span> from <span class="math inline">\(2\bar{X}\)</span>, we would need about 17 times as many patients.</p>
+</div>
+<div class="fragment">
+<p>But the uncorrected maximum <span class="math inline">\(\hat{\theta}_b\)</span> has an even smaller standard error than <span class="math inline">\(\hat{\theta}_u\)</span>: <span class="math inline">\(0.141\,\theta\)</span> when <span class="math inline">\(n = 5\)</span>. It is also biased, so we need a criterion that combines bias and variance.</p>
+</div>
+</section>
+<section id="mean-squared-error" class="slide level2">
+<h2>Mean squared error</h2>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Definition (Devore 7.1)</strong></p>
+</div>
+<div class="callout-content">
+<p>The <strong>mean squared error</strong> of an estimator is <span class="math inline">\(\;\text{MSE}(\hat{\theta}) = E\big[(\hat{\theta} - \theta)^2\big]\)</span>, the average squared distance from the truth.</p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Result (Devore 7.1)</strong></p>
+</div>
+<div class="callout-content">
+<p><span class="math display">\[\text{MSE}(\hat{\theta}) = \text{Var}(\hat{\theta}) + \big[\text{Bias}(\hat{\theta})\big]^2\]</span></p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<ul>
+<li>For an unbiased estimator, the MSE is the variance.</li>
+<li>Its square root, the <strong>RMSE</strong>, is in the original units: a typical distance from the truth.</li>
+<li>MSE compares estimators of the <strong>same</strong> parameter. A smaller MSE is better.</li>
+</ul>
+</div>
+<div class="fragment">
+<p><strong>The four panels:</strong> the top right has MSE <span class="math inline">\(2.5^2 + 0 = 6.25\)</span>. The bottom left has MSE <span class="math inline">\(0.8^2 + 3^2 = 9.64\)</span>. By this measure, the unbiased estimator with the larger spread is better.</p>
+</div>
+</section>
+<section id="why-mse-variance-bias²" class="slide level2">
+<h2>Why MSE = variance + bias²</h2>
+<p>Let <span class="math inline">\(m = E(\hat{\theta})\)</span>, so that <span class="math inline">\(\text{Bias} = m - \theta\)</span>. We add and subtract <span class="math inline">\(m\)</span> inside the square.</p>
+<div class="fragment">
+<p><span class="math display">\[
+\begin{aligned}
+E\big[(\hat{\theta} - \theta)^2\big] &amp;= E\Big[\big((\hat{\theta} - m) + (m - \theta)\big)^2\Big] &amp;&amp; \text{add and subtract } m \\[6pt]
+&amp;= E\big[(\hat{\theta} - m)^2\big] + 2(m - \theta)\,E\big[\hat{\theta} - m\big] + (m - \theta)^2 &amp;&amp; \text{expand; } m - \theta \text{ is a constant} \\[6pt]
+&amp;= \text{Var}(\hat{\theta}) + 0 + \text{Bias}^2 &amp;&amp; E[\hat{\theta} - m] = m - m = 0
+\end{aligned}
+\]</span></p>
+</div>
+<div class="fragment">
+<p>The same step, adding and subtracting a mean, is used to partition sums of squares in ANOVA and regression. You will see it again in Module 17 and in BSTA 512.</p>
+</div>
+</section>
+<section id="mse-for-the-longest-reaction-time-devore-example-7.9" class="slide level2">
+<h2>MSE for the longest reaction time (Devore Example 7.9)</h2>
+<p>With <span class="math inline">\(n = 5\)</span> patients, everything is a multiple of <span class="math inline">\(\theta^2\)</span>:</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 43%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estimator</th>
+<th style="text-align: left;">Bias²</th>
+<th style="text-align: left;">Variance</th>
+<th style="text-align: left;">MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Maximum, <span class="math inline">\(\hat{\theta}_b\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0278\,\theta^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0198\,\theta^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0476\,\theta^2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Corrected maximum, <span class="math inline">\(\hat{\theta}_u\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0286\,\theta^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\mathbf{0.0286\,\theta^2}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Twice the mean, <span class="math inline">\(2\bar{X}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0667\,\theta^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0667\,\theta^2\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<ul>
+<li>Correcting the maximum <strong>raised</strong> its variance, because multiplying by <span class="math inline">\(\frac{6}{5}\)</span> multiplies the variance by <span class="math inline">\(\frac{36}{25}\)</span>. The MSE is still smaller because the bias is gone.</li>
+<li>The <strong>biased</strong> maximum has a smaller MSE than the unbiased <span class="math inline">\(2\bar{X}\)</span>.</li>
+</ul>
+</div>
+<div class="fragment">
+<p>For the five patients in Module 03, we would report <span class="math inline">\(\hat{\theta}_u = 5.04\)</span> seconds.</p>
+</div>
+</section>
+<section id="checking-the-table-by-simulation" class="slide level2">
+<h2>Checking the table by simulation</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>theta <span class="ot">&lt;-</span> <span class="fl">4.5</span></span>
+<span id="cb2-2"><a></a>n <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb2-3"><a></a></span>
+<span id="cb2-4"><a></a><span class="fu">tibble</span>(<span class="at">rep =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">20000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a></a>  <span class="fu">mutate</span>(<span class="at">x =</span> <span class="fu">map</span>(rep, \(r) <span class="fu">runif</span>(n, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> theta)),</span>
+<span id="cb2-6"><a></a>         <span class="at">maximum =</span> <span class="fu">map_dbl</span>(x, max),</span>
+<span id="cb2-7"><a></a>         <span class="at">corrected_max =</span> (n <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> n <span class="sc">*</span> maximum,</span>
+<span id="cb2-8"><a></a>         <span class="at">twice_mean =</span> <span class="fu">map_dbl</span>(x, \(v) <span class="dv">2</span> <span class="sc">*</span> <span class="fu">mean</span>(v))) <span class="sc">|&gt;</span></span>
+<span id="cb2-9"><a></a>  <span class="fu">select</span>(<span class="sc">-</span>x) <span class="sc">|&gt;</span></span>
+<span id="cb2-10"><a></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>rep, <span class="at">names_to =</span> <span class="st">"estimator"</span>, <span class="at">values_to =</span> <span class="st">"estimate"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-11"><a></a>  <span class="fu">mutate</span>(<span class="at">estimator =</span> <span class="fu">fct_inorder</span>(estimator)) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a></a>  <span class="fu">group_by</span>(estimator) <span class="sc">|&gt;</span></span>
+<span id="cb2-13"><a></a>  <span class="fu">summarise</span>(<span class="at">bias_sq =</span> (<span class="fu">mean</span>(estimate) <span class="sc">-</span> theta)<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb2-14"><a></a>            <span class="at">variance =</span> <span class="fu">var</span>(estimate),</span>
+<span id="cb2-15"><a></a>            <span class="at">mse =</span> <span class="fu">mean</span>((estimate <span class="sc">-</span> theta)<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">|&gt;</span>      <span class="co"># straight from the definition</span></span>
+<span id="cb2-16"><a></a>  <span class="fu">mutate</span>(<span class="at">theory_mse =</span> <span class="fu">c</span>(<span class="fl">0.0476</span>, <span class="fl">0.0286</span>, <span class="fl">0.0667</span>) <span class="sc">*</span> theta<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  estimator        bias_sq variance   mse theory_mse
+  &lt;fct&gt;              &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;      &lt;dbl&gt;
+1 maximum       0.561         0.408 0.968      0.964
+2 corrected_max 0.00000254    0.587 0.587      0.579
+3 twice_mean    0.00000757    1.37  1.37       1.35 </code></pre>
+</div>
+</div>
+<p><code>mse</code> is calculated from the definition, without using the formula. It matches <code>bias_sq + variance</code> and the theory.</p>
+<div class="fragment">
+<p>Papers that compare estimators by simulation usually report these same columns. You will write your own version in Homework 1.</p>
+</div>
+</section>
+<section id="two-estimators-of-a-proportion-devore-example-7.7" class="slide level2">
+<h2>Two estimators of a proportion (Devore Example 7.7)</h2>
+<p>In Module 03 you found the bias of the “add two” estimator, <span class="math inline">\(\tilde{p} = \dfrac{X + 2}{n + 4}\)</span>.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 33%">
+<col style="width: 51%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><span class="math inline">\(\hat{p} = \dfrac{X}{n}\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(\tilde{p} = \dfrac{X + 2}{n + 4}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bias</td>
+<td style="text-align: left;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{2 - 4p}{n + 4}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Variance</td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{p(1-p)}{n}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{np(1-p)}{(n + 4)^2}\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p><strong>With <span class="math inline">\(n = 20\)</span> and <span class="math inline">\(p = 0.10\)</span>:</strong></p>
+<p><span class="math display">\[\text{MSE}(\hat{p}) = \frac{0.09}{20} = 0.0045, \qquad \text{MSE}(\tilde{p}) = \underbrace{\frac{20(0.09)}{24^2}}_{0.0031} + \underbrace{\left(\frac{1.6}{24}\right)^2}_{0.0044} = 0.0076\]</span></p>
+</div>
+<div class="fragment">
+<p><span class="math inline">\(\tilde{p}\)</span> always has the smaller variance. At <span class="math inline">\(p = 0.10\)</span> the squared bias is larger than the reduction in variance, so <span class="math inline">\(\hat{p}\)</span> has the smaller MSE. In the activity you will look at other values of <span class="math inline">\(p\)</span>.</p>
+</div>
+</section>
+<section id="activity-when-would-you-accept-bias" class="slide level2 activity scrollable" data-background-color="#E4D422">
+<h2>Activity: when would you accept bias?</h2>
+<div class="act-box">
+<p>Three teams each have to choose <span class="math inline">\(\hat{p}\)</span> or <span class="math inline">\(\tilde{p}\)</span> <strong>before</strong> they collect data.</p>
+<ul>
+<li><strong>Group A, drug safety:</strong> a serious side effect, expected in about 2% of patients, <span class="math inline">\(n = 50\)</span></li>
+<li><strong>Group B, clinic survey:</strong> the share of patients who skip doses, somewhere between 30% and 70%, <span class="math inline">\(n = 20\)</span></li>
+<li><strong>Group C, national survey:</strong> vaccination coverage, could be anything, <span class="math inline">\(n = 2000\)</span></li>
+</ul>
+<p><strong>In your group:</strong></p>
+<ol type="1">
+<li>Predict which estimator has the smaller MSE for your team, and why.</li>
+<li>Calculate both MSEs in the R file for a few values of <span class="math inline">\(p\)</span> your team thinks are plausible.</li>
+<li>Plot both MSEs against <span class="math inline">\(p\)</span> for your <span class="math inline">\(n\)</span>. For which <span class="math inline">\(p\)</span> does <span class="math inline">\(\tilde{p}\)</span> have the smaller MSE?</li>
+<li>Write the one sentence you would put in the analysis plan to justify your choice.</li>
+</ol>
+<p><strong>17 minutes:</strong> 11 to work, then 6 to report. Each group shows its plot and reads its sentence.</p>
+</div>
+</section>
+<section id="comparing-the-two-estimators" class="slide level2 workspace">
+<h2>Comparing the two estimators</h2>
+</section>
+<section id="if-time-biased-estimators-in-practice" class="slide level2">
+<h2>If time: biased estimators in practice</h2>
+<p><strong>The sample variance.</strong> For Normal data, dividing <span class="math inline">\(\sum (X_i - \bar{X})^2\)</span> by <span class="math inline">\(n + 1\)</span> gives a smaller MSE than dividing by <span class="math inline">\(n - 1\)</span> or <span class="math inline">\(n\)</span> (Devore Example 7.8). With <span class="math inline">\(n = 5\)</span>:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Divisor</th>
+<th style="text-align: left;"><span class="math inline">\(n - 1\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(n\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(n + 1\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bias</td>
+<td style="text-align: left;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(-0.20\,\sigma^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(-0.33\,\sigma^2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MSE</td>
+<td style="text-align: left;"><span class="math inline">\(0.50\,\sigma^4\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.36\,\sigma^4\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.33\,\sigma^4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>We still use <span class="math inline">\(n - 1\)</span>. The MSE result needs Normal data, and underestimating a variance makes later intervals too narrow. MSE also penalizes overestimates and underestimates equally, which is not always appropriate.</p>
+<div class="fragment">
+<p><strong>Shrinkage.</strong> Pulling estimates toward a central value adds some bias but can reduce the variance by more. Ridge regression, the lasso and mixed models all do this. <span class="math inline">\(\tilde{p}\)</span>, which pulls toward 0.5, is the simplest example.</p>
+</div>
+</section>
+<section id="key-takeaways" class="title-slide slide level1 center" data-background-color="#1626C9">
+<h1>Key Takeaways</h1>
+<ul>
+<li>The <strong>standard error</strong> is the standard deviation of an estimator. It describes variation from study to study.</li>
+<li><span class="math inline">\(\text{MSE} = \text{variance} + \text{bias}^2\)</span>. It measures the average squared distance from the truth.</li>
+<li>Among unbiased estimators, prefer the smaller standard error.</li>
+<li>A biased estimator can have the smaller MSE. Which estimator has the smaller MSE can depend on the unknown parameter.</li>
+</ul>
+<p><strong>Next:</strong> Module 05, consistency.</p>
+</section>
+
+<section>
+<section id="homework-problems" class="title-slide slide level1 center" data-background-color="#0A7A1F">
+<h1>Homework Problems</h1>
+<p>Homework 1 (due Thu Jan 14) uses this module for:</p>
+<ul>
+<li>Problem 3: the standard error of a difference of two proportions (Devore Exercise 7.11)</li>
+<li>Problem 4: predict which variance estimator has the smaller MSE, then simulate</li>
+</ul>
+</section>
+<section id="references" class="slide level2">
+<h2>References</h2>
+<ul>
+<li>Devore JL, Berk KN, Carlton MA. <em>Modern Mathematical Statistics with Applications</em>, 3rd ed.&nbsp;Springer; 2021. Section 7.1 (Examples 7.7, 7.8, 7.9; Exercises 7.11, 7.23).</li>
+<li>2026 BSTA 551 Lesson 2 slides (source for this module).</li>
+</ul>
+
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Module 04 - Standard Error and MSE</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true,"boardmarkerWidth":4},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1955,
+
+        height: 1100,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

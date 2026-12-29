@@ -1,0 +1,192 @@
+---
+title: "Module 10: Numerical MLE in R"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Warm-up: what is wrong with this code?
+
+```{r}
+waits <- c(4, 12, 7, 15, 9)
+lik <- function(l) prod(dexp(waits, l))
+optimize(lik, interval = c(0.5, 5))
+```
+
+**Try it:** correct the code so that it returns the MLE.
+
+## Fitting a gamma model with `optim()`
+
+```{r}
+recovery <- c(4.2, 6.8, 5.1, 8.3, 7.2, 4.9, 6.1, 9.5, 5.7, 7.8, 6.4, 8.1, 5.3,
+              7.5, 6.9, 4.5, 8.7, 5.9, 7.1, 6.2, 9.2, 5.5, 7.4, 6.6, 8.4)
+
+# par holds both parameters: par[1] is the shape, par[2] is the rate
+nll_gamma <- function(par, x) {
+  -sum(dgamma(x, shape = par[1], rate = par[2], log = TRUE))
+}
+
+# method of moments estimates as starting values
+m <- mean(recovery)
+v <- mean(recovery^2) - m^2
+start <- c(shape = m^2 / v, rate = m / v)
+
+fit <- optim(par = start, fn = nll_gamma, x = recovery)
+fit
+```
+
+**Try it:** start from `c(1, 1)`. Do you get the same estimates? How many function evaluations did it take (`counts`)?
+
+## Keeping the parameters positive
+
+```{r}
+nll_log <- function(log_par, x) nll_gamma(exp(log_par), x)
+fit_log <- optim(par = log(start), fn = nll_log, x = recovery)
+exp(fit_log$par)
+```
+
+## Starting values
+
+```{r}
+mice <- c(152, 115, 109, 94, 88, 137, 152, 77, 160, 165,
+          125, 40, 128, 123, 136, 101, 62, 153, 83, 69)
+
+nll_weibull_mice <- function(par) {
+  -sum(dweibull(mice, shape = par[1], scale = par[2], log = TRUE))
+}
+
+good <- optim(c(1, mean(mice)), nll_weibull_mice)
+poor <- optim(c(10, 1), nll_weibull_mice)
+rbind(good = c(good$par, good$value, good$convergence),
+      poor = c(poor$par, poor$value, poor$convergence))
+```
+
+**Try it:** run `optim()` again, starting from `poor$par`. Does it reach the maximum this time?
+
+## Comparing the two gamma fits
+
+```{r}
+tibble(x = seq(0.01, 13, by = 0.02)) |>
+  mutate(moments = dgamma(x, start["shape"], start["rate"]),
+         mle     = dgamma(x, fit$par[1], fit$par[2])) |>
+  pivot_longer(-x, names_to = "method", values_to = "density") |>
+  ggplot(aes(x = x, y = density)) +
+  geom_histogram(data = tibble(x = recovery), aes(y = after_stat(density)),
+                 binwidth = 1, boundary = 0, fill = "grey85", color = "white") +
+  geom_line(aes(color = method, linetype = method), linewidth = 1)
+
+c(moments = 1 - pgamma(10, start["shape"], start["rate"]),
+  mle     = 1 - pgamma(10, fit$par[1], fit$par[2]))
+```
+
+## A case where the two methods differ
+
+This takes a few seconds.
+
+```{r}
+one_study <- function(n, shape, rate) {
+  x <- rgamma(n, shape = shape, rate = rate)
+  m <- mean(x)
+  v <- mean(x^2) - m^2
+  mle <- exp(optim(log(c(m^2 / v, m / v)), nll_log, x = x)$par)
+  tibble(moments = m^2 / v, mle = mle[1])
+}
+
+true_shape <- 0.5
+sims <- map(1:2000, \(i) one_study(n = 50, shape = true_shape, rate = 1)) |> list_rbind()
+
+sims |>
+  pivot_longer(everything(), names_to = "method", values_to = "shape_hat") |>
+  group_by(method) |>
+  summarise(mean = mean(shape_hat), sd = sd(shape_hat),
+            rmse = sqrt(mean((shape_hat - true_shape)^2)))
+```
+
+**Try it:** set `true_shape <- 5`, which is much less skewed. Is the MLE still clearly better?
+
+## Functions that do this for you
+
+```{r}
+MASS::fitdistr(recovery, "gamma")
+```
+
+## Activity: fit a Weibull model
+
+Choose your group's data and second starting point.
+
+```{r}
+# Group A: months to readmission, 20 heart failure patients. Second start: c(10, 1)
+readmit <- c(7.5, 22.9, 2.3, 25.1, 5.7, 31.0, 27.1, 2.4, 12.4, 9.9,
+             7.1, 31.9, 18.7, 18.2, 17.2, 3.6, 6.5, 5.6, 0.7, 21.6)
+
+# Group B: recovery after surgery (days), 25 patients. Second start: c(15, 1)
+# the data are in `recovery`, above
+
+# Group C: days on a ventilator, 20 patients (made-up data). Second start: c(10, 1)
+ventilator <- c(0.4, 1.2, 0.3, 6.5, 2.1, 0.8, 14.2, 3.7, 0.6, 1.9,
+                9.4, 0.2, 4.8, 1.1, 0.5, 22.6, 2.8, 0.9, 7.3, 1.5)
+
+y <- readmit   # change this to your group's data
+```
+
+**1. Fit the model.** Replace `NA` with the negative log-likelihood, using `dweibull()`. Then change `eval` to `true` in the next chunk, or run it line by line.
+
+```{r}
+nll_weibull <- function(par, x) {
+  NA_real_   # par[1] is the shape, par[2] is the scale
+}
+```
+
+```{r}
+#| eval: false
+fit1 <- optim(par = c(1, mean(y)), fn = nll_weibull, x = y)
+fit1
+```
+
+**2. Fit it again** from your second starting point, and compare the two results.
+
+```{r}
+#| eval: false
+fit2 <- optim(par = c(10, 1), fn = nll_weibull, x = y)
+fit2
+```
+
+**3. Plot the fitted density** over a histogram.
+
+```{r}
+#| eval: false
+ggplot(tibble(y), aes(x = y)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 10, boundary = 0,
+                 fill = "grey85", color = "white") +
+  stat_function(fun = \(t) dweibull(t, shape = fit1$par[1], scale = fit1$par[2]), color = "blue")
+```
+
+## If time: censored data
+
+```{r}
+time     <- c(2.1, 3.3, 4.5, 7.8, 10.2, 12, 12, 12)
+infected <- c(1, 1, 1, 1, 1, 0, 0, 0)
+
+loglik_cens <- function(lambda) {
+  sum(if_else(infected == 1,
+              dexp(time, rate = lambda, log = TRUE),                        # density
+              pexp(time, rate = lambda, lower.tail = FALSE, log.p = TRUE))) # P(T > t)
+}
+
+optimize(loglik_cens, interval = c(0.001, 1), maximum = TRUE)$maximum
+sum(infected) / sum(time)
+```
+
+**Try it:** suppose the study had stopped at 6 months. Change the data and estimate the rate again.

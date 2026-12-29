@@ -1,0 +1,87 @@
+---
+title: ""
+toc: false
+page-layout: full
+link-external-newwindow: true
+---
+
+```{r setup, include=FALSE}
+library(here)
+source(here("class_dates.R"))
+md <- function(d) paste(format(d, "%b"), as.integer(format(d, "%d")))
+```
+
+::: home-banner
+::: {.grid .align-items-center}
+::: g-col-5
+![](images/lummi_creative_data_illustration.jpg){fig-align="center" width="380" fig-alt="Painted illustration of a bar chart, a pie chart, a calculator, a clipboard and abstract blue, red, yellow and pink shapes on white paper."}
+:::
+
+::: g-col-7
+# BSTA 551: Theory of Statistical Inference
+
+### Winter 2027
+
+ 
+
+This course introduces a theoretical foundation of Biostatistics for masters level students focusing on statistical inference. We will study methods of estimation (point and interval), as well as hypothesis testing. Some simulation and bootstrap methods for estimation and testing will be included along with more theoretical asymptotic and finite sample inference methods.
+
+Prerequisites: BSTA 550 Probability, familiarity with R.
+
+ 
+:::
+:::
+:::
+
+::: paint-stripe
+:::
+
+::: grid
+::: g-col-3
+### Instructor
+
+{{< iconify fluent person-24-filled size=24px >}} [Dr. Jessica Minnier](instructors.qmd)
+
+{{< iconify bi building-fill size=24px >}} (see [Brightspace](https://brightspace.ohsu.edu/d2l/home/23363))
+
+{{< iconify tabler mail-filled size=24px >}} [minnier\@ohsu.edu](mailto:minnier@ohsu.edu)
+:::
+
+::: g-col-3
+### Office Hours
+
+{{< iconify icon-park-solid time size=24px >}} Mondays 12pm-1pm after class, and by appointment
+
+:::
+
+::: g-col-3
+### Course details
+
+{{< iconify fa6-solid calendar-days size=24px >}} Mondays, Wednesdays
+
+{{< iconify fa6-solid calendar size=24px >}} `r md(w1d1)` - `r md(w10d2)`
+
+{{< iconify icon-park-solid time size=24px >}} 10 AM - 12 PM
+
+{{< iconify fa6-solid person-chalkboard size=24px >}} In-person (see [Brightspace](https://brightspace.ohsu.edu/d2l/home/23363) for room)
+:::
+
+::: g-col-3
+### Contact
+
+E-mail or OHSU Teams is the best way to get in contact with me.
+:::
+:::
+
+------------------------------------------------------------------------
+
+::: grid
+::: g-col-9
+:::
+
+::: g-col-3
+[{{< iconify icomoon-free github size=24px >}} View the source on GitHub](https://github.com/jminnier/BSTA551_W27)
+:::
+:::
+
+[Illustration: "Creative Data Illustration" by [Dona Mara](https://www.lummi.ai/creator/donamara), from [Lummi](https://www.lummi.ai/illustration/creative-data-illustration-lec8d).]{.small .text-muted}
