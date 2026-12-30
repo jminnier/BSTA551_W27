@@ -1,0 +1,11 @@
+/* Styles for schedule.qmd only.
+   The blank row between weeks becomes a solid bar in the site's cobalt blue.
+   Same approach as the BSTA 512 schedule (N. Wakim). */
+.sched table tbody tr:not(:has(td:not(:empty))) td {
+  background-color: #1626C9 !important;
+  box-shadow: none !important;   /* keeps Bootstrap's striping and hover from covering it */
+  padding: 0 !important;
+  height: 8px;
+  line-height: 0;
+  border: none;
+}

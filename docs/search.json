@@ -1236,7 +1236,7 @@
     "href": "lessons/00_Intro/00_Intro_key_info.html#what-the-schedule-columns-mean",
     "title": "Key Info and Announcements",
     "section": "What the schedule columns mean",
-    "text": "What the schedule columns mean\n\n\n\n\n\n\n\nColumn\nWhat you will find\n\n\n\n\nExit tix\nThe exit ticket for that class, due 7 days later\n\n\nModule and Topic\nWhat we cover. R code downloads the file we run together in class\n\n\nTB\nSections of the textbook\n\n\nKey Info\nAnnouncements, such as a changed due date or a common homework mistake\n\n\nSlides HTML\nSlides that open in your browser\n\n\nSlides PDF\nThe same slides as a pdf, for taking notes\n\n\nSlides Notes\nSlides with the notes I wrote in class, posted afterward\n\n\nMuddy Points\nExtra explanation when several exit tickets ask about the same thing"
+    "text": "What the schedule columns mean\n\n\n\n\n\n\n\nColumn\nWhat you will find\n\n\n\n\nExit tix\nThe exit ticket for that class, due 7 days later\n\n\nModule and Topic\nWhat we cover\n\n\nTB\nSections of the textbook\n\n\nKey Info\nAnnouncements, such as a changed due date or a common homework mistake\n\n\nSlides HTML\nSlides that open in your browser\n\n\nSlides PDF\nThe same slides as a pdf, for taking notes\n\n\nR Code\nThe R file that we run together in class, to download\n\n\nMuddy Points\nExtra explanation when several exit tickets ask about the same thing"
   },
   {
     "objectID": "lessons/00_Intro/00_Intro_key_info.html#textbook",
@@ -2608,7 +2608,7 @@
     "href": "schedule.html#optional-reading-from-2026",
     "title": "Schedule",
     "section": "Optional reading from 2026",
-    "text": "Optional reading from 2026\nThese topics no longer get class time. The Winter 2026 course site keeps the slides online.\n\n\n\nTopic\nSlides\nRelated module\n\n\n\n\nOne-sample z, t and proportion tests, worked through\n2026 slides\n25-26\n\n\nExact binomial test; Fisher’s exact test\n2026 slides\n25\n\n\nMultiple testing\n2026 slides\n26, 30\n\n\nBootstrap-t and BCa intervals in detail\n2026 slides\n24\n\n\nTwo-sample procedures, including the F test for two variances\n2026 slides\n31\n\n\nMatched case-control and crossover designs\n2026 slides\n31\n\n\nThe infer package\n2026 slides\n32\n\n\nRank-test procedures and worked examples\n2026 slides\n33\n\n\nBayesian inference (if module 35 is not taught in class)\n2026 slides\n35"
+    "text": "Optional reading from 2026\nWe will not have time for these topics in class this year. If you would like to read about them, the slides from last year are on the Winter 2026 course site.\n\n\n\nTopic\nSlides\nRelated module\n\n\n\n\nOne-sample z, t and proportion tests, worked through\n2026 slides\n25-26\n\n\nExact binomial test; Fisher’s exact test\n2026 slides\n25\n\n\nMultiple testing\n2026 slides\n26, 30\n\n\nBootstrap-t and BCa intervals in detail\n2026 slides\n24\n\n\nTwo-sample procedures, including the F test for two variances\n2026 slides\n31\n\n\nMatched case-control and crossover designs\n2026 slides\n31\n\n\nThe infer package\n2026 slides\n32\n\n\nRank-test procedures and worked examples\n2026 slides\n33\n\n\nBayesian inference (if module 35 is not taught in class)\n2026 slides\n35"
   },
   {
     "objectID": "lessons/02_Sampling_Distributions/02_Sampling_Distributions.html#exit-ticket",

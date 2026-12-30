@@ -26,12 +26,12 @@ The welcome slides are at the start of [Module 01](/lessons/01_Inference_Problem
 | Column | What you will find |
 |:------------------|:-----------------------------------------------------------------|
 | Exit tix | The exit ticket for that class, due 7 days later |
-| Module and Topic | What we cover. **R code** downloads the file we run together in class |
+| Module and Topic | What we cover |
 | TB | Sections of the textbook |
 | Key Info | Announcements, such as a changed due date or a common homework mistake |
 | Slides HTML | Slides that open in your browser |
 | Slides PDF | The same slides as a pdf, for taking notes |
-| Slides Notes | Slides with the notes I wrote in class, posted afterward |
+| R Code | The R file that we run together in class, to download |
 | Muddy Points | Extra explanation when several exit tickets ask about the same thing |
 
 ## Textbook
