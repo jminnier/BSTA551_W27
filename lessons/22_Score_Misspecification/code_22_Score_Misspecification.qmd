@@ -1,0 +1,186 @@
+---
+title: "Module 22: Score and Wald Intervals; When the Model Is Wrong"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Two intervals for a proportion
+
+**Reading the code:** each function takes the number of events `x` and the number of patients `size`, and returns a table with the lower and upper limits. `score_ci()` is the Wilson formula from the slides.
+
+```{r}
+#| label: ci-functions
+wald_ci <- function(x, size) {
+  p_hat <- x / size
+  margin <- 1.96 * sqrt(p_hat * (1 - p_hat) / size)
+  tibble(lower = p_hat - margin, upper = p_hat + margin)
+}
+
+score_ci <- function(x, size) {
+  p_hat <- x / size
+  center <- (p_hat + 1.96^2 / (2 * size)) / (1 + 1.96^2 / size)
+  margin <- 1.96 * sqrt(p_hat * (1 - p_hat) / size + 1.96^2 / (4 * size^2)) / (1 + 1.96^2 / size)
+  tibble(lower = center - margin, upper = center + margin)
+}
+
+wald_ci(2, 50)
+score_ci(2, 50)
+prop.test(x = 2, n = 50, correct = FALSE)$conf.int
+```
+
+`prop.test()` warns that the sample is small for its Normal approximation.
+
+**Try it:** calculate both intervals for 0 of 20, 10 of 20 and 200 of 5,000. When do they agree?
+
+## Exact coverage
+
+**Reading the code:** `0:size` lists every possible number of events, and `ci(x, size)` calculates the interval for each one. `dbinom()` gives the probability of each result. The part in parentheses is `TRUE` (counted as 1) when the interval contains `p` and `FALSE` (counted as 0) when it does not. We pass the name of a function, `wald_ci` or `score_ci`, as the argument `ci`.
+
+```{r}
+#| label: exact-coverage
+binomial_coverage <- function(p, size, ci) {
+  x <- 0:size
+  limits <- ci(x, size)
+  sum(dbinom(x, size, p) * (limits$lower <= p & p <= limits$upper))
+}
+
+binomial_coverage(p = 0.04, size = 50, ci = wald_ci)
+binomial_coverage(p = 0.04, size = 50, ci = score_ci)
+```
+
+```{r}
+#| label: coverage-curve
+n_enrolled <- 50
+tibble(p = seq(0.005, 0.995, by = 0.0025)) |>
+  mutate(Wald = map_dbl(p, \(q) binomial_coverage(q, n_enrolled, wald_ci)),
+         Score = map_dbl(p, \(q) binomial_coverage(q, n_enrolled, score_ci))) |>
+  pivot_longer(c(Wald, Score), names_to = "method", values_to = "coverage") |>
+  ggplot(aes(x = p, y = coverage, color = method)) +
+  geom_hline(yintercept = 0.95, linetype = "dashed") +
+  geom_line() +
+  coord_cartesian(ylim = c(0.7, 1))
+```
+
+**Try it:** change `n_enrolled` to 20 and then to 500. For which values of $p$ is the Wald interval acceptable with 500 patients?
+
+## Emergency department visits
+
+**Reading the code:** `rnbinom()` simulates counts from a negative binomial distribution. `mu` is the mean and `size` is the parameter $k$ on the slides. A smaller `size` gives more overdispersion. In the simulation below, `map()` keeps the counts for all the patients of a study in the column `x`, and `map_dbl()` calculates one number from them.
+
+```{r}
+#| label: ed-data
+set.seed(551)
+ed_visits <- rnbinom(100, size = 0.8, mu = 2)
+c(mean = mean(ed_visits), variance = var(ed_visits))
+table(ed_visits)
+```
+
+```{r}
+#| label: nb-coverage
+count_study <- function(k, patients) {
+  tibble(study = 1:5000) |>
+    mutate(x = map(study, \(i) rnbinom(patients, size = k, mu = 2)),
+           xbar = map_dbl(x, mean),
+           s = map_dbl(x, sd)) |>
+    summarise(poisson_wald = mean(abs(xbar - 2) < 1.96 * sqrt(xbar / patients)),
+              sample_sd = mean(abs(xbar - 2) < 1.96 * s / sqrt(patients)))
+}
+
+set.seed(551)
+count_study(k = 1, patients = 100)
+```
+
+**Try it:** use `k = 4` and `k = 0.5`. Then use 400 patients with `k = 0.5`.
+
+## A bootstrap standard error
+
+**Reading the code:** `sample(ed_visits, replace = TRUE)` draws 100 values from our own 100 patients. Some patients are drawn more than once and others not at all. We calculate the mean of each new sample, and the standard deviation of these means is the bootstrap standard error.
+
+```{r}
+#| label: boot-se
+set.seed(551)
+boot_means <- tibble(resample = 1:2000) |>
+  mutate(estimate = map_dbl(resample, \(i) mean(sample(ed_visits, replace = TRUE))))
+
+c(poisson = sqrt(mean(ed_visits) / 100),
+  sample_sd = sd(ed_visits) / sqrt(100),
+  bootstrap = sd(boot_means$estimate))
+```
+
+## Activity: make the interval fail
+
+Each function simulates 5,000 studies and returns the mean of the estimates and the coverage of the usual Wald interval. With the first setting the model is correct, or nearly correct. Change the setting until the coverage is below 80%.
+
+### Group A: waiting times that are not Exponential
+
+The true mean is 20 minutes. With `shape = 1` the data are Exponential.
+
+```{r}
+#| label: group-a
+waiting_study <- function(shape, patients) {
+  tibble(study = 1:5000) |>
+    mutate(xbar = map_dbl(study, \(i) mean(rgamma(patients, shape = shape, rate = shape / 20)))) |>
+    summarise(mean_estimate = mean(xbar),
+              coverage = mean(abs(xbar - 20) < 1.96 * xbar / sqrt(patients)))
+}
+
+waiting_study(shape = 1, patients = 50)
+```
+
+To see the distribution, use for example `hist(rgamma(1000, shape = 3, rate = 3 / 20))`.
+
+### Group B: patients in 10 clinics
+
+The true response rate is 30% on average. `spread` is the standard deviation of the log odds between clinics. With `spread = 0` all clinics are the same.
+
+**Reading the code:** `rnorm(10, 0, spread)` gives each clinic its own difference from the average, and `plogis()` changes the log odds into 10 response rates. `rbinom()` then simulates the number of responders in each clinic. The true average rate changes a little with `spread`, so the function first estimates it from many clinics.
+
+```{r}
+#| label: group-b
+clinic_study <- function(spread, per_clinic) {
+  true_rate <- mean(plogis(-0.85 + rnorm(1e5, 0, spread)))
+  tibble(study = 1:5000) |>
+    mutate(responders = map_dbl(study, \(i) sum(rbinom(10, per_clinic, plogis(-0.85 + rnorm(10, 0, spread))))),
+           p_hat = responders / (10 * per_clinic),
+           se = sqrt(p_hat * (1 - p_hat) / (10 * per_clinic))) |>
+    summarise(true_rate = true_rate,
+              mean_estimate = mean(p_hat),
+              coverage = mean(abs(p_hat - true_rate) < 1.96 * se))
+}
+
+clinic_study(spread = 0, per_clinic = 10)
+```
+
+To see 10 response rates, use for example `plogis(-0.85 + rnorm(10, 0, 0.5))`.
+
+### Group C: patients who are cured
+
+The true mean is 1.5 seizures per month. `cured` is the proportion of patients who always have 0 seizures. With `cured = 0` the data are Poisson.
+
+```{r}
+#| label: group-c
+seizure_study <- function(cured, patients) {
+  tibble(study = 1:5000) |>
+    mutate(xbar = map_dbl(study, \(i) mean(rbinom(patients, 1, 1 - cured) *
+                                             rpois(patients, 1.5 / (1 - cured))))) |>
+    summarise(mean_estimate = mean(xbar),
+              coverage = mean(abs(xbar - 1.5) < 1.96 * sqrt(xbar / patients)))
+}
+
+seizure_study(cured = 0, patients = 100)
+```

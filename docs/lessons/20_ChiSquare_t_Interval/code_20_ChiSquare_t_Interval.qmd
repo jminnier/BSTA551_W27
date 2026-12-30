@@ -1,0 +1,147 @@
+---
+title: "Module 20: Chi-Squared and t from Normal Samples; the t Interval"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## The iron study
+
+```{r}
+#| label: hemoglobin
+hgb <- c(1.2, 0.4, 2.1, 1.6, 0.9, 1.8, -0.3, 1.4, 2.4, 1.0)
+c(n = length(hgb), mean = mean(hgb), sd = sd(hgb))
+```
+
+## Using s with 1.96
+
+**Reading the code:** `expand_grid()` makes 5,000 rows for each sample size. `map()` simulates one sample for each row and keeps it in the column `x`. `map_dbl()` then calculates one number from each sample.
+
+```{r}
+#| label: z-with-s
+set.seed(551)
+normal_studies <- expand_grid(size = c(5, 10, 30, 100), study = 1:5000) |>
+  mutate(x = map(size, \(m) rnorm(m, mean = 1.2, sd = 0.8)),
+         xbar = map_dbl(x, mean),
+         s = map_dbl(x, sd),
+         covers = abs(xbar - 1.2) < 1.96 * s / sqrt(size))
+
+normal_studies |>
+  group_by(size) |>
+  summarise(coverage = mean(covers))
+```
+
+**Try it:** replace `s` with the true value, `0.8`, in the last line of `mutate()`. What is the coverage now?
+
+## The distribution of the sample variance
+
+**Reading the code:** `after_stat(density)` rescales the histogram so that its total area is 1. Then we can compare it with a density curve, which `geom_function()` draws. `args` holds the extra argument for `dchisq()`.
+
+```{r}
+#| label: chisq
+normal_studies |>
+  filter(size == 10) |>
+  mutate(scaled_variance = 9 * s^2 / 0.8^2) |>
+  ggplot(aes(x = scaled_variance)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 50, fill = "steelblue", color = "white") +
+  geom_function(fun = dchisq, args = list(df = 9), color = "#D0101A", linewidth = 1.2) +
+  labs(x = expression((n - 1) * s^2 / sigma^2), y = "Density")
+```
+
+**Try it:** draw the curve for 10 degrees of freedom instead of 9. Is the difference easy to see?
+
+## The t interval
+
+**Reading the code:** `qt()` gives percentiles of a t distribution, in the same way that `qnorm()` does for the Normal distribution. `t.test()` calculates the interval directly, and `$conf.int` picks the interval from its results.
+
+```{r}
+#| label: t-interval
+n_hgb <- length(hgb)
+se_hgb <- sd(hgb) / sqrt(n_hgb)
+t_crit <- qt(0.975, df = n_hgb - 1)
+c(lower = mean(hgb) - t_crit * se_hgb, upper = mean(hgb) + t_crit * se_hgb)
+
+t.test(hgb)$conf.int
+```
+
+**Try it:** calculate the 90% interval by hand and with `t.test(hgb, conf.level = 0.90)`.
+
+```{r}
+#| label: t-coverage
+normal_studies |>
+  mutate(t_covers = abs(xbar - 1.2) < qt(0.975, df = size - 1) * s / sqrt(size)) |>
+  group_by(size) |>
+  summarise(z_with_s = mean(covers), t = mean(t_covers))
+```
+
+## Coverage for skewed data
+
+**Reading the code:** `t_coverage()` is a function that we write ourselves. It has three arguments: `draw` is a function that simulates `k` patients, `mu` is the true mean, and `size` is the number of patients in each study. The result is a table with one row. The last two columns are the proportions of studies in which the whole interval is below or above the true mean.
+
+```{r}
+#| label: t-exponential
+t_coverage <- function(draw, mu, size) {
+  tibble(study = 1:5000) |>
+    mutate(x = map(study, \(i) draw(size)),
+           xbar = map_dbl(x, mean),
+           margin = qt(0.975, df = size - 1) * map_dbl(x, sd) / sqrt(size)) |>
+    summarise(n = size,
+              coverage = mean(abs(xbar - mu) < margin),
+              interval_below_mu = mean(xbar + margin < mu),
+              interval_above_mu = mean(xbar - margin > mu))
+}
+
+set.seed(551)
+length_of_stay <- \(k) rexp(k, rate = 1 / 5)
+t_coverage(length_of_stay, mu = 5, size = 10)
+```
+
+**Reading the code:** to use several sample sizes, `map()` runs `t_coverage()` once for each value of `m`, and `list_rbind()` puts the rows into one table.
+
+```{r}
+#| label: t-exponential-sizes
+map(c(10, 20, 40, 100, 300), \(m) t_coverage(length_of_stay, mu = 5, size = m)) |>
+  list_rbind()
+```
+
+## If time: the interval for a standard deviation
+
+```{r}
+#| label: sigma-interval
+sqrt((n_hgb - 1) * var(hgb) / qchisq(c(0.975, 0.025), df = n_hgb - 1))
+```
+
+## Activity: your variable
+
+Each line simulates `k` patients for one group. The true means are in the comments.
+
+```{r}
+#| label: activity-data
+costs <- \(k) rlnorm(k, meanlog = 0, sdlog = 1)                          # A: mean is exp(0.5)
+biomarker <- \(k) 10 + rt(k, df = 3)                                     # B: mean is 10
+home_care <- \(k) rbinom(k, size = 1, prob = 0.3) * rexp(k, rate = 1 / 10)  # C: mean is 3
+```
+
+Write down your prediction first. Then replace the two `NA` values with the function for your variable and its true mean.
+
+```{r}
+#| label: activity-coverage
+#| eval: false
+t_coverage(draw = NA, mu = NA, size = 10)
+```
+
+To look at one sample of 10 patients, use for example `costs(10)`. Look at several samples. What do the samples have in common when their mean is too small?

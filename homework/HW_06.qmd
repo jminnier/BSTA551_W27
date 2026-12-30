@@ -1,0 +1,103 @@
+---
+title: "Homework 6"
+subtitle: "BSTA 551"
+date-modified: "today"
+description: "Due: `r library(here); source(here('class_dates.R')); hw6 %>% format('%m/%d')` at 11pm"
+format:
+  html:
+    link-external-newwindow: true
+    toc: true
+  pdf: default
+editor_options:
+  chunk_output_type: console
+---
+
+```{r}
+#| label: "setup"
+#| include: false
+knitr::opts_chunk$set(echo = TRUE)
+
+library(here)
+source(here("class_dates.R"))
+```
+
+::: {.callout-tip appearance="minimal"}
+**Due `r hw6 %>% format("%m/%d")` at 11pm**
+:::
+
+## Directions
+
+**Please turn in this homework on Brightspace: [HW 6 submission](https://brightspace.ohsu.edu/d2l/common/dialogs/quickLink/quickLink.d2l?ou=23363&type=dropbox&rcode=A51C7398-E4FD-4C12-844F-190DA44C898D-126361).** Submit a pdf, or an html file rendered from a qmd. Please include the source qmd too. You can type your work or submit photos of handwritten work in a single file.
+
+*Show your work.* Homework is graded on completion, so a clear attempt with a wrong answer still counts.
+
+This homework covers Modules 19-22: coverage and pivots, the $t$ interval, Wald and score intervals, and intervals when the model is wrong. For simulations, use `set.seed(551)`.
+
+The qmd for this page is on [GitHub](https://github.com/jminnier/BSTA551_W27/blob/main/homework/HW_06.qmd).
+
+## Questions
+
+### Problem 1: Battery life of an insulin pump (Module 19)
+
+The time in hours until the battery of an insulin pump has to be replaced is modeled as Exponential with rate $\lambda$. Eight batteries lasted
+$$145,\; 89,\; 203,\; 67,\; 112,\; 156,\; 178,\; 94$$
+
+**Part a.** Let $h = 2\lambda\sum X_i$. Use the three facts about gamma distributions from Module 19 to show that $h \sim \chi^2_{16}$. Explain why $h$ is a pivot, and why $\sum X_i$ is not.
+
+**Part b.** Use the pivot to derive a 95% confidence interval for $\lambda$. Calculate it for these batteries. In R, `qchisq(p, df)` gives the percentiles of a chi-squared distribution.
+
+**Part c.** Find 95% confidence intervals for the mean battery life, $1/\lambda$, and for the probability that a battery lasts at least 100 hours, $e^{-100\lambda}$. Explain why the lower limit for $\lambda$ gives the upper limit for both of these.
+
+### Problem 2: Waiting times in an emergency department (Modules 19-20)
+
+In a pilot study, the waiting times of 20 randomly selected patients in an emergency department have a mean of 47 minutes and a standard deviation of 18 minutes.
+
+**Part a.** Calculate a 95% $t$ interval for the mean waiting time. Which assumptions does the interval need? Waiting times are often skewed to the right. If they are skewed here, what would you expect to happen to the coverage?
+
+**Part b.** The director of the department reads your result and says, "So 95% of our patients wait between 39 and 55 minutes. Our target is a mean of 45 minutes, so we have met it." Write three or four sentences to the director. Explain what the interval describes, and what we can and can't conclude about the target.
+
+**Part c.** The director would like a margin of error of 5 minutes in a larger study. Use the pilot standard deviation as if it were the true $\sigma$ to find the sample size, with $z_{0.025} = 1.96$. Then check whether this sample size is still large enough when you use the $t$ critical value. If it isn't, find the smallest sample size that is.
+
+### Problem 3: Side effects of a new drug (Modules 21-22)
+
+In a phase II trial, 8 of 60 patients have gastrointestinal side effects.
+
+**Part a.** The Fisher information in one Bernoulli observation is $I(p) = \dfrac{1}{p(1-p)}$. Use it to find the standard error of $\hat{p}$, and calculate the 95% Wald interval for $p$.
+
+**Part b.** Use the delta method to find the standard error of the log odds, $\log\dfrac{\hat{p}}{1 - \hat{p}}$. Calculate a 95% interval for the log odds and transform the limits back to the probability scale. (*Hint:* `plogis()` in R changes log odds into a probability.)
+
+**Part c.** Calculate the 95% score interval, for example with `prop.test(x, n, correct = FALSE)`. Compare the three intervals. The company would like to say that the risk of side effects is below 20%. Which interval would you report, and does it support this statement? Explain in two or three sentences.
+
+### Problem 4: Falls in a nursing home (Module 22)
+
+A nursing home records the number of falls in one year for 80 residents. The sample mean is 1.5 falls and the sample variance is 4.2. An analyst models the counts as Poisson$(\lambda)$ and reports the Wald interval $\hat{\lambda} \pm 1.96\sqrt{\hat{\lambda}/n}$.
+
+**Part a.** Calculate the analyst's interval. Explain why the Poisson model is doubtful for these data, and give a possible reason in terms of the residents. If the true variance is 4.2 and the true mean is 1.5, what is the approximate coverage of the analyst's interval?
+
+**Part b.** The analyst suggests collecting data from 800 residents to solve the problem. **Before you simulate,** write down what you expect the coverage to be with 800 residents, and why. Then simulate 5,000 studies with 80 residents and 5,000 studies with 800, using a negative binomial distribution with mean 1.5 and variance 4.2. Compare the results with your prediction.
+
+You can start from this code, which follows the simulation in the Module 22 R file. Load the tidyverse first with `library(tidyverse)`.
+
+```{r}
+#| eval: false
+set.seed(551)
+
+# x holds the counts for all the residents in one study
+# replace each NA with a condition that is TRUE when the interval contains 1.5
+falls_study <- function(residents) {
+  tibble(study = 1:5000) |>
+    mutate(x = map(study, \(i) rnbinom(residents, size = 0.833, mu = 1.5)),
+           xbar = map_dbl(x, mean),
+           s = map_dbl(x, sd),
+           poisson_covers = NA,
+           corrected_covers = NA) |>     # for part c
+    summarise(residents = residents,
+              mean_estimate = mean(xbar),
+              poisson = mean(poisson_covers),
+              corrected = mean(corrected_covers))
+}
+
+bind_rows(falls_study(80), falls_study(800))
+```
+
+**Part c.** Suggest a standard error that does not depend on the Poisson model. Calculate the corrected 95% interval for the 80 residents, and add it to your simulation. Then write two or three sentences for the analyst: is the estimate of 1.5 falls still useful, and what should be changed in the report?

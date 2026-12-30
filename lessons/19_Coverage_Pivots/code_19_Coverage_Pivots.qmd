@@ -1,0 +1,148 @@
+---
+title: "Module 19: Confidence Intervals: Coverage and Pivots"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## The blood pressure trial
+
+```{r}
+#| label: z-interval
+xbar <- 11.3
+sigma <- 10
+n_patients <- 25
+
+margin <- 1.96 * sigma / sqrt(n_patients)
+c(lower = xbar - margin, upper = xbar + margin)
+```
+
+**Reading the code:** `qnorm(0.975)` is the value with 97.5% of the standard Normal distribution below it. This leaves 2.5% above it, so it is the multiplier for a 95% interval.
+
+```{r}
+#| label: critical-values
+qnorm(0.975)
+qnorm(0.95)     # for a 90% interval
+qnorm(0.995)    # for a 99% interval
+```
+
+**Try it:** calculate an 80% interval. Which value do you need inside `qnorm()`?
+
+## Simulating the coverage
+
+**Reading the code:** each row is one trial. `map_dbl()` repeats the calculation once for each row and returns one number, here the mean reduction for 25 simulated patients. The column `covers` is `TRUE` when the true mean, 8, is between the two limits, and `mean(covers)` is the proportion of `TRUE` values.
+
+```{r}
+#| label: coverage
+set.seed(551)
+trials <- tibble(study = 1:10000) |>
+  mutate(xbar = map_dbl(study, \(i) mean(rnorm(25, mean = 8, sd = 10))),
+         lower = xbar - 1.96 * 10 / sqrt(25),
+         upper = xbar + 1.96 * 10 / sqrt(25),
+         covers = lower < 8 & upper > 8)
+
+trials
+trials |> summarise(coverage = mean(covers))
+```
+
+**Try it:** change the multiplier from 1.96 to 1.645 in both lines. What coverage do you expect?
+
+**Try it:** suppose that the true standard deviation is 14, but we still use 10 in the formula. Change only `sd = 10` inside `rnorm()`. What happens to the coverage?
+
+## A pivot for Exponential data
+
+**Reading the code:** `expand_grid()` makes one row for each combination of a rate and a study number. For each row we simulate eight waiting times with that rate and add them up. `qchisq()` gives percentiles of a chi-squared distribution.
+
+```{r}
+#| label: pivot
+set.seed(551)
+totals <- expand_grid(rate = c(0.02, 0.05, 0.2), study = 1:5000) |>
+  mutate(total = map_dbl(rate, \(r) sum(rexp(8, rate = r))),
+         pivot = 2 * rate * total)
+
+totals |>
+  group_by(rate) |>
+  summarise(mean_total = mean(total),
+            mean_pivot = mean(pivot),
+            lower_2.5 = quantile(pivot, 0.025),
+            upper_2.5 = quantile(pivot, 0.975))
+
+qchisq(c(0.025, 0.975), df = 16)
+```
+
+The mean of the total changes with the rate, but the distribution of the pivot is the same for all three.
+
+## The exact interval
+
+```{r}
+#| label: exact-ci
+waits <- c(12, 35, 8, 21, 47, 15, 26, 18)
+n_waits <- length(waits)
+a <- qchisq(0.025, df = 2 * n_waits)
+b <- qchisq(0.975, df = 2 * n_waits)
+
+c(lower_rate = a / (2 * sum(waits)), upper_rate = b / (2 * sum(waits)))
+c(lower_mean = 2 * sum(waits) / b, upper_mean = 2 * sum(waits) / a)
+```
+
+**Try it:** find a 95% interval for the probability that a patient waits more than 60 minutes, $e^{-60\lambda}$, by transforming the limits for the rate.
+
+## Coverage with eight patients
+
+**Reading the code:** `map()` keeps all eight simulated times in the column `x`, so that we can calculate the total, the mean and the standard deviation from the same sample.
+
+```{r}
+#| label: coverage-exact
+set.seed(551)
+tibble(study = 1:10000) |>
+  mutate(x = map(study, \(i) rexp(8, rate = 0.05)),
+         total = map_dbl(x, sum),
+         xbar = map_dbl(x, mean),
+         s = map_dbl(x, sd),
+         exact_covers = 2 * total / b < 20 & 2 * total / a > 20,
+         z_covers = abs(xbar - 20) < 1.96 * s / sqrt(8)) |>
+  summarise(exact = mean(exact_covers), z_interval = mean(z_covers))
+```
+
+**Try it:** replace `rexp(8, rate = 0.05)` with `rgamma(8, shape = 4, rate = 0.2)`. These waiting times also have a mean of 20, but they are not Exponential. What happens to the coverage of the exact interval?
+
+## Activity: checking statements C and E
+
+Statement C says that 95 of every 100 intervals contain the true mean. The next chunk divides the 10,000 trials into 100 sets of 100, and counts the intervals that contain the mean in each set.
+
+```{r}
+#| label: activity-c
+sets <- trials |>
+  mutate(set = rep(1:100, each = 100)) |>
+  group_by(set) |>
+  summarise(number_covering = sum(covers))
+
+ggplot(sets, aes(x = number_covering)) +
+  geom_bar(fill = "#1626C9") +
+  labs(x = "Intervals that contain the true mean, out of 100", y = "Sets of 100 trials")
+```
+
+Statement E is about the mean of a **second** trial. Replace the `NA` with a condition that is `TRUE` when the second mean is inside the interval from the first trial.
+
+```{r}
+#| label: activity-e
+#| eval: false
+trials |>
+  mutate(second_xbar = map_dbl(study, \(i) mean(rnorm(25, mean = 8, sd = 10))),
+         second_inside = NA) |>
+  summarise(probability = mean(second_inside))
+```

@@ -2693,5 +2693,537 @@
     "title": "Reading the R Code",
     "section": "When these topics come up in BSTA 526",
     "text": "When these topics come up in BSTA 526\nThis table is based on the Winter 2026 schedule, so the weeks may be a little different this year. Those lectures did not include \\(t), expand_grid(), set.seed() or the probability functions, so please ask me if you have questions about them.\n\n\n\n\n\n\n\nWeek\nTopics\n\n\n\n\n1\nfunctions and arguments, &lt;-, c(), vectors, mean(), NA, packages\n\n\n2\ndata frames, tibbles, $, first ggplot() with geom_point() and labs()\n\n\n3\nthe pipe, filter(), select(), arrange(), facet_wrap(), boxplots\n\n\n4\nmutate(), group_by(), summarize(), across(), case_when(), factor()\n\n\n5-7\nbind_rows(), joins, pivot_longer(), more on factors, geom_line(), geom_histogram()\n\n\n8\nwriting functions, lists, [[ ]]\n\n\n9\nfor loops, map(), map_dbl(), list_rbind()"
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#today",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#today",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nExplain what is random in a confidence interval, and what “95% confidence” refers to.\nEstimate the coverage of an interval by simulation.\nCalculate a z interval, and the sample size needed for a given margin of error.\nDecide whether a quantity is a pivot, and use a pivot to derive an interval.\nCalculate an exact confidence interval for the rate of an Exponential distribution.\n\nReading: Devore 8.1. The probability bridge (parts 4 and 5) has the gamma facts that we use today.\nR code for this module: code_19_Coverage_Pivots.qmd"
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#warm-up",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#warm-up",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 13\nFor a large sample, \\(\\hat{\\theta} \\;\\dot\\sim\\; N\\left(\\theta, SE^2\\right)\\). What is the probability that \\(\\hat{\\theta}\\) is within 1.96 standard errors of \\(\\theta\\)?\n\nAbout 0.95, because \\(P(-1.96 &lt; Z &lt; 1.96) = 0.95\\) for a standard Normal variable.\n\n\n\n\n2. From BSTA 550\n\\(X_1, \\ldots, X_n\\) are independent Exponential waiting times with rate \\(\\lambda\\). What is the distribution of the total, \\(\\sum X_i\\)?\n\nA gamma distribution with shape \\(n\\) and rate \\(\\lambda\\)."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#example-a-blood-pressure-trial",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#example-a-blood-pressure-trial",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Example: a blood pressure trial",
+    "text": "Example: a blood pressure trial\nTwenty-five adults with hypertension take a new drug for eight weeks. Their systolic blood pressure falls by \\(\\bar{x} = 11.3\\) mmHg on average.\n\nFrom many earlier trials, the standard deviation of the reduction is known to be about \\(\\sigma = 10\\) mmHg.\nThe clinic would like to use the drug if the mean reduction in the population, \\(\\mu\\), is at least 5 mmHg.\n\n\nThe sample mean won’t be exactly equal to \\(\\mu\\). Its standard error is \\(\\sigma/\\sqrt{n} = 10/\\sqrt{25} = 2\\) mmHg.\n\n\nThe clinic needs to know which values of \\(\\mu\\) are reasonable given these data, and in particular whether values below 5 are among them. A confidence interval answers this kind of question.\n\n\nWe begin with \\(\\sigma\\) known because the algebra is simpler. In Module 20 we estimate \\(\\sigma\\) from the sample."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#from-a-probability-statement-to-an-interval",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#from-a-probability-statement-to-an-interval",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "From a probability statement to an interval",
+    "text": "From a probability statement to an interval\nFor a Normal sample, or a large sample by the central limit theorem, \\(\\dfrac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}} \\sim N(0, 1)\\). So \\[P\\left(-1.96 &lt; \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}} &lt; 1.96\\right) = 0.95\\]\n\nMultiply by \\(\\sigma/\\sqrt{n}\\), subtract \\(\\bar{X}\\), and multiply by \\(-1\\), which reverses the inequalities: \\[P\\left(\\bar{X} - 1.96\\,\\frac{\\sigma}{\\sqrt{n}} \\;&lt;\\; \\mu \\;&lt;\\; \\bar{X} + 1.96\\,\\frac{\\sigma}{\\sqrt{n}}\\right) = 0.95\\]\n\n\nIn the trial, \\(11.3 \\pm 1.96 \\times 2 = 11.3 \\pm 3.9\\), so the 95% confidence interval is 7.4 to 15.2 mmHg. All of these values are above 5 mmHg."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#definitions",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#definitions",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Definitions",
+    "text": "Definitions\n\n\n\n\n\n\nDefinition: confidence interval (Devore 8.1)\n\n\nA 95% confidence interval for \\(\\theta\\) is a pair of statistics \\(L\\) and \\(U\\), calculated from the sample, with \\[P(L &lt; \\theta &lt; U) = 0.95 \\quad \\text{for every possible value of } \\theta\\] The probability 0.95 is the confidence level, written \\(1 - \\alpha\\) in general.\n\n\n\n\n\n\\(L\\) and \\(U\\) are random variables. A new sample would give a different interval.\n\\(\\theta\\) is a fixed number that we don’t know.\n\n\n\nCoverage probability is the actual probability that the interval contains \\(\\theta\\). Many intervals in practice are based on an approximation or on assumptions about the data. For these, the coverage can be different from the confidence level that we report, so in this course we check it by simulation."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#simulation-100-trials-with-a-true-mean-of-8",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#simulation-100-trials-with-a-true-mean-of-8",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Simulation: 100 trials with a true mean of 8",
+    "text": "Simulation: 100 trials with a true mean of 8\n\n\nCode\nset.seed(551)\ntrials &lt;- tibble(study = 1:10000) |&gt;\n  mutate(xbar = map_dbl(study, \\(i) mean(rnorm(25, mean = 8, sd = 10))),\n         lower = xbar - 1.96 * 10 / sqrt(25),\n         upper = xbar + 1.96 * 10 / sqrt(25),\n         covers = lower &lt; 8 & upper &gt; 8)\n\ntrials |&gt;\n  slice_head(n = 100) |&gt;\n  ggplot(aes(x = study, y = xbar, color = covers)) +\n  geom_hline(yintercept = 8, linewidth = 1) +\n  geom_linerange(aes(ymin = lower, ymax = upper), linewidth = 1) +\n  geom_point(size = 1.8) +\n  scale_color_manual(values = c(`TRUE` = \"steelblue\", `FALSE` = \"#D0101A\"),\n                     labels = c(`TRUE` = \"contains 8\", `FALSE` = \"does not contain 8\")) +\n  labs(x = \"Simulated trial (25 patients each)\", y = \"Mean reduction (mmHg)\", color = NULL) +\n  theme(legend.position = \"top\")\n\n\n\n\ntrials |&gt; summarise(trials = n(), coverage = mean(covers))\n\n# A tibble: 1 × 2\n  trials coverage\n   &lt;int&gt;    &lt;dbl&gt;\n1  10000    0.949\n\n\nEach trial has its own interval, and the true mean stays the same. Of the first 100 intervals, 6 do not contain 8. Over 10,000 trials the coverage is very close to 95%."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#what-does-95-refer-to",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#what-does-95-refer-to",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "What does “95%” refer to?",
+    "text": "What does “95%” refer to?\nBefore we collect the data, \\(\\bar{X}\\) is random, and \\(P(\\bar{X} - 3.9 &lt; \\mu &lt; \\bar{X} + 3.9) = 0.95\\) is a correct probability statement.\n\nAfter we collect the data, the interval is 7.4 to 15.2. Neither the interval nor \\(\\mu\\) is random any more. The interval either contains \\(\\mu\\) or it doesn’t, and we don’t know which.\n\n\n\n\n\n\n\n\nInterpretation\n\n\nWe are 95% confident that the mean reduction in the population is between 7.4 and 15.2 mmHg. This means that we used a method that gives an interval containing the true mean in 95% of samples.\n\n\n\n\n\nThe 95% describes the method over many studies. In your own work you may contribute hundreds of 95% intervals, and if the assumptions hold, about 95% of them will contain the parameter."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#width-confidence-level-and-sample-size",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#width-confidence-level-and-sample-size",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Width, confidence level and sample size",
+    "text": "Width, confidence level and sample size\nThe z interval is \\(\\bar{x} \\pm z_{\\alpha/2}\\,\\sigma/\\sqrt{n}\\). The amount that we add and subtract is the margin of error. With \\(\\sigma = 10\\):\n\n\n\n\n\n\n\n\n\nConfidence level\n\\(z_{\\alpha/2}\\)\nMargin, \\(n = 25\\)\nMargin, \\(n = 100\\)\n\n\n\n\n90%\n1.645\n3.3\n1.6\n\n\n95%\n1.960\n3.9\n2.0\n\n\n99%\n2.576\n5.2\n2.6\n\n\n\n\nA higher confidence level gives a wider interval. To make the interval half as wide we need four times as many patients.\n\n\nPlanning a study. To have a margin of error of at most \\(m\\), solve for \\(n\\): \\[z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}} \\le m \\quad\\Rightarrow\\quad n \\ge \\left(\\frac{z_{\\alpha/2}\\,\\sigma}{m}\\right)^2\\] For a 95% interval with a margin of 2 mmHg, \\(n \\ge (1.96 \\times 10/2)^2 = 96.04\\), so we would enroll 97 patients."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#pivotal-quantities",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#pivotal-quantities",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Pivotal quantities",
+    "text": "Pivotal quantities\nThe derivation of the z interval worked because the distribution of \\((\\bar{X} - \\mu)/(\\sigma/\\sqrt{n})\\) is always \\(N(0, 1)\\), whatever the value of \\(\\mu\\).\n\n\n\n\n\n\nDefinition: pivotal quantity, or pivot (Devore 8.1)\n\n\nA pivot for \\(\\theta\\) is a function \\(h(X_1, \\ldots, X_n; \\theta)\\) of the data and the parameter such that\n\n\\(\\theta\\) is the only unknown quantity in it, and\nits probability distribution does not depend on \\(\\theta\\) or on any other unknown parameter.\n\n\n\n\n\nA pivot is not a statistic, because we can’t calculate it without knowing \\(\\theta\\). We use its distribution to work backwards to the values of \\(\\theta\\) that are reasonable for our data.\n\n\nTo find a confidence interval with a pivot:\n\nFind numbers \\(a\\) and \\(b\\) with \\(P(a &lt; h(X; \\theta) &lt; b) = 0.95\\). They come from the known distribution.\nSolve the two inequalities for \\(\\theta\\)."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#which-of-these-are-pivots",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#which-of-these-are-pivots",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Which of these are pivots?",
+    "text": "Which of these are pivots?\nNormal sample with mean \\(\\mu\\) and standard deviation \\(\\sigma\\). We want an interval for \\(\\mu\\).\n\n\n\n\n\n\n\n\nQuantity\nDistribution\nA pivot for \\(\\mu\\)?\n\n\n\n\n\\(\\bar{X}\\)\n\\(N(\\mu, \\sigma^2/n)\\)\nNo. The distribution depends on \\(\\mu\\).\n\n\n\\(\\bar{X} - \\mu\\), with \\(\\sigma\\) known\n\\(N(0, \\sigma^2/n)\\)\nYes. It gives the same z interval.\n\n\n\\(\\dfrac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\), with \\(\\sigma\\) unknown\n\\(N(0, 1)\\)\nNo. The distribution is known, but we can’t solve for \\(\\mu\\) without \\(\\sigma\\).\n\n\n\n\nThe last row is the usual situation in practice. In Module 20 we replace \\(\\sigma\\) with \\(S\\), and then find the distribution of the new quantity."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#example-waiting-times-in-an-emergency-department",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#example-waiting-times-in-an-emergency-department",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Example: waiting times in an emergency department",
+    "text": "Example: waiting times in an emergency department\nMinutes from arrival until eight patients are seen by a provider: \\[12,\\; 35,\\; 8,\\; 21,\\; 47,\\; 15,\\; 26,\\; 18 \\qquad \\sum x_i = 182, \\quad \\bar{x} = 22.75\\]\nWe model the times as Exponential with rate \\(\\lambda\\). The MLE is \\(\\hat{\\lambda} = 1/\\bar{x} = 0.044\\) patients per minute.\n\nThe z interval relies on \\(\\bar{X}\\) being close to Normal. With eight observations from a skewed distribution, this approximation is not good.\n\n\nBecause we know the distribution of a sum of Exponential variables, we can find an exact interval, which has the correct coverage for any \\(n\\). For this we need a pivot that involves \\(\\sum X_i\\) and \\(\\lambda\\)."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#a-pivot-for-the-exponential-rate",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#a-pivot-for-the-exponential-rate",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "A pivot for the Exponential rate",
+    "text": "A pivot for the Exponential rate\nWe combine three facts from BSTA 550 and the probability bridge.\n\nA sum of \\(n\\) independent Exponential\\((\\lambda)\\) variables is gamma: \\(\\;\\sum X_i \\sim \\text{Gamma}(\\text{shape} = n,\\ \\text{rate} = \\lambda)\\).\n\n\n\nIf we multiply a gamma variable by a constant \\(c\\), the shape stays the same and the rate is divided by \\(c\\). With \\(c = 2\\lambda\\), \\[2\\lambda\\sum X_i \\sim \\text{Gamma}\\left(\\text{shape} = n,\\ \\text{rate} = \\tfrac{\\lambda}{2\\lambda} = \\tfrac{1}{2}\\right)\\]\n\n\n\n\nThe chi-squared distribution with \\(m\\) degrees of freedom is the gamma distribution with shape \\(m/2\\) and rate \\(1/2\\). Here \\(m/2 = n\\), so \\(m = 2n\\).\n\n\n\n\n\n\n\n\nResult (Devore 8.1, Example 8.5)\n\n\nFor a random sample from an Exponential distribution with rate \\(\\lambda\\), \\(\\;2\\lambda\\sum X_i \\sim \\chi^2_{2n}\\). The distribution does not depend on \\(\\lambda\\), so this is a pivot."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#simulation-the-distribution-does-not-depend-on-lambda",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#simulation-the-distribution-does-not-depend-on-lambda",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Simulation: the distribution does not depend on \\(\\lambda\\)",
+    "text": "Simulation: the distribution does not depend on \\(\\lambda\\)\n\n\nCode\nset.seed(551)\ntotals &lt;- expand_grid(rate = c(0.02, 0.05, 0.2), study = 1:5000) |&gt;\n  mutate(total = map_dbl(rate, \\(r) sum(rexp(8, rate = r))),\n         `Total time` = total,\n         `2 × rate × total` = 2 * rate * total) |&gt;\n  pivot_longer(c(`Total time`, `2 × rate × total`), names_to = \"quantity\") |&gt;\n  mutate(quantity = fct_inorder(quantity))\n\nggplot(totals, aes(x = value, color = factor(rate))) +\n  geom_density(linewidth = 1.3) +\n  facet_wrap(~ quantity, scales = \"free\") +\n  scale_color_manual(values = c(\"steelblue\", \"#D0101A\", \"darkgreen\")) +\n  labs(x = NULL, y = \"Density\", color = expression(lambda)) +\n  theme(strip.text = element_text(size = 22), legend.position = \"top\")\n\n\n\nOn the left, the distribution of the total waiting time for eight patients changes with \\(\\lambda\\). On the right, the three curves of \\(2\\lambda\\sum X_i\\) are the same, apart from simulation error. This is the \\(\\chi^2_{16}\\) distribution, which has mean 16."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#solving-for-lambda",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#solving-for-lambda",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Solving for \\(\\lambda\\)",
+    "text": "Solving for \\(\\lambda\\)\nLet \\(a\\) and \\(b\\) be the 2.5th and 97.5th percentiles of \\(\\chi^2_{2n}\\). Then \\[P\\left(a &lt; 2\\lambda\\sum X_i &lt; b\\right) = 0.95\\]\n\nDivide by \\(2\\sum X_i\\), which is positive: \\[P\\left(\\frac{a}{2\\sum X_i} &lt; \\lambda &lt; \\frac{b}{2\\sum X_i}\\right) = 0.95\\]\n\n\nFor the mean waiting time, \\(\\mu = 1/\\lambda\\). Taking reciprocals reverses the inequalities, so the limits change places: \\[\\frac{2\\sum X_i}{b} &lt; \\mu &lt; \\frac{2\\sum X_i}{a}\\]\n\n\nIf we have a confidence interval for \\(\\theta\\) and \\(g\\) is an increasing or decreasing function, we can apply \\(g\\) to the two limits to get an interval for \\(g(\\theta)\\) with the same confidence level."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#the-interval-in-r",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#the-interval-in-r",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "The interval in R",
+    "text": "The interval in R\n\nwaits &lt;- c(12, 35, 8, 21, 47, 15, 26, 18)\nn_patients &lt;- length(waits)\na &lt;- qchisq(0.025, df = 2 * n_patients)\nb &lt;- qchisq(0.975, df = 2 * n_patients)\n\ntibble(parameter = c(\"rate (per minute)\", \"mean (minutes)\"),\n       estimate = c(1 / mean(waits), mean(waits)),\n       lower = c(a / (2 * sum(waits)), 2 * sum(waits) / b),\n       upper = c(b / (2 * sum(waits)), 2 * sum(waits) / a)) |&gt;\n  knitr::kable(digits = c(0, 3, 3, 3))\n\n\n\n\nparameter\nestimate\nlower\nupper\n\n\n\n\nrate (per minute)\n0.044\n0.019\n0.079\n\n\nmean (minutes)\n22.750\n12.619\n52.695\n\n\n\n\n\n\nWe are 95% confident that the mean waiting time is between 12.6 and 52.7 minutes, assuming that waiting times follow an Exponential distribution.\n\n\nThe interval is not symmetric. The upper limit is 30 minutes above the estimate and the lower limit is 10 minutes below it. A formula of the form “estimate \\(\\pm\\) margin” can’t give an interval like this."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#simulation-coverage-with-eight-patients",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#simulation-coverage-with-eight-patients",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Simulation: coverage with eight patients",
+    "text": "Simulation: coverage with eight patients\n\nset.seed(551)\nexact &lt;- tibble(study = 1:10000) |&gt;\n  mutate(x = map(study, \\(i) rexp(8, rate = 0.05)),        # true mean: 20 minutes\n         total = map_dbl(x, sum), xbar = map_dbl(x, mean), s = map_dbl(x, sd),\n         exact_covers = 2 * total / b &lt; 20 & 2 * total / a &gt; 20,\n         z_covers = abs(xbar - 20) &lt; 1.96 * s / sqrt(8)) |&gt;\n  summarise(exact = mean(exact_covers), z_interval = mean(z_covers))\nexact\n\n# A tibble: 1 × 2\n  exact z_interval\n  &lt;dbl&gt;      &lt;dbl&gt;\n1 0.951      0.853\n\n\n\nThe exact interval contains the true mean in 95% of the studies. The interval \\(\\bar{x} \\pm 1.96\\,s/\\sqrt{n}\\) contains it in only about 85%, although both would be reported as “95% confidence intervals”.\n\n\n\n\n\n\n\n\n“Exact” depends on the model\n\n\nThe interval has exactly 95% coverage if the data are Exponential. If they are not, its coverage can also be wrong. We return to this problem in Module 22."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#activity-is-this-interpretation-correct",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#activity-is-this-interpretation-correct",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "Activity: is this interpretation correct?",
+    "text": "Activity: is this interpretation correct?\nA trial with 40 patients reports a mean reduction in systolic blood pressure of 8.4 mmHg, with a 95% confidence interval of 5.1 to 11.7.\n\nDecide whether each statement is correct. If it isn’t, explain the problem and rewrite it.\n\n\n\n\n\n\n\n\nGroup 1\nGroup 2\nGroup 3\n\n\n\n\nA. There is a 95% probability that the true mean is between 5.1 and 11.7.\nD. About 95% of the patients had a reduction between 5.1 and 11.7 mmHg.\nG. A true mean reduction of 6 mmHg is compatible with these data.\n\n\nB. We are 95% confident that the true mean is between 5.1 and 11.7.\nE. If we repeat the trial, there is a 95% probability that the new sample mean will be between 5.1 and 11.7.\nH. The interval does not include 0, so the reduction is large enough to be useful for patients.\n\n\nC. If we repeat the trial 100 times, 95 of the 100 intervals will contain the true mean.\nF. The method that we used gives an interval containing the true mean in 95% of studies.\nI. A 99% interval from the same data would be narrower, because we would be more confident.\n\n\n\n17 minutes: 10 to work, 7 to report. Each group presents the statement that was hardest to correct."
+  },
+  {
+    "objectID": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#references",
+    "href": "lessons/19_Coverage_Pivots/19_Coverage_Pivots.html#references",
+    "title": "Module 19: Confidence Intervals: Coverage and Pivots",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Section 8.1 (including Example 8.5 for the Exponential pivot).\nCasella G, Berger RL. Statistical Inference, 2nd ed. Duxbury; 2002. Section 9.2.2, “Pivotal Quantities” (optional)."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#today",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#today",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDefine the chi-squared and \\(t\\) distributions, and explain how they arise from a Normal sample.\nExplain why the interval needs a larger multiplier than 1.96 when we estimate \\(\\sigma\\).\nCalculate and interpret a one-sample \\(t\\) interval.\nSay which assumptions the \\(t\\) interval uses.\nUse a simulation to judge whether the \\(t\\) interval is reliable for skewed data.\n\nReading: Devore 6.3-6.4 (the chi-squared and \\(t\\) distributions) and 8.2 (the \\(t\\) interval).\nR code for this module: code_20_ChiSquare_t_Interval.qmd"
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#warm-up",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#warm-up",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 19\nWhy is \\(\\dfrac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) not enough for a confidence interval when \\(\\sigma\\) is unknown?\n\nIts distribution is known, but when we solve for \\(\\mu\\) the limits contain \\(\\sigma\\), which we can’t calculate from the data.\n\n\n\n\n2. From Module 03\nWhat is \\(E(S^2)\\), where \\(S^2 = \\frac{1}{n-1}\\sum(X_i - \\bar{X})^2\\)?\n\n\\(E(S^2) = \\sigma^2\\). The sample variance with divisor \\(n - 1\\) is unbiased."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#example-a-pilot-study-of-iron-therapy",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#example-a-pilot-study-of-iron-therapy",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Example: a pilot study of iron therapy",
+    "text": "Example: a pilot study of iron therapy\nTen patients with anemia take an iron supplement for four weeks. The change in hemoglobin (g/dL) is\n\nhgb &lt;- c(1.2, 0.4, 2.1, 1.6, 0.9, 1.8, -0.3, 1.4, 2.4, 1.0)\nc(n = length(hgb), mean = mean(hgb), sd = sd(hgb))\n\n         n       mean         sd \n10.0000000  1.2500000  0.8031189 \n\n\n\nThere are no earlier studies, so we don’t know \\(\\sigma\\). A natural idea is to use the z interval from Module 19 with \\(s\\) in place of \\(\\sigma\\): \\[\\bar{x} \\pm 1.96\\,\\frac{s}{\\sqrt{n}}\\]\n\n\nWhat do you expect? If the changes are Normal and we use this interval with \\(n = 10\\), will the coverage be below 95%, about 95%, or above 95%? Write down your guess and a reason."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#simulation-using-s-with-1.96",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#simulation-using-s-with-1.96",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Simulation: using \\(s\\) with 1.96",
+    "text": "Simulation: using \\(s\\) with 1.96\n\nset.seed(551)\nnormal_studies &lt;- expand_grid(size = c(5, 10, 30, 100), study = 1:5000) |&gt;\n  mutate(x = map(size, \\(m) rnorm(m, mean = 1.2, sd = 0.8)),\n         xbar = map_dbl(x, mean), s = map_dbl(x, sd),\n         covers = abs(xbar - 1.2) &lt; 1.96 * s / sqrt(size))\n\nnormal_studies |&gt;\n  group_by(size) |&gt;\n  summarise(coverage = mean(covers)) |&gt;\n  pivot_wider(names_from = size, values_from = coverage, names_prefix = \"n = \") |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\nn = 5\nn = 10\nn = 30\nn = 100\n\n\n\n\n0.871\n0.92\n0.934\n0.945\n\n\n\n\n\n\nThe coverage is below 95%, and the difference is largest in small samples. The sample standard deviation is different in every study. When \\(s\\) happens to be too small, the interval is too narrow, and it often does not contain \\(\\mu\\).\n\n\nTo correct this we need the distribution of \\((\\bar{X} - \\mu)/(S/\\sqrt{n})\\). For that we need to know the distribution of \\(S^2\\), and how \\(S^2\\) is related to \\(\\bar{X}\\)."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#the-chi-squared-distribution",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#the-chi-squared-distribution",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "The chi-squared distribution",
+    "text": "The chi-squared distribution\n\n\n\n\n\n\nDefinition (Devore 6.3)\n\n\nIf \\(Z_1, \\ldots, Z_m\\) are independent \\(N(0, 1)\\) variables, then \\(Z_1^2 + \\cdots + Z_m^2\\) has a chi-squared distribution with \\(m\\) degrees of freedom, written \\(\\chi^2_m\\). It has mean \\(m\\) and variance \\(2m\\).\n\n\n\n\n\nCode\nexpand_grid(df = c(2, 4, 9, 16), x = seq(0.01, 35, length.out = 500)) |&gt;\n  mutate(density = dchisq(x, df = df)) |&gt;\n  ggplot(aes(x = x, y = density, color = factor(df))) +\n  geom_line(linewidth = 1.4) +\n  scale_color_manual(values = c(\"orange\", \"steelblue\", \"#D0101A\", \"darkgreen\")) +\n  labs(x = \"x\", y = \"Density\", color = \"df\")\n\n\n\n\n\n\n\n\n\nIt is also a gamma distribution, with shape \\(m/2\\) and rate \\(1/2\\). We used this fact in Module 19. In regression and in many tests, sums of squares are compared with a chi-squared distribution."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#the-distribution-of-s2",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#the-distribution-of-s2",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "The distribution of \\(S^2\\)",
+    "text": "The distribution of \\(S^2\\)\n\n\n\n\n\n\nResult (Devore 6.4)\n\n\nFor a random sample from a Normal distribution with standard deviation \\(\\sigma\\), \\[\\frac{(n-1)S^2}{\\sigma^2} = \\sum_{i=1}^n\\left(\\frac{X_i - \\bar{X}}{\\sigma}\\right)^2 \\;\\sim\\; \\chi^2_{n-1}\\]\n\n\n\nYou saw this result in BSTA 550 (Lesson 18). If we knew \\(\\mu\\) and used it in place of \\(\\bar{X}\\), this would be a sum of \\(n\\) squared standard Normal variables, with \\(n\\) degrees of freedom. Estimating the mean uses one, because the deviations \\(X_i - \\bar{X}\\) always add to zero.\n\nWhat it implies for \\(S^2\\). The mean of \\(\\chi^2_{n-1}\\) is \\(n - 1\\) and its variance is \\(2(n-1)\\), so \\[E(S^2) = \\sigma^2 \\qquad\\text{and}\\qquad \\text{Var}(S^2) = \\frac{2\\sigma^4}{n-1}\\]\n\n\nWith \\(n = 10\\), the standard deviation of \\(S^2\\) is \\(\\sigma^2\\sqrt{2/9} = 0.47\\,\\sigma^2\\). In about a quarter of samples of ten patients, \\(S^2\\) differs from the true variance by more than half of its value."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#barx-and-s2-are-independent-for-normal-data",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#barx-and-s2-are-independent-for-normal-data",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "\\(\\bar{X}\\) and \\(S^2\\) are independent for Normal data",
+    "text": "\\(\\bar{X}\\) and \\(S^2\\) are independent for Normal data\n\n\nCode\nset.seed(551)\nexpand_grid(data = c(\"Normal\", \"Exponential\"), study = 1:1500) |&gt;\n  mutate(x = map(data, \\(d) if (d == \"Normal\") rnorm(10, 5, 5) else rexp(10, rate = 1 / 5)),\n         xbar = map_dbl(x, mean), s = map_dbl(x, sd), data = fct_inorder(data)) |&gt;\n  ggplot(aes(x = xbar, y = s)) +\n  geom_point(alpha = 0.4, color = \"steelblue\") +\n  facet_wrap(~ data, scales = \"free\") +\n  labs(x = expression(bar(x)), y = expression(s)) +\n  theme(strip.text = element_text(size = 22))\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nResult (Devore 6.4)\n\n\nFor a random sample from a Normal distribution, \\(\\bar{X}\\) and \\(S^2\\) are independent.\n\n\n\nThis is a special property of the Normal distribution. For skewed data, such as the Exponential samples on the right, a sample with a small mean usually has a small standard deviation too. This will explain the results of a later simulation."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#the-t-distribution",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#the-t-distribution",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "The \\(t\\) distribution",
+    "text": "The \\(t\\) distribution\n\n\n\n\n\n\nDefinition (Devore 6.3)\n\n\nIf \\(Z \\sim N(0, 1)\\) and \\(Y \\sim \\chi^2_\\nu\\) are independent, then \\(T = \\dfrac{Z}{\\sqrt{Y/\\nu}}\\) has a \\(t\\) distribution with \\(\\nu\\) degrees of freedom, written \\(t_\\nu\\).\n\n\n\n\n\nCode\nexpand_grid(df = c(2, 9, Inf), x = seq(-5, 5, length.out = 500)) |&gt;\n  mutate(density = dt(x, df = df),\n         curve = factor(df, labels = c(\"t, 2 df\", \"t, 9 df\", \"Normal\"))) |&gt;\n  ggplot(aes(x = x, y = density, color = curve)) +\n  geom_line(linewidth = 1.4) +\n  scale_color_manual(values = c(\"orange\", \"#D0101A\", \"steelblue\")) +\n  labs(x = \"x\", y = \"Density\", color = NULL)\n\n\n\n\n\n\n\n\n\nIt is symmetric around zero, with heavier tails than the Normal distribution because the denominator is also random. As \\(\\nu\\) increases, \\(Y/\\nu\\) gets close to 1 and the curve approaches the standard Normal."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#gossets-theorem",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#gossets-theorem",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Gosset’s theorem",
+    "text": "Gosset’s theorem\n\n\n\n\n\n\nTheorem (Devore 6.4)\n\n\nFor a random sample from a Normal distribution with mean \\(\\mu\\), \\(\\quad T = \\dfrac{\\bar{X} - \\mu}{S/\\sqrt{n}} \\sim t_{n-1}\\)\n\n\n\nWilliam Gosset worked at the Guinness brewery, where samples were small. He published the result in 1908 under the name “Student”.\n\nWhy it is true. Divide the numerator and the denominator by \\(\\sigma/\\sqrt{n}\\): \\[\\frac{\\bar{X} - \\mu}{S/\\sqrt{n}} = \\frac{\\dfrac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}}{S/\\sigma} = \\frac{\\overbrace{(\\bar{X} - \\mu)/(\\sigma/\\sqrt{n})}^{N(0,\\,1)}}{\\sqrt{\\underbrace{(n-1)S^2/\\sigma^2}_{\\chi^2_{n-1}}\\Big/(n-1)}}\\]\n\n\nThe numerator and denominator are independent, so this is exactly the definition of \\(t_{n-1}\\). The unknown \\(\\sigma\\) is no longer in the expression on the left, so \\(T\\) is a pivot for \\(\\mu\\)."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#the-t-interval",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#the-t-interval",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "The \\(t\\) interval",
+    "text": "The \\(t\\) interval\nLet \\(t_{\\alpha/2,\\,n-1}\\) be the upper \\(\\alpha/2\\) critical value. Then \\[P\\left(-t_{\\alpha/2,\\,n-1} &lt; \\frac{\\bar{X} - \\mu}{S/\\sqrt{n}} &lt; t_{\\alpha/2,\\,n-1}\\right) = 1 - \\alpha\\]\n\n\n\n\n\n\n\nResult: one-sample \\(t\\) interval (Devore 8.2)\n\n\nFor a Normal sample, a \\(100(1-\\alpha)\\%\\) confidence interval for \\(\\mu\\) is \\(\\quad \\bar{x} \\pm t_{\\alpha/2,\\,n-1}\\,\\dfrac{s}{\\sqrt{n}}\\)\n\n\n\n\n\nThe multiplier for a 95% interval depends on \\(n\\). In large samples it is close to 1.96, and the \\(z\\) and \\(t\\) intervals are nearly the same.\n\ntibble(n = c(5, 10, 20, 50, 100, 1000)) |&gt;\n  mutate(t_critical = qt(0.975, df = n - 1)) |&gt;\n  pivot_wider(names_from = n, values_from = t_critical, names_prefix = \"n = \") |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\nn = 5\nn = 10\nn = 20\nn = 50\nn = 100\nn = 1000\n\n\n\n\n2.776\n2.262\n2.093\n2.01\n1.984\n1.962"
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#example-the-iron-study",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#example-the-iron-study",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Example: the iron study",
+    "text": "Example: the iron study\n\nn_hgb &lt;- length(hgb)\nse_hgb &lt;- sd(hgb) / sqrt(n_hgb)\nt_crit &lt;- qt(0.975, df = n_hgb - 1)\nc(lower = mean(hgb) - t_crit * se_hgb, upper = mean(hgb) + t_crit * se_hgb)\n\n    lower     upper \n0.6754833 1.8245167 \n\nt.test(hgb)$conf.int\n\n[1] 0.6754833 1.8245167\nattr(,\"conf.level\")\n[1] 0.95\n\n\n\nWe estimate a mean increase of 1.25 g/dL (95% CI 0.7 to 1.8, \\(n = 10\\)).\n\n\nWith 1.96 in place of the \\(t\\) critical value, 2.26, the interval would be 0.8 to 1.7. The difference looks small, but it is the reason that the coverage was too low in the simulation."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#where-did-we-use-normal-data",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#where-did-we-use-normal-data",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Where did we use Normal data?",
+    "text": "Where did we use Normal data?\nWe used the Normal distribution three times:\n\n\\(\\bar{X}\\) is exactly Normal.\n\\((n-1)S^2/\\sigma^2\\) is chi-squared.\n\\(\\bar{X}\\) and \\(S^2\\) are independent.\n\n\nIf the data are not Normal, none of the three is exactly true, and \\(T\\) does not have exactly a \\(t\\) distribution.\n\n\nIn large samples the interval is still approximately correct. By the central limit theorem \\(\\bar{X}\\) is close to Normal, and \\(S\\) is close to \\(\\sigma\\) because it is consistent. Slutsky’s theorem (Module 05) combines them: \\[\\frac{\\bar{X} - \\mu}{S/\\sqrt{n}} \\xrightarrow{d} N(0, 1)\\]\n\n\nA method is robust if its actual coverage stays close to the stated level when an assumption is not true. How large \\(n\\) has to be depends on how skewed the data are."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#simulation-exponential-data",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#simulation-exponential-data",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Simulation: Exponential data",
+    "text": "Simulation: Exponential data\nLength of stay is modeled as Exponential with a mean of 5 days.\n\n\nCode for t_coverage(): simulate 5,000 studies and check each t interval\nt_coverage &lt;- function(draw, mu, size) {\n  tibble(study = 1:5000) |&gt;\n    mutate(x = map(study, \\(i) draw(size)),\n           xbar = map_dbl(x, mean),\n           margin = qt(0.975, df = size - 1) * map_dbl(x, sd) / sqrt(size)) |&gt;\n    summarise(n = size,\n              coverage = mean(abs(xbar - mu) &lt; margin),\n              interval_below_mu = mean(xbar + margin &lt; mu),\n              interval_above_mu = mean(xbar - margin &gt; mu))\n}\n\n\n\nset.seed(551)\nlength_of_stay &lt;- \\(k) rexp(k, rate = 1 / 5)\nmap(c(10, 20, 40, 100, 300), \\(m) t_coverage(length_of_stay, mu = 5, size = m)) |&gt;\n  list_rbind() |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\nn\ncoverage\ninterval_below_mu\ninterval_above_mu\n\n\n\n\n10\n0.900\n0.098\n0.002\n\n\n20\n0.913\n0.079\n0.008\n\n\n40\n0.931\n0.059\n0.010\n\n\n100\n0.941\n0.046\n0.012\n\n\n300\n0.945\n0.038\n0.017\n\n\n\n\n\n\nWith 10 patients the coverage is about 90%, and in nearly all of the studies that miss, the whole interval is below the true mean. These are samples without any very long stays. Their mean is too small, and their standard deviation is too small as well, so the interval is both too low and too narrow."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#using-the-t-interval-in-practice",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#using-the-t-interval-in-practice",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Using the \\(t\\) interval in practice",
+    "text": "Using the \\(t\\) interval in practice\nMany textbooks give a rule such as “\\(n \\ge 30\\) is large enough”. Devore mentions 40. The simulation shows why a single number can’t be right for all data: the sample size we need depends mainly on skewness.\n\n\n\n\n\n\n\n\nData\nCoverage of the 95% \\(t\\) interval\n\n\n\n\nRoughly symmetric, no extreme outliers\nClose to 95% even for small \\(n\\)\n\n\nModerately skewed (such as Exponential)\nClose to 95% for \\(n\\) of about 100\n\n\nVery skewed (such as costs)\nCan need several hundred observations\n\n\n\n\n\nWhat to do\n\nPlot the data. With a small sample you can’t check the shape well, so also use what is known about the variable from earlier studies.\nSimulate from a distribution that looks like your data, as we do today, and look at the coverage.\nFor a skewed variable, consider an analysis of \\(\\log(X)\\), which estimates a different parameter (the geometric mean), or a bootstrap interval (Modules 23-24)."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#if-time-an-interval-for-sigma",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#if-time-an-interval-for-sigma",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "If time: an interval for \\(\\sigma\\)",
+    "text": "If time: an interval for \\(\\sigma\\)\n\\((n-1)S^2/\\sigma^2 \\sim \\chi^2_{n-1}\\) is a pivot for \\(\\sigma^2\\). With \\(a\\) and \\(b\\) the 2.5th and 97.5th percentiles of \\(\\chi^2_{n-1}\\), \\[\\frac{(n-1)s^2}{b} &lt; \\sigma^2 &lt; \\frac{(n-1)s^2}{a} \\qquad \\text{(Devore 8.4)}\\]\n\nsqrt((n_hgb - 1) * var(hgb) / qchisq(c(0.975, 0.025), df = n_hgb - 1))\n\n[1] 0.5524135 1.4661821\n\n\n\n\n\n\n\n\n\nThis interval is not robust\n\n\nWith Exponential data and \\(n = 50\\), the coverage of the “95%” interval for \\(\\sigma^2\\) is only about 70%, and it does not improve with a larger sample. The central limit theorem helps with \\(\\bar{X}\\), but it does not make \\((n-1)S^2/\\sigma^2\\) chi-squared. The spread of \\(S^2\\) depends on the tails of the distribution."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#activity-coverage-for-data-that-are-not-normal",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#activity-coverage-for-data-that-are-not-normal",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Activity: coverage for data that are not Normal",
+    "text": "Activity: coverage for data that are not Normal\n\n\nCode\nset.seed(551)\ncosts &lt;- \\(k) rlnorm(k, meanlog = 0, sdlog = 1)                      # mean exp(0.5) = 1.65\nbiomarker &lt;- \\(k) 10 + rt(k, df = 3)                                 # mean 10\nvisits &lt;- \\(k) rbinom(k, size = 1, prob = 0.3) * rexp(k, rate = 1 / 10)  # mean 3\nbind_rows(tibble(group = \"A. Hospital cost ($1,000s)\", x = costs(3000)),\n          tibble(group = \"B. Biomarker with outliers\", x = biomarker(3000)),\n          tibble(group = \"C. Hours of home care (70% are 0)\", x = visits(3000))) |&gt;\n  group_by(group) |&gt;\n  filter(x &lt; quantile(x, 0.995), x &gt; quantile(x, 0.005) - 0.01) |&gt;\n  ggplot(aes(x = x)) +\n  geom_histogram(bins = 45, fill = \"#1626C9\", color = \"white\") +\n  facet_wrap(~ group, scales = \"free\") +\n  labs(x = NULL, y = \"Patients\") +\n  theme(strip.text = element_text(size = 18))\n\n\n\n\n\n\n\n\n\n\nEach group takes one variable.\n\nBefore you use R, write down your prediction for the coverage of the 95% \\(t\\) interval with \\(n = 10\\). Do you expect the intervals that miss to be too low, too high, or some of each? Explain why.\nUse t_coverage() in the class R file with \\(n = 10\\). Compare the result with your prediction.\nFind a sample size for which the coverage is at least 94%, or show that the interval already works well.\nWhat would you tell an investigator who has 25 patients and this kind of data?\n\n17 minutes: 11 to work, 6 to report. Each group presents its prediction, the coverage, and its advice."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#references",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#references",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 6.3, 6.4, 8.2 and 8.4.\nThe proofs that \\(\\bar{X}\\) and \\(S^2\\) are independent and that \\((n-1)S^2/\\sigma^2\\) is chi-squared are in Devore 6.4 (optional)."
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#exit-ticket",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#exit-ticket",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/KcbUvyfTt5\nDue 7 days after class"
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#today",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#today",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nConstruct a Wald interval for a parameter estimated by maximum likelihood.\nFind the standard error from the Fisher information.\nUse the delta method to find an interval for a function of the parameter.\nCalculate an interval on the log or log odds scale and transform it back, and explain why this is often better.\nRecognize situations where a Wald interval is unreliable.\n\nReading: Devore 7.4 (large-sample properties of the MLE) and 8.3 (the Wald interval for a proportion).\nR code for this module: code_21_Wald_Intervals.qmd"
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#warm-up",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#warm-up",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 13\nFor a large sample, what is the approximate distribution of the MLE \\(\\hat{\\theta}\\)?\n\n\\[\\hat{\\theta} \\;\\dot\\sim\\; N\\left(\\theta,\\ \\frac{1}{nI(\\theta)}\\right)\\] This holds when the support does not depend on \\(\\theta\\).\n\n\n\n\n2. From Module 11\nWhat is the Fisher information in one Bernoulli\\((p)\\) observation? In one Exponential\\((\\lambda)\\) observation?\n\n\\[I(p) = \\frac{1}{p(1-p)}, \\qquad I(\\lambda) = \\frac{1}{\\lambda^2}\\]"
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#example-time-to-readmission",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#example-time-to-readmission",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "Example: time to readmission",
+    "text": "Example: time to readmission\nIn Module 13 we had the number of months until readmission for 20 patients with heart failure, modeled as Exponential\\((\\lambda)\\).\n\nreadmit &lt;- c(7.5, 22.9, 2.3, 25.1, 5.7, 31.0, 27.1, 2.4, 12.4, 9.9,\n             7.1, 31.9, 18.7, 18.2, 17.2, 3.6, 6.5, 5.6, 0.7, 21.6)\nn_readmit &lt;- length(readmit)\nrate_hat &lt;- 1 / mean(readmit)\nrate_se &lt;- rate_hat / sqrt(n_readmit)\nc(estimate = rate_hat, se = rate_se)\n\n  estimate         se \n0.07209805 0.01612161 \n\n\n\nA quality report needs a confidence interval for this rate, and also one for the probability that a patient stays out of the hospital for a year.\n\n\nIn Module 19 we found an exact interval for \\(\\lambda\\), because we knew the distribution of \\(\\sum X_i\\). For most models we can’t find an exact pivot. The Wald interval needs only the MLE and its standard error, so it works for nearly any model."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#from-the-large-sample-theorem-to-an-interval",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#from-the-large-sample-theorem-to-an-interval",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "From the large-sample theorem to an interval",
+    "text": "From the large-sample theorem to an interval\nIf \\(n\\) is large, then \\[\\frac{\\hat{\\theta} - \\theta}{1/\\sqrt{nI(\\theta)}} \\;\\dot\\sim\\; N(0, 1)\\]\n\nThe denominator contains the unknown \\(\\theta\\), so we substitute the MLE. By Slutsky’s theorem the ratio is still approximately \\(N(0, 1)\\), so it is an approximate pivot. We solve for \\(\\theta\\) as before.\n\n\n\n\n\n\n\nDefinition: Wald interval\n\n\nAn approximate 95% confidence interval for \\(\\theta\\) is \\[\\hat{\\theta} \\pm 1.96\\;\\widehat{SE}(\\hat{\\theta}), \\qquad \\widehat{SE}(\\hat{\\theta}) = \\frac{1}{\\sqrt{nI(\\hat{\\theta})}}\\]\n\n\n\n\n\n\nIt is named after Abraham Wald. Almost every “estimate (95% CI)” for an odds ratio, rate ratio or hazard ratio in a medical journal is a Wald interval, usually calculated on the log scale."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#two-examples",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#two-examples",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "Two examples",
+    "text": "Two examples\nExponential rate. \\(nI(\\lambda) = n/\\lambda^2\\), so \\(\\widehat{SE} = \\hat{\\lambda}/\\sqrt{n}\\). For the readmission data,\n\nrate_hat + c(-1, 1) * 1.96 * rate_se\n\n[1] 0.04049969 0.10369642\n\n\nWe estimate 7.2 readmissions per 100 patient-months (95% CI 4 to 10.4).\n\nProportion (Devore 8.3). \\(nI(p) = \\dfrac{n}{p(1-p)}\\), so \\(\\widehat{SE} = \\sqrt{\\hat{p}(1-\\hat{p})/n}\\). In a trial where 52 of 80 patients respond to treatment,\n\np_hat &lt;- 52 / 80\np_hat + c(-1, 1) * 1.96 * sqrt(p_hat * (1 - p_hat) / 80)\n\n[1] 0.5454794 0.7545206\n\n\nThe estimated response rate is 65% (95% CI 55% to 75%)."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-interval-depends-on-the-scale",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-interval-depends-on-the-scale",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "The interval depends on the scale",
+    "text": "The interval depends on the scale\nIf times are Exponential with rate \\(\\lambda\\), their mean is \\(\\mu = 1/\\lambda\\). Its MLE is \\(\\bar{x}\\), with \\(\\widehat{SE}(\\hat{\\mu}) = \\bar{x}/\\sqrt{n}\\) by the delta method. For the 8 waiting times in Module 19, with \\(\\bar{x} = 22.75\\) minutes, there are three ways to find an interval for the mean:\n\n\nCode\nwaits &lt;- c(12, 35, 8, 21, 47, 15, 26, 18)\nxbar &lt;- mean(waits); m &lt;- length(waits)\ntibble(method = c(\"Wald for the mean\", \"Wald for the rate, then take reciprocals\", \"Exact (Module 19)\"),\n       lower = c(xbar - 1.96 * xbar / sqrt(m), 1 / ((1 / xbar) * (1 + 1.96 / sqrt(m))),\n                 2 * sum(waits) / qchisq(0.975, 2 * m)),\n       upper = c(xbar + 1.96 * xbar / sqrt(m), 1 / ((1 / xbar) * (1 - 1.96 / sqrt(m))),\n                 2 * sum(waits) / qchisq(0.025, 2 * m))) |&gt;\n  knitr::kable(digits = 1)\n\n\n\n\n\nmethod\nlower\nupper\n\n\n\n\nWald for the mean\n7.0\n38.5\n\n\nWald for the rate, then take reciprocals\n13.4\n74.1\n\n\nExact (Module 19)\n12.6\n52.7\n\n\n\n\n\n\nThe two Wald intervals use the same data, the same model and the same theorem, but they are very different. The point estimate does not have this problem, because MLEs are invariant.\n\n\nIn a large sample, \\(\\hat{\\lambda}\\) and \\(\\hat{\\mu}\\) are both approximately Normal and the two intervals are nearly the same. With eight patients, neither of them is close to Normal. We can often improve the approximation by choosing a better scale."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#a-function-of-the-parameter",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#a-function-of-the-parameter",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "A function of the parameter",
+    "text": "A function of the parameter\nIf we want an interval for \\(g(\\theta)\\), the delta method (Module 13) gives the standard error: \\[g(\\hat{\\theta}) \\pm 1.96\\;|g'(\\hat{\\theta})|\\;\\widehat{SE}(\\hat{\\theta})\\]\n\nExample. The probability of staying out of the hospital for 12 months is \\(S(12) = e^{-12\\lambda}\\), with \\(g'(\\lambda) = -12e^{-12\\lambda}\\).\n\nsurv_hat &lt;- exp(-12 * rate_hat)\nsurv_se &lt;- 12 * surv_hat * rate_se\n\nsurv_hat + c(-1, 1) * 1.96 * surv_se\n\n[1] 0.2613509 0.5806035\n\n\n\n\nAnother way: transform the limits of the interval for \\(\\lambda\\). Because \\(e^{-12\\lambda}\\) decreases with \\(\\lambda\\), the limits change places.\n\nexp(-12 * (rate_hat + c(1, -1) * 1.96 * rate_se))\n\n[1] 0.2881261 0.6150841\n\n\nBoth are valid approximate 95% intervals. The second one always stays between 0 and 1 when the limits for \\(\\lambda\\) are positive."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#a-problem-with-small-counts",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#a-problem-with-small-counts",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "A problem with small counts",
+    "text": "A problem with small counts\nIn a safety study, 3 of 40 patients have a serious adverse event.\n\np_ae &lt;- 3 / 40\np_ae + c(-1, 1) * 1.96 * sqrt(p_ae * (1 - p_ae) / 40)\n\n[1] -0.006625823  0.156625823\n\n\nThe lower limit is negative, which is impossible for a probability.\n\nWe could report 0 as the lower limit, but that does not solve the problem. We know that \\(p\\) is not 0, because we observed three events.\n\n\nThe negative limit is a sign that the Normal approximation is poor here. The sampling distribution of \\(\\hat{p}\\) is skewed when \\(p\\) is close to 0, and a symmetric interval does not fit it well.\n\n\nAn alternative: find the interval for a transformed parameter that can take any value, and whose estimate is closer to Normal. Then transform the limits back."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-log-scale-for-a-rate",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-log-scale-for-a-rate",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "The log scale for a rate",
+    "text": "The log scale for a rate\nA rate is positive, but \\(\\log\\lambda\\) can be any number. With \\(g(\\lambda) = \\log\\lambda\\) and \\(g'(\\lambda) = 1/\\lambda\\), the delta method gives \\[\\widehat{SE}(\\log\\hat{\\lambda}) = \\frac{1}{\\hat{\\lambda}}\\cdot\\widehat{SE}(\\hat{\\lambda})\\]\n\nFor the Exponential, \\(\\widehat{SE}(\\hat{\\lambda}) = \\hat{\\lambda}/\\sqrt{n}\\), so \\(\\widehat{SE}(\\log\\hat{\\lambda}) = 1/\\sqrt{n}\\). It does not depend on \\(\\hat{\\lambda}\\).\n\n\nThe interval for \\(\\log\\lambda\\) is \\(\\log\\hat{\\lambda} \\pm 1.96/\\sqrt{n}\\). Exponentiate the limits to return to the original scale: \\[\\left(\\hat{\\lambda}\\,e^{-1.96/\\sqrt{n}},\\;\\; \\hat{\\lambda}\\,e^{+1.96/\\sqrt{n}}\\right)\\]\n\nexp(log(rate_hat) + c(-1, 1) * 1.96 / sqrt(n_readmit))\n\n[1] 0.0465142 0.1117536\n\n\n\n\nBoth limits are positive. The estimate is multiplied and divided by the same number, 1.55, so the interval is not symmetric around \\(\\hat{\\lambda}\\)."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#why-the-log-scale-works-better-here",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#why-the-log-scale-works-better-here",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "Why the log scale works better here",
+    "text": "Why the log scale works better here\n\n\nCode\nrates &lt;- seq(0.012, 0.115, length.out = 400)\nll &lt;- \\(l) m * log(l) - l * sum(waits)\ncurves &lt;- tibble(rate = rates, exact = ll(rate) - ll(1 / xbar),\n                 q_rate = -m / 2 * (rate * xbar - 1)^2,\n                 q_log = -m / 2 * log(rate * xbar)^2)\nbind_rows(curves |&gt; transmute(scale = \"Rate\", x = rate, `Log-likelihood` = exact, `Normal approximation` = q_rate),\n          curves |&gt; transmute(scale = \"Log of the rate\", x = log(rate), `Log-likelihood` = exact, `Normal approximation` = q_log)) |&gt;\n  pivot_longer(c(`Log-likelihood`, `Normal approximation`), names_to = \"curve\") |&gt;\n  mutate(scale = fct_inorder(scale)) |&gt;\n  ggplot(aes(x = x, y = value, color = curve, linetype = curve)) +\n  geom_line(linewidth = 1.4) +\n  facet_wrap(~ scale, scales = \"free_x\") +\n  coord_cartesian(ylim = c(-5, 0)) +\n  scale_color_manual(values = c(\"black\", \"#D0101A\")) +\n  labs(x = NULL, y = \"Relative to the maximum\", color = NULL, linetype = NULL) +\n  theme(strip.text = element_text(size = 22), legend.position = \"top\", panel.spacing = unit(3, \"lines\"))\n\n\n\n\n\n\n\n\n\nThese are the log-likelihoods for the eight waiting times. A Wald interval replaces the log-likelihood with a parabola that has the same curvature at the MLE. On the rate scale (left) the log-likelihood is skewed, and the parabola does not follow it well. On the log scale (right) the two curves are closer, so the Normal approximation is better."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#simulation-coverage-for-the-mean-waiting-time",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#simulation-coverage-for-the-mean-waiting-time",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "Simulation: coverage for the mean waiting time",
+    "text": "Simulation: coverage for the mean waiting time\n\nset.seed(551)\n# the true mean is 20 minutes\nexpand_grid(size = c(8, 20, 50, 200), study = 1:10000) |&gt;\n  mutate(xbar = map_dbl(size, \\(k) mean(rexp(k, rate = 0.05))),\n         wald_mean = abs(xbar - 20) &lt; 1.96 * xbar / sqrt(size),\n         log_scale = abs(log(xbar) - log(20)) &lt; 1.96 / sqrt(size)) |&gt;\n  group_by(size) |&gt;\n  summarise(wald_mean = mean(wald_mean), log_scale = mean(log_scale))\n\n# A tibble: 4 × 3\n   size wald_mean log_scale\n  &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;\n1     8     0.891     0.936\n2    20     0.921     0.942\n3    50     0.940     0.948\n4   200     0.947     0.950\n\n\n\n\nOn the original scale the coverage is about 90% with eight patients, and it is still below 95% with 50.\nOn the log scale it is about 94% with only eight patients, and close to 95% in the larger samples.\n\n\n\nThe log interval for the mean and the log interval for the rate are the same interval, because \\(\\log\\mu = -\\log\\lambda\\). If we use the log scale, we no longer have to choose between the two parameters."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-log-odds-scale-for-a-proportion",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-log-odds-scale-for-a-proportion",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "The log odds scale for a proportion",
+    "text": "The log odds scale for a proportion\nFor \\(g(p) = \\log\\dfrac{p}{1-p}\\) we found in Module 13 that \\(g'(p) = \\dfrac{1}{p(1-p)}\\). With \\(x\\) events in \\(n\\) patients, \\[\\widehat{SE}\\left(\\log\\tfrac{\\hat{p}}{1-\\hat{p}}\\right) = \\frac{1}{\\hat{p}(1-\\hat{p})}\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}} = \\frac{1}{\\sqrt{n\\hat{p}(1-\\hat{p})}} = \\sqrt{\\frac{1}{x} + \\frac{1}{n - x}}\\]\n\nTo transform back, use \\(p = \\dfrac{e^\\eta}{1 + e^\\eta}\\), which is plogis() in R. For the 3 adverse events in 40 patients,\n\nlog_odds &lt;- log(3 / 37)\nse_log_odds &lt;- sqrt(1 / 3 + 1 / 37)\nplogis(log_odds + c(-1, 1) * 1.96 * se_log_odds)\n\n[1] 0.0243899 0.2082152\n\n\n\n\nThe estimated risk is 7.5% (95% CI 2.4% to 20.8%). On the original scale the interval was \\(-0.7\\%\\) to 15.7%.\n\n\nThe formula can’t be used if \\(x = 0\\) or \\(x = n\\), because the log odds are infinite. In Module 22 we find an interval that works in those cases too."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-same-interval-in-r-output",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-same-interval-in-r-output",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "The same interval in R output",
+    "text": "The same interval in R output\nglm() uses maximum likelihood and reports Wald standard errors. A logistic regression with only an intercept estimates the log odds:\n\nfit &lt;- glm(cbind(3, 37) ~ 1, family = binomial)\nsummary(fit)$coefficients[, 1:2]\n\n  Estimate Std. Error \n-2.5123056  0.6003002 \n\nplogis(confint.default(fit))\n\n                 2.5 %    97.5 %\n(Intercept) 0.02439041 0.2082117\n\n\nThese agree with our calculations. Regression software uses the same method for each coefficient \\(\\beta\\):\n\n\n\n\n\n\n\n\nModel\nScale for the Wald interval\nReported as\n\n\n\n\nLogistic regression (BSTA 513)\nlog odds\nodds ratio, \\(e^{\\hat\\beta}\\)\n\n\nPoisson regression\nlog rate\nrate ratio, \\(e^{\\hat\\beta}\\)\n\n\nCox regression (survival analysis)\nlog hazard\nhazard ratio, \\(e^{\\hat\\beta}\\)\n\n\n\n\nA published interval such as “odds ratio 2.0 (95% CI 1.0 to 4.0)” is symmetric on the log scale."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#when-is-a-wald-interval-unreliable",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#when-is-a-wald-interval-unreliable",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "When is a Wald interval unreliable?",
+    "text": "When is a Wald interval unreliable?\n\nSmall samples, or few events. The number of events is often more important than the number of patients.\nEstimates near a boundary, such as a probability near 0 or 1.\nSkewed log-likelihoods. A transformation such as the log or log odds usually helps.\nModels where the support depends on the parameter. The large-sample theorem does not apply, for example for the maximum of a Uniform distribution.\nA model that is wrong. The Fisher information gives the right standard error only if the model is right. This is the second half of Module 22.\n\n\n\n\n\n\n\n\nA quick check\n\n\nCalculate the interval on two scales. If the results are nearly the same, the sample is probably large enough for the Normal approximation. If they are very different, use a transformation, an exact interval or a bootstrap interval, or simulate the coverage."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#activity-a-wald-interval-for-an-infection-rate",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#activity-a-wald-interval-for-an-infection-rate",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "Activity: a Wald interval for an infection rate",
+    "text": "Activity: a Wald interval for an infection rate\nThe number of bloodstream infections per month in an intensive care unit is modeled as Poisson\\((\\lambda)\\). Each unit reports \\(n = 10\\) months.\n\\[\\text{Unit 1: 43 infections in total} \\qquad\\qquad \\text{Unit 2: 3 infections in total}\\]\n\nAll groups: the MLE is \\(\\hat{\\lambda} = \\bar{x}\\) and \\(I(\\lambda) = 1/\\lambda\\). Derive the standard error and the Wald interval for \\(\\lambda\\).\nThen find a 95% interval for both units:\n\nGroup A: for \\(\\lambda\\), on the original scale.\nGroup B: for \\(\\lambda\\), using the log scale. Write your standard error in terms of the total number of infections.\nGroup C: for the probability of a month without infections, \\(P(X = 0) = e^{-\\lambda}\\), with the delta method.\n\nWould you report your interval for Unit 1? For Unit 2? Explain why or why not.\n17 minutes: 11 to work, 6 to report. Each group writes its formula and its two intervals on the board."
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-wald-interval-for-a-poisson-rate",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#the-wald-interval-for-a-poisson-rate",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "The Wald interval for a Poisson rate",
+    "text": "The Wald interval for a Poisson rate"
+  },
+  {
+    "objectID": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#references",
+    "href": "lessons/21_Wald_Intervals/21_Wald_Intervals.html#references",
+    "title": "Module 21: Wald Intervals from Fisher Information",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 7.4 and 8.3.\nCasella G, Berger RL. Statistical Inference, 2nd ed. Duxbury; 2002. Section 10.4.1, “Approximate Maximum Likelihood Intervals” (the general form of the Wald interval, optional)."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#today",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#today",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nExplain how the score interval differs from the Wald interval.\nCalculate a score (Wilson) interval for a proportion.\nCalculate the coverage of an interval for a proportion, and compare two methods.\nExplain why an interval can have the wrong coverage when the model is wrong, even in a large sample.\nRecognize overdispersed counts, and use a standard error that does not depend on the Poisson model.\n\nReading: Devore 8.3. The material on wrong models is not in Devore.\nR code for this module: code_22_Score_Misspecification.qmd"
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#warm-up",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#warm-up",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 21\nWhat is the 95% Wald interval for a proportion if 0 of 20 patients have a side effect?\n\n\\(\\hat{p} = 0\\), so \\(\\widehat{SE} = \\sqrt{0 \\times 1/20} = 0\\), and the interval is 0 to 0.\n\n\n\n\n2. From Module 11\nWhat are the mean and the variance of the score, \\(\\ell'(\\theta)\\), at the true value of \\(\\theta\\)?\n\nThe mean is 0 and the variance is \\(nI(\\theta)\\), the information in the sample."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#example-side-effects-in-a-small-trial",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#example-side-effects-in-a-small-trial",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Example: side effects in a small trial",
+    "text": "Example: side effects in a small trial\nIn an early trial, 0 of 20 patients have a serious side effect. In a second trial it is 2 of 50.\n\n\n\n\nEstimate\n95% Wald interval\n\n\n\n\n0 of 20\n0%\n0% to 0%\n\n\n2 of 50\n4%\n\\(-1.4\\%\\) to 9.4%\n\n\n\n\nWe could not use either interval in a safety report. With the first one, we would be reporting that the risk is exactly zero after only 20 patients. If the true risk were 5%, we would see no events in 20 patients with probability \\(0.95^{20} = 0.36\\).\n\n\nThe problem comes from the standard error. The Wald interval estimates it with \\(\\hat{p}\\), and when \\(\\hat{p}\\) is close to 0 the estimated standard error is too small."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#keep-the-parameter-in-the-standard-error",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#keep-the-parameter-in-the-standard-error",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Keep the parameter in the standard error",
+    "text": "Keep the parameter in the standard error\nWald: the standard error uses the estimate. \\[-1.96 &lt; \\frac{\\hat{p} - p}{\\sqrt{\\hat{p}(1-\\hat{p})/n}} &lt; 1.96\\]\n\nScore: the standard error uses the parameter \\(p\\), the same \\(p\\) that is in the numerator. \\[-1.96 &lt; \\frac{\\hat{p} - p}{\\sqrt{p(1-p)/n}} &lt; 1.96\\]\n\n\nBoth ratios are approximately \\(N(0, 1)\\). The second one needs one fewer approximation, because we don’t replace \\(p\\) with \\(\\hat{p}\\). It is a little harder to solve, because \\(p\\) appears in two places.\n\n\nThe score interval contains all the values of \\(p\\) that satisfy the second pair of inequalities. In other words, it contains each value of \\(p\\) for which our estimate is within 1.96 standard errors, where the standard error is calculated for that \\(p\\)."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#why-it-is-called-the-score-interval",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#why-it-is-called-the-score-interval",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Why it is called the score interval",
+    "text": "Why it is called the score interval\nThe score for a sample of \\(n\\) Bernoulli observations with \\(x\\) events (Module 11) is \\[\\ell'(p) = \\frac{x}{p} - \\frac{n-x}{1-p} = \\frac{n(\\hat{p} - p)}{p(1-p)}\\]\n\nIts mean is 0 and its variance is \\(nI(p) = \\dfrac{n}{p(1-p)}\\). Divide the score by its standard deviation: \\[\\frac{\\ell'(p)}{\\sqrt{nI(p)}} = \\frac{n(\\hat{p}-p)}{p(1-p)}\\cdot\\sqrt{\\frac{p(1-p)}{n}} = \\frac{\\hat{p} - p}{\\sqrt{p(1-p)/n}} \\qquad \\text{(the ratio from the last slide)}\\]\n\n\n\n\n\n\n\nDefinition: score interval\n\n\nAn approximate 95% score interval is the set of all \\(\\theta\\) with \\(\\quad \\left|\\dfrac{\\ell'(\\theta)}{\\sqrt{nI(\\theta)}}\\right| \\le 1.96\\)\n\n\n\n\n\n\nKeeping the values of \\(\\theta\\) that a test does not reject is called inverting a test (Module 30)."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#the-two-intervals-for-2-events-in-50-patients",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#the-two-intervals-for-2-events-in-50-patients",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "The two intervals for 2 events in 50 patients",
+    "text": "The two intervals for 2 events in 50 patients\n\n\nCode\ntibble(p = seq(-0.03, 0.2, length.out = 800)) |&gt;\n  mutate(Wald = (0.04 - p) / sqrt(0.04 * 0.96 / 50),\n         Score = if_else(p &gt; 0, (0.04 - p) / sqrt(pmax(p * (1 - p), 1e-9) / 50), NA)) |&gt;\n  pivot_longer(c(Wald, Score), names_to = \"method\", values_to = \"ratio\") |&gt;\n  ggplot(aes(x = p, y = ratio, color = method)) +\n  annotate(\"rect\", xmin = -Inf, xmax = Inf, ymin = -1.96, ymax = 1.96, fill = \"grey85\", alpha = 0.6) +\n  geom_line(linewidth = 1.5, na.rm = TRUE) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  annotate(\"point\", x = c(-0.0143, 0.0943), y = c(1.96, -1.96), color = \"#D0101A\", size = 5) +\n  annotate(\"point\", x = c(0.0110, 0.1346), y = c(1.96, -1.96), color = \"#1626C9\", size = 5) +\n  coord_cartesian(ylim = c(-4, 4)) +\n  scale_color_manual(values = c(Wald = \"#D0101A\", Score = \"#1626C9\")) +\n  labs(x = \"p\", y = expression((hat(p) - p) / SE), color = NULL) +\n  theme(legend.position = \"top\")\n\n\n\n\n\n\n\n\n\nAn interval contains the values of \\(p\\) for which the curve is inside the gray band. The Wald ratio is a straight line, so its interval is symmetric around 0.04 and extends below zero. The score curve bends, because the standard error changes with \\(p\\). Its interval, 1.1% to 13.5%, contains only possible values."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#the-score-interval-for-a-proportion",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#the-score-interval-for-a-proportion",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "The score interval for a proportion",
+    "text": "The score interval for a proportion\n\n\n\n\n\n\nResult: score interval, also called the Wilson interval (Devore 8.3)\n\n\nWith \\(z = z_{\\alpha/2}\\), the limits are \\[\\frac{\\hat{p} + \\dfrac{z^2}{2n}}{1 + \\dfrac{z^2}{n}} \\;\\pm\\; \\frac{z\\sqrt{\\dfrac{\\hat{p}(1-\\hat{p})}{n} + \\dfrac{z^2}{4n^2}}}{1 + \\dfrac{z^2}{n}}\\]\n\n\n\n\n\nThe center is a weighted average of \\(\\hat{p}\\) and \\(\\frac{1}{2}\\), so it is moved slightly toward \\(\\frac{1}{2}\\). The weight on \\(\\frac{1}{2}\\) is \\(z^2/(n + z^2)\\), about 7% for \\(n = 50\\).\nWhen \\(\\hat{p} = 0\\) the width is not zero, because of the term \\(z^2/4n^2\\).\nWhen \\(n\\) is large, the terms with \\(z^2\\) are negligible and we get the Wald interval.\n\n\n\nOptional derivation\n\nSquare the inequality to get \\((\\hat{p} - p)^2 \\le z^2p(1-p)/n\\). Collect the terms in \\(p\\): \\[\\left(1 + \\tfrac{z^2}{n}\\right)p^2 - \\left(2\\hat{p} + \\tfrac{z^2}{n}\\right)p + \\hat{p}^2 \\le 0\\] The limits are the two solutions of this quadratic equation, from the quadratic formula."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#calculating-it-in-r",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#calculating-it-in-r",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Calculating it in R",
+    "text": "Calculating it in R\n\n\nCode for wald_ci() and score_ci(), from the two formulas\nwald_ci &lt;- function(x, size) {\n  p_hat &lt;- x / size\n  margin &lt;- 1.96 * sqrt(p_hat * (1 - p_hat) / size)\n  tibble(lower = p_hat - margin, upper = p_hat + margin)\n}\n\nscore_ci &lt;- function(x, size) {\n  p_hat &lt;- x / size\n  center &lt;- (p_hat + 1.96^2 / (2 * size)) / (1 + 1.96^2 / size)\n  margin &lt;- 1.96 * sqrt(p_hat * (1 - p_hat) / size + 1.96^2 / (4 * size^2)) / (1 + 1.96^2 / size)\n  tibble(lower = center - margin, upper = center + margin)\n}\n\n\n\nbind_rows(`0 of 20, Wald` = wald_ci(0, 20),\n          `0 of 20, score` = score_ci(0, 20),\n          `2 of 50, Wald` = wald_ci(2, 50),\n          `2 of 50, score` = score_ci(2, 50), .id = \"interval\") |&gt;\n  mutate(across(c(lower, upper), \\(v) round(v, 3) + 0)) |&gt;\n  knitr::kable()\n\n\n\n\ninterval\nlower\nupper\n\n\n\n\n0 of 20, Wald\n0.000\n0.000\n\n\n0 of 20, score\n0.000\n0.161\n\n\n2 of 50, Wald\n-0.014\n0.094\n\n\n2 of 50, score\n0.011\n0.135\n\n\n\n\n\n\nprop.test() gives the same interval when we turn off the continuity correction:\n\nprop.test(x = 2, n = 50, correct = FALSE)$conf.int |&gt; as.numeric()\n\n[1] 0.01103888 0.13460091\n\n\n\n\nAfter 0 events in 20 patients, we would report to the safety committee that the risk could be as high as 16%."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#calculating-the-coverage",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#calculating-the-coverage",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Calculating the coverage",
+    "text": "Calculating the coverage\nFor a proportion we don’t need a simulation. There are only \\(n + 1\\) possible results, \\(x = 0, 1, \\ldots, n\\), and we know the probability of each one.\n\n\\[\\text{coverage}(p) = \\sum_{x=0}^{n} P(X = x)\\cdot\\underbrace{\\mathbf{1}(\\text{the interval for } x \\text{ contains } p)}_{1 \\text{ if yes, } 0 \\text{ if no}}\\]\n\nbinomial_coverage &lt;- function(p, size, ci) {\n  x &lt;- 0:size\n  limits &lt;- ci(x, size)\n  sum(dbinom(x, size, p) * (limits$lower &lt;= p & p &lt;= limits$upper))\n}\n\nc(wald = binomial_coverage(p = 0.04, size = 50, ci = wald_ci),\n  score = binomial_coverage(p = 0.04, size = 50, ci = score_ci))\n\n     wald     score \n0.8665041 0.9510285 \n\n\n\n\nIf the true risk is 4% and we enroll 50 patients, the Wald interval contains it in fewer than 9 of 10 trials."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#coverage-for-every-value-of-p",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#coverage-for-every-value-of-p",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Coverage for every value of \\(p\\)",
+    "text": "Coverage for every value of \\(p\\)\n\n\nCode\ntibble(p = seq(0.005, 0.995, by = 0.0025)) |&gt;\n  mutate(Wald = map_dbl(p, \\(q) binomial_coverage(q, 50, wald_ci)),\n         Score = map_dbl(p, \\(q) binomial_coverage(q, 50, score_ci))) |&gt;\n  pivot_longer(c(Wald, Score), names_to = \"method\", values_to = \"coverage\") |&gt;\n  mutate(method = fct_inorder(method)) |&gt;\n  ggplot(aes(x = p, y = coverage, color = method)) +\n  geom_hline(yintercept = 0.95, linetype = \"dashed\") +\n  geom_line(linewidth = 1) +\n  facet_wrap(~ method) +\n  coord_cartesian(ylim = c(0.7, 1)) +\n  scale_color_manual(values = c(Wald = \"#D0101A\", Score = \"#1626C9\"), guide = \"none\") +\n  labs(x = \"True proportion p\", y = \"Coverage, n = 50\") +\n  theme(strip.text = element_text(size = 22))\n\n\n\n\n\n\n\n\n\nThe Wald interval has coverage below 95% for most values of \\(p\\), and far below it near 0 and 1. The score interval stays close to 95% for nearly all values. The curves are jagged because the number of events is a whole number."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#which-interval-should-we-use",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#which-interval-should-we-use",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Which interval should we use?",
+    "text": "Which interval should we use?\n\n\n\n\n\n\n\n\n\nWald\nScore\n\n\n\n\nFormula\nestimate \\(\\pm\\) 1.96 SE\nsolve an equation (prop.test() for a proportion)\n\n\nSmall \\(n\\), or \\(p\\) near 0 or 1\ncoverage can be far too low; impossible limits\ncoverage close to 95%; limits between 0 and 1\n\n\nLarge \\(n\\), \\(p\\) not extreme\nnearly identical\nnearly identical\n\n\nRegression models\ndefault in most software\navailable for some models\n\n\n\n\nFor a single proportion there is little reason to use the Wald interval today. For regression models Wald intervals on the log or log odds scale are standard, and they are usually adequate when the number of events is not small.\n\n\nA simple approximation to the score interval is to add 2 events and 2 non-events and then use the Wald formula (Devore Exercise 8.56). For 2 of 50, this is the Wald interval for 4 of 54."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#example-emergency-department-visits",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#example-emergency-department-visits",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Example: emergency department visits",
+    "text": "Example: emergency department visits\nWe have the number of emergency department visits in one year for 100 patients with diabetes (simulated data).\n\nset.seed(551)\ned_visits &lt;- rnbinom(100, size = 0.8, mu = 2)\nc(n = 100, mean = mean(ed_visits), variance = var(ed_visits))\n\n       n     mean variance \n100.0000   2.4100  10.7696 \n\ntable(ed_visits)\n\ned_visits\n 0  1  2  3  4  5  7 10 11 12 13 \n37 17 13 10  8  3  4  1  3  2  2 \n\n\n\nIf we model the counts as Poisson, the Wald interval for the mean uses \\(I(\\lambda) = 1/\\lambda\\), so \\(\\widehat{SE} = \\sqrt{\\hat{\\lambda}/n}\\) = 0.155.\n\n\nFor a Poisson variable the variance is equal to the mean. Here the sample variance is 4.5 times the mean, so the Poisson model does not describe these data well. Most patients have no visits or one, and a few have many.\n\n\nA model is misspecified if no value of its parameters gives the true distribution of the data. Counts with a variance larger than the mean are called overdispersed, and they are very common in health services data because some patients are much sicker than others."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#what-happens-to-the-wald-interval",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#what-happens-to-the-wald-interval",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "What happens to the Wald interval?",
+    "text": "What happens to the Wald interval?\nThe estimate is still good. \\(\\hat{\\lambda} = \\bar{X}\\) is unbiased and consistent for the mean number of visits, whatever the distribution.\n\nThe standard error is wrong. The true variance of \\(\\bar{X}\\) is \\(\\text{Var}(X)/n\\), but the Poisson model replaces \\(\\text{Var}(X)\\) with \\(\\lambda\\). If \\(\\text{Var}(X) = \\phi\\lambda\\), then \\[\\frac{\\text{true SE}}{\\text{Poisson SE}} = \\frac{\\sqrt{\\phi\\lambda/n}}{\\sqrt{\\lambda/n}} = \\sqrt{\\phi}\\]\n\n\nSo in large samples the coverage of the “95%” interval is about \\[P\\left(|Z| &lt; \\frac{1.96}{\\sqrt{\\phi}}\\right)\\]\n\n\nWith \\(\\phi = 1\\) this is 0.95. With \\(\\phi = 2\\) it is 0.83, and with \\(\\phi = 4\\) it is 0.67. There is no \\(n\\) in this formula, so a larger study does not solve the problem."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#a-model-for-overdispersed-counts",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#a-model-for-overdispersed-counts",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "A model for overdispersed counts",
+    "text": "A model for overdispersed counts\nSuppose that each patient has their own visit rate, and that the rates vary between patients with a gamma distribution. The counts then have a negative binomial distribution: \\[E(X) = \\mu, \\qquad \\text{Var}(X) = \\mu + \\frac{\\mu^2}{k} \\qquad\\Rightarrow\\qquad \\phi = 1 + \\frac{\\mu}{k}\\]\n\n\nCode\ntibble(visits = 0:12) |&gt;\n  mutate(`Poisson: variance 2` = dpois(visits, lambda = 2),\n         `k = 2: variance 4` = dnbinom(visits, size = 2, mu = 2),\n         `k = 0.5: variance 10` = dnbinom(visits, size = 0.5, mu = 2)) |&gt;\n  pivot_longer(-visits, names_to = \"model\", values_to = \"probability\") |&gt;\n  mutate(model = fct_inorder(model)) |&gt;\n  ggplot(aes(x = visits, y = probability)) +\n  geom_col(fill = \"steelblue\") +\n  facet_wrap(~ model) +\n  labs(x = \"Visits per year\", y = \"Probability\") +\n  theme(strip.text = element_text(size = 20))\n\n\n\n\n\n\n\n\n\nAll three distributions have a mean of 2 visits. A small \\(k\\) means that patients are very different from each other. In R we use rnbinom(n, size = k, mu = 2)."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#simulation-coverage-when-the-counts-are-overdispersed",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#simulation-coverage-when-the-counts-are-overdispersed",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Simulation: coverage when the counts are overdispersed",
+    "text": "Simulation: coverage when the counts are overdispersed\n\n\nCode for count_study(): simulate 5,000 studies and check two intervals\ncount_study &lt;- function(k, patients) {\n  tibble(study = 1:5000) |&gt;\n    mutate(x = map(study, \\(i) rnbinom(patients, size = k, mu = 2)),\n           xbar = map_dbl(x, mean),\n           s = map_dbl(x, sd)) |&gt;\n    summarise(patients = patients, k = k, phi = 1 + 2 / k,\n              poisson_wald = mean(abs(xbar - 2) &lt; 1.96 * sqrt(xbar / patients)),\n              predicted = 2 * pnorm(1.96 / sqrt(phi)) - 1,\n              sample_sd = mean(abs(xbar - 2) &lt; 1.96 * s / sqrt(patients)))\n}\n\n\n\nset.seed(551)\nmap(c(1000, 4, 2, 1, 0.5), \\(k) count_study(k, patients = 100)) |&gt;\n  bind_rows(count_study(k = 0.5, patients = 500)) |&gt;\n  mutate(k = as.character(k)) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\npatients\nk\nphi\npoisson_wald\npredicted\nsample_sd\n\n\n\n\n100\n1000\n1.002\n0.948\n0.950\n0.947\n\n\n100\n4\n1.500\n0.882\n0.890\n0.943\n\n\n100\n2\n2.000\n0.822\n0.834\n0.942\n\n\n100\n1\n3.000\n0.729\n0.742\n0.937\n\n\n100\n0.5\n5.000\n0.621\n0.619\n0.927\n\n\n500\n0.5\n5.000\n0.611\n0.619\n0.947\n\n\n\n\n\n\nAs \\(\\phi\\) increases, the coverage of the Poisson interval falls to about 60%, also with 500 patients. The last column is for \\(\\bar{x} \\pm 1.96\\,s/\\sqrt{n}\\), which has coverage close to 95%."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#a-standard-error-that-does-not-use-the-model",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#a-standard-error-that-does-not-use-the-model",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "A standard error that does not use the model",
+    "text": "A standard error that does not use the model\nThe last column uses the sample standard deviation \\(s\\), which estimates the true spread of the data, whatever the distribution. For a mean, this is all we need.\n\nFor other estimators there may be no simple formula. The bootstrap is a general method: we sample patients from our own data with replacement, calculate the estimate again, and repeat this many times. The standard deviation of the new estimates is the bootstrap standard error.\n\nset.seed(551)\nboot_means &lt;- tibble(resample = 1:2000) |&gt;\n  mutate(estimate = map_dbl(resample, \\(i) mean(sample(ed_visits, replace = TRUE))))\n\nc(poisson = sqrt(mean(ed_visits) / 100),\n  sample_sd = sd(ed_visits) / sqrt(100),\n  bootstrap = sd(boot_means$estimate))\n\n  poisson sample_sd bootstrap \n0.1552417 0.3281706 0.3370093 \n\n\n\n\nThe estimated mean is 2.41 visits per year. The Poisson interval is 2.11 to 2.71, and with the bootstrap standard error it is 1.75 to 3.07. Module 23 explains why the bootstrap works."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#activity-make-the-interval-fail",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#activity-make-the-interval-fail",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Activity: make the interval fail",
+    "text": "Activity: make the interval fail\n\nEach group has a model that can be wrong in a particular way. The class R file has a simulation for each one.\n\nGroup A: waiting times for 50 patients are modeled as Exponential, with interval \\(\\bar{x} \\pm 1.96\\,\\bar{x}/\\sqrt{n}\\). The true distribution is a gamma with a different shape.\nGroup B: 100 patients from 10 clinics are modeled as independent Bernoulli trials. In truth, the response rate is different in each clinic.\nGroup C: monthly seizure counts for 100 patients are modeled as Poisson. In truth, some patients are cured and always have 0 seizures.\n\n\nBefore you use R, predict what will happen to the coverage. Will the estimate still be unbiased?\nChange the setting in the simulation until the coverage is below 80%.\nTry ten times as many patients (Group B: per clinic). Does the coverage improve?\nWhich assumption of the model failed, and what would you use for the standard error instead?\n\n17 minutes: 11 to work, 6 to report. Each group shows its setting, the coverage, and its suggestion."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#references",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#references",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Section 8.3.\nCasella G, Berger RL. Statistical Inference, 2nd ed. Duxbury; 2002. Section 10.3.2 (the score statistic, Example 10.3.6 for a proportion; optional)."
+  },
+  {
+    "objectID": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#exit-ticket",
+    "href": "lessons/22_Score_Misspecification/22_Score_Misspecification.html#exit-ticket",
+    "title": "Module 22: Score and Wald Intervals; When the Model Is Wrong",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/8qkmVtdLV6\nDue 7 days after class"
+  },
+  {
+    "objectID": "homework/HW_06.html",
+    "href": "homework/HW_06.html",
+    "title": "Homework 6",
+    "section": "",
+    "text": "Due 02/18 at 11pm"
+  },
+  {
+    "objectID": "homework/HW_06.html#directions",
+    "href": "homework/HW_06.html#directions",
+    "title": "Homework 6",
+    "section": "Directions",
+    "text": "Directions\nPlease turn in this homework on Brightspace: HW 6 submission. Submit a pdf, or an html file rendered from a qmd. Please include the source qmd too. You can type your work or submit photos of handwritten work in a single file.\nShow your work. Homework is graded on completion, so a clear attempt with a wrong answer still counts.\nThis homework covers Modules 19-22: coverage and pivots, the \\(t\\) interval, Wald and score intervals, and intervals when the model is wrong. For simulations, use set.seed(551).\nThe qmd for this page is on GitHub."
+  },
+  {
+    "objectID": "homework/HW_06.html#questions",
+    "href": "homework/HW_06.html#questions",
+    "title": "Homework 6",
+    "section": "Questions",
+    "text": "Questions\n\nProblem 1: Battery life of an insulin pump (Module 19)\nThe time in hours until the battery of an insulin pump has to be replaced is modeled as Exponential with rate \\(\\lambda\\). Eight batteries lasted \\[145,\\; 89,\\; 203,\\; 67,\\; 112,\\; 156,\\; 178,\\; 94\\]\nPart a. Let \\(h = 2\\lambda\\sum X_i\\). Use the three facts about gamma distributions from Module 19 to show that \\(h \\sim \\chi^2_{16}\\). Explain why \\(h\\) is a pivot, and why \\(\\sum X_i\\) is not.\nPart b. Use the pivot to derive a 95% confidence interval for \\(\\lambda\\). Calculate it for these batteries. In R, qchisq(p, df) gives the percentiles of a chi-squared distribution.\nPart c. Find 95% confidence intervals for the mean battery life, \\(1/\\lambda\\), and for the probability that a battery lasts at least 100 hours, \\(e^{-100\\lambda}\\). Explain why the lower limit for \\(\\lambda\\) gives the upper limit for both of these.\n\n\nProblem 2: Waiting times in an emergency department (Modules 19-20)\nIn a pilot study, the waiting times of 20 randomly selected patients in an emergency department have a mean of 47 minutes and a standard deviation of 18 minutes.\nPart a. Calculate a 95% \\(t\\) interval for the mean waiting time. Which assumptions does the interval need? Waiting times are often skewed to the right. If they are skewed here, what would you expect to happen to the coverage?\nPart b. The director of the department reads your result and says, “So 95% of our patients wait between 39 and 55 minutes. Our target is a mean of 45 minutes, so we have met it.” Write three or four sentences to the director. Explain what the interval describes, and what we can and can’t conclude about the target.\nPart c. The director would like a margin of error of 5 minutes in a larger study. Use the pilot standard deviation as if it were the true \\(\\sigma\\) to find the sample size, with \\(z_{0.025} = 1.96\\). Then check whether this sample size is still large enough when you use the \\(t\\) critical value. If it isn’t, find the smallest sample size that is.\n\n\nProblem 3: Side effects of a new drug (Modules 21-22)\nIn a phase II trial, 8 of 60 patients have gastrointestinal side effects.\nPart a. The Fisher information in one Bernoulli observation is \\(I(p) = \\dfrac{1}{p(1-p)}\\). Use it to find the standard error of \\(\\hat{p}\\), and calculate the 95% Wald interval for \\(p\\).\nPart b. Use the delta method to find the standard error of the log odds, \\(\\log\\dfrac{\\hat{p}}{1 - \\hat{p}}\\). Calculate a 95% interval for the log odds and transform the limits back to the probability scale. (Hint: plogis() in R changes log odds into a probability.)\nPart c. Calculate the 95% score interval, for example with prop.test(x, n, correct = FALSE). Compare the three intervals. The company would like to say that the risk of side effects is below 20%. Which interval would you report, and does it support this statement? Explain in two or three sentences.\n\n\nProblem 4: Falls in a nursing home (Module 22)\nA nursing home records the number of falls in one year for 80 residents. The sample mean is 1.5 falls and the sample variance is 4.2. An analyst models the counts as Poisson\\((\\lambda)\\) and reports the Wald interval \\(\\hat{\\lambda} \\pm 1.96\\sqrt{\\hat{\\lambda}/n}\\).\nPart a. Calculate the analyst’s interval. Explain why the Poisson model is doubtful for these data, and give a possible reason in terms of the residents. If the true variance is 4.2 and the true mean is 1.5, what is the approximate coverage of the analyst’s interval?\nPart b. The analyst suggests collecting data from 800 residents to solve the problem. Before you simulate, write down what you expect the coverage to be with 800 residents, and why. Then simulate 5,000 studies with 80 residents and 5,000 studies with 800, using a negative binomial distribution with mean 1.5 and variance 4.2. Compare the results with your prediction.\nYou can start from this code, which follows the simulation in the Module 22 R file. Load the tidyverse first with library(tidyverse).\n\nset.seed(551)\n\n# x holds the counts for all the residents in one study\n# replace each NA with a condition that is TRUE when the interval contains 1.5\nfalls_study &lt;- function(residents) {\n  tibble(study = 1:5000) |&gt;\n    mutate(x = map(study, \\(i) rnbinom(residents, size = 0.833, mu = 1.5)),\n           xbar = map_dbl(x, mean),\n           s = map_dbl(x, sd),\n           poisson_covers = NA,\n           corrected_covers = NA) |&gt;     # for part c\n    summarise(residents = residents,\n              mean_estimate = mean(xbar),\n              poisson = mean(poisson_covers),\n              corrected = mean(corrected_covers))\n}\n\nbind_rows(falls_study(80), falls_study(800))\n\nPart c. Suggest a standard error that does not depend on the Poisson model. Calculate the corrected 95% interval for the 80 residents, and add it to your simulation. Then write two or three sentences for the analyst: is the estimate of 1.5 falls still useful, and what should be changed in the report?"
+  },
+  {
+    "objectID": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#simulation-coverage-with-the-t-critical-value",
+    "href": "lessons/20_ChiSquare_t_Interval/20_ChiSquare_t_Interval.html#simulation-coverage-with-the-t-critical-value",
+    "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
+    "section": "Simulation: coverage with the \\(t\\) critical value",
+    "text": "Simulation: coverage with the \\(t\\) critical value\nThese are the same simulated Normal studies as before. We add the interval with the \\(t\\) critical value.\n\nnormal_studies |&gt;\n  mutate(t_covers = abs(xbar - 1.2) &lt; qt(0.975, df = size - 1) * s / sqrt(size)) |&gt;\n  group_by(size) |&gt;\n  summarise(z_with_s = mean(covers), t = mean(t_covers))\n\n# A tibble: 4 × 3\n   size z_with_s     t\n  &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;\n1     5    0.871 0.945\n2    10    0.92  0.953\n3    30    0.934 0.947\n4   100    0.945 0.949\n\n\nThe \\(t\\) interval has the correct coverage for every sample size, apart from simulation error. This agrees with Gosset’s theorem, which is exact for Normal data and does not need a large sample.\n\nWhat do you expect? In practice we don’t know that the data are Normal. Think of a variable from your own work that is clearly not Normal. Would you trust a \\(t\\) interval for its mean with 10 patients? With 100?"
   }
 ]

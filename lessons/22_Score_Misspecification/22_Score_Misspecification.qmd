@@ -1,0 +1,483 @@
+---
+title: "Module 22: Score and Wald Intervals; When the Model Is Wrong"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w6d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 22 - Score Intervals and Wrong Models
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Explain how the score interval differs from the Wald interval.
+2.  Calculate a score (Wilson) interval for a proportion.
+3.  Calculate the coverage of an interval for a proportion, and compare two methods.
+4.  Explain why an interval can have the wrong coverage when the model is wrong, even in a large sample.
+5.  Recognize overdispersed counts, and use a standard error that does not depend on the Poisson model.
+
+**Reading:** Devore 8.3. The material on wrong models is not in Devore.
+
+**R code for this module:** <a href="code_22_Score_Misspecification.qmd" download>code_22_Score_Misspecification.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 21**
+
+What is the 95% Wald interval for a proportion if 0 of 20 patients have a side effect?
+
+::: fragment
+$\hat{p} = 0$, so $\widehat{SE} = \sqrt{0 \times 1/20} = 0$, and the interval is 0 to 0.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 11**
+
+What are the mean and the variance of the score, $\ell'(\theta)$, at the true value of $\theta$?
+
+::: fragment
+The mean is 0 and the variance is $nI(\theta)$, the information in the sample.
+:::
+:::
+::::
+
+## Example: side effects in a small trial
+
+In an early trial, 0 of 20 patients have a serious side effect. In a second trial it is 2 of 50.
+
+| | Estimate | 95% Wald interval |
+|:--------|:------:|:-----------------:|
+| 0 of 20 | 0% | 0% to 0% |
+| 2 of 50 | 4% | $-1.4\%$ to 9.4% |
+
+. . .
+
+We could not use either interval in a safety report. With the first one, we would be reporting that the risk is exactly zero after only 20 patients. If the true risk were 5%, we would see no events in 20 patients with probability $0.95^{20} = 0.36$.
+
+. . .
+
+The problem comes from the standard error. The Wald interval estimates it with $\hat{p}$, and when $\hat{p}$ is close to 0 the estimated standard error is too small.
+
+## Keep the parameter in the standard error
+
+**Wald:** the standard error uses the estimate.
+$$-1.96 < \frac{\hat{p} - p}{\sqrt{\hat{p}(1-\hat{p})/n}} < 1.96$$
+
+. . .
+
+**Score:** the standard error uses the parameter $p$, the same $p$ that is in the numerator.
+$$-1.96 < \frac{\hat{p} - p}{\sqrt{p(1-p)/n}} < 1.96$$
+
+. . .
+
+Both ratios are approximately $N(0, 1)$. The second one needs one fewer approximation, because we don't replace $p$ with $\hat{p}$. It is a little harder to solve, because $p$ appears in two places.
+
+. . .
+
+The **score interval** contains all the values of $p$ that satisfy the second pair of inequalities. In other words, it contains each value of $p$ for which our estimate is within 1.96 standard errors, where the standard error is calculated for that $p$.
+
+## Why it is called the score interval
+
+The score for a sample of $n$ Bernoulli observations with $x$ events (Module 11) is
+$$\ell'(p) = \frac{x}{p} - \frac{n-x}{1-p} = \frac{n(\hat{p} - p)}{p(1-p)}$$
+
+. . .
+
+Its mean is 0 and its variance is $nI(p) = \dfrac{n}{p(1-p)}$. Divide the score by its standard deviation:
+$$\frac{\ell'(p)}{\sqrt{nI(p)}} = \frac{n(\hat{p}-p)}{p(1-p)}\cdot\sqrt{\frac{p(1-p)}{n}} = \frac{\hat{p} - p}{\sqrt{p(1-p)/n}} \qquad \text{(the ratio from the last slide)}$$
+
+::: fragment
+::: callout-important
+## Definition: score interval
+
+An approximate 95% score interval is the set of all $\theta$ with $\quad \left|\dfrac{\ell'(\theta)}{\sqrt{nI(\theta)}}\right| \le 1.96$
+:::
+:::
+
+. . .
+
+Keeping the values of $\theta$ that a test does not reject is called **inverting a test** (Module 30).
+
+## The two intervals for 2 events in 50 patients {.nostretch}
+
+```{r}
+#| label: plot-invert
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 5.6
+#| out-width: "92%"
+tibble(p = seq(-0.03, 0.2, length.out = 800)) |>
+  mutate(Wald = (0.04 - p) / sqrt(0.04 * 0.96 / 50),
+         Score = if_else(p > 0, (0.04 - p) / sqrt(pmax(p * (1 - p), 1e-9) / 50), NA)) |>
+  pivot_longer(c(Wald, Score), names_to = "method", values_to = "ratio") |>
+  ggplot(aes(x = p, y = ratio, color = method)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = -1.96, ymax = 1.96, fill = "grey85", alpha = 0.6) +
+  geom_line(linewidth = 1.5, na.rm = TRUE) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  annotate("point", x = c(-0.0143, 0.0943), y = c(1.96, -1.96), color = "#D0101A", size = 5) +
+  annotate("point", x = c(0.0110, 0.1346), y = c(1.96, -1.96), color = "#1626C9", size = 5) +
+  coord_cartesian(ylim = c(-4, 4)) +
+  scale_color_manual(values = c(Wald = "#D0101A", Score = "#1626C9")) +
+  labs(x = "p", y = expression((hat(p) - p) / SE), color = NULL) +
+  theme(legend.position = "top")
+```
+
+An interval contains the values of $p$ for which the curve is inside the gray band. The Wald ratio is a straight line, so its interval is symmetric around 0.04 and extends below zero. The score curve bends, because the standard error changes with $p$. Its interval, 1.1% to 13.5%, contains only possible values.
+
+## The score interval for a proportion
+
+::: callout-important
+## Result: score interval, also called the Wilson interval (Devore 8.3)
+
+With $z = z_{\alpha/2}$, the limits are
+$$\frac{\hat{p} + \dfrac{z^2}{2n}}{1 + \dfrac{z^2}{n}} \;\pm\; \frac{z\sqrt{\dfrac{\hat{p}(1-\hat{p})}{n} + \dfrac{z^2}{4n^2}}}{1 + \dfrac{z^2}{n}}$$
+:::
+
+. . .
+
+-   The center is a weighted average of $\hat{p}$ and $\frac{1}{2}$, so it is moved slightly toward $\frac{1}{2}$. The weight on $\frac{1}{2}$ is $z^2/(n + z^2)$, about 7% for $n = 50$.
+-   When $\hat{p} = 0$ the width is not zero, because of the term $z^2/4n^2$.
+-   When $n$ is large, the terms with $z^2$ are negligible and we get the Wald interval.
+
+<details>
+<summary>Optional derivation</summary>
+
+Square the inequality to get $(\hat{p} - p)^2 \le z^2p(1-p)/n$. Collect the terms in $p$:
+$$\left(1 + \tfrac{z^2}{n}\right)p^2 - \left(2\hat{p} + \tfrac{z^2}{n}\right)p + \hat{p}^2 \le 0$$
+The limits are the two solutions of this quadratic equation, from the quadratic formula.
+
+</details>
+
+## Calculating it in R
+
+```{r}
+#| label: ci-functions
+#| code-fold: true
+#| code-summary: "Code for wald_ci() and score_ci(), from the two formulas"
+wald_ci <- function(x, size) {
+  p_hat <- x / size
+  margin <- 1.96 * sqrt(p_hat * (1 - p_hat) / size)
+  tibble(lower = p_hat - margin, upper = p_hat + margin)
+}
+
+score_ci <- function(x, size) {
+  p_hat <- x / size
+  center <- (p_hat + 1.96^2 / (2 * size)) / (1 + 1.96^2 / size)
+  margin <- 1.96 * sqrt(p_hat * (1 - p_hat) / size + 1.96^2 / (4 * size^2)) / (1 + 1.96^2 / size)
+  tibble(lower = center - margin, upper = center + margin)
+}
+```
+
+```{r}
+#| label: ci-run
+bind_rows(`0 of 20, Wald` = wald_ci(0, 20),
+          `0 of 20, score` = score_ci(0, 20),
+          `2 of 50, Wald` = wald_ci(2, 50),
+          `2 of 50, score` = score_ci(2, 50), .id = "interval") |>
+  mutate(across(c(lower, upper), \(v) round(v, 3) + 0)) |>
+  knitr::kable()
+```
+
+. . .
+
+`prop.test()` gives the same interval when we turn off the continuity correction:
+
+```{r}
+#| label: prop-test
+prop.test(x = 2, n = 50, correct = FALSE)$conf.int |> as.numeric()
+```
+
+. . .
+
+After 0 events in 20 patients, we would report to the safety committee that the risk could be as high as 16%.
+
+## Calculating the coverage
+
+For a proportion we don't need a simulation. There are only $n + 1$ possible results, $x = 0, 1, \ldots, n$, and we know the probability of each one.
+
+. . .
+
+$$\text{coverage}(p) = \sum_{x=0}^{n} P(X = x)\cdot\underbrace{\mathbf{1}(\text{the interval for } x \text{ contains } p)}_{1 \text{ if yes, } 0 \text{ if no}}$$
+
+```{r}
+#| label: exact-coverage
+binomial_coverage <- function(p, size, ci) {
+  x <- 0:size
+  limits <- ci(x, size)
+  sum(dbinom(x, size, p) * (limits$lower <= p & p <= limits$upper))
+}
+
+c(wald = binomial_coverage(p = 0.04, size = 50, ci = wald_ci),
+  score = binomial_coverage(p = 0.04, size = 50, ci = score_ci))
+```
+
+. . .
+
+If the true risk is 4% and we enroll 50 patients, the Wald interval contains it in fewer than 9 of 10 trials.
+
+## Coverage for every value of $p$ {.nostretch}
+
+```{r}
+#| label: plot-coverage
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 5
+#| out-width: "92%"
+tibble(p = seq(0.005, 0.995, by = 0.0025)) |>
+  mutate(Wald = map_dbl(p, \(q) binomial_coverage(q, 50, wald_ci)),
+         Score = map_dbl(p, \(q) binomial_coverage(q, 50, score_ci))) |>
+  pivot_longer(c(Wald, Score), names_to = "method", values_to = "coverage") |>
+  mutate(method = fct_inorder(method)) |>
+  ggplot(aes(x = p, y = coverage, color = method)) +
+  geom_hline(yintercept = 0.95, linetype = "dashed") +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ method) +
+  coord_cartesian(ylim = c(0.7, 1)) +
+  scale_color_manual(values = c(Wald = "#D0101A", Score = "#1626C9"), guide = "none") +
+  labs(x = "True proportion p", y = "Coverage, n = 50") +
+  theme(strip.text = element_text(size = 22))
+```
+
+The Wald interval has coverage below 95% for most values of $p$, and far below it near 0 and 1. The score interval stays close to 95% for nearly all values. The curves are jagged because the number of events is a whole number.
+
+## Which interval should we use?
+
+| | Wald | Score |
+|:-------------------|:--------------------------------------|:--------------------------------------|
+| Formula | estimate $\pm$ 1.96 SE | solve an equation (`prop.test()` for a proportion) |
+| Small $n$, or $p$ near 0 or 1 | coverage can be far too low; impossible limits | coverage close to 95%; limits between 0 and 1 |
+| Large $n$, $p$ not extreme | nearly identical | nearly identical |
+| Regression models | default in most software | available for some models |
+
+. . .
+
+For a single proportion there is little reason to use the Wald interval today. For regression models Wald intervals on the log or log odds scale are standard, and they are usually adequate when the number of events is not small.
+
+. . .
+
+A simple approximation to the score interval is to add 2 events and 2 non-events and then use the Wald formula (Devore Exercise 8.56). For 2 of 50, this is the Wald interval for 4 of 54.
+
+# When the Model Is Wrong {background-color="#1626C9"}
+
+## Example: emergency department visits
+
+We have the number of emergency department visits in one year for 100 patients with diabetes (simulated data).
+
+```{r}
+#| label: ed-data
+set.seed(551)
+ed_visits <- rnbinom(100, size = 0.8, mu = 2)
+c(n = 100, mean = mean(ed_visits), variance = var(ed_visits))
+table(ed_visits)
+```
+
+. . .
+
+If we model the counts as Poisson, the Wald interval for the mean uses $I(\lambda) = 1/\lambda$, so $\widehat{SE} = \sqrt{\hat{\lambda}/n}$ = `r round(sqrt(mean(ed_visits) / 100), 3)`.
+
+. . .
+
+For a Poisson variable the variance is equal to the mean. Here the sample variance is `r round(var(ed_visits) / mean(ed_visits), 1)` times the mean, so the Poisson model does not describe these data well. Most patients have no visits or one, and a few have many.
+
+. . .
+
+A model is **misspecified** if no value of its parameters gives the true distribution of the data. Counts with a variance larger than the mean are called **overdispersed**, and they are very common in health services data because some patients are much sicker than others.
+
+## What happens to the Wald interval?
+
+**The estimate** is still good. $\hat{\lambda} = \bar{X}$ is unbiased and consistent for the mean number of visits, whatever the distribution.
+
+. . .
+
+**The standard error** is wrong. The true variance of $\bar{X}$ is $\text{Var}(X)/n$, but the Poisson model replaces $\text{Var}(X)$ with $\lambda$. If $\text{Var}(X) = \phi\lambda$, then
+$$\frac{\text{true SE}}{\text{Poisson SE}} = \frac{\sqrt{\phi\lambda/n}}{\sqrt{\lambda/n}} = \sqrt{\phi}$$
+
+. . .
+
+So in large samples the coverage of the "95%" interval is about
+$$P\left(|Z| < \frac{1.96}{\sqrt{\phi}}\right)$$
+
+. . .
+
+With $\phi = 1$ this is 0.95. With $\phi = 2$ it is `r round(2 * pnorm(1.96 / sqrt(2)) - 1, 2)`, and with $\phi = 4$ it is `r round(2 * pnorm(1.96 / 2) - 1, 2)`. There is no $n$ in this formula, so a larger study does not solve the problem.
+
+## A model for overdispersed counts {.nostretch}
+
+Suppose that each patient has their own visit rate, and that the rates vary between patients with a gamma distribution. The counts then have a **negative binomial** distribution:
+$$E(X) = \mu, \qquad \text{Var}(X) = \mu + \frac{\mu^2}{k} \qquad\Rightarrow\qquad \phi = 1 + \frac{\mu}{k}$$
+
+```{r}
+#| label: plot-negbin
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 3.5
+#| out-width: "88%"
+tibble(visits = 0:12) |>
+  mutate(`Poisson: variance 2` = dpois(visits, lambda = 2),
+         `k = 2: variance 4` = dnbinom(visits, size = 2, mu = 2),
+         `k = 0.5: variance 10` = dnbinom(visits, size = 0.5, mu = 2)) |>
+  pivot_longer(-visits, names_to = "model", values_to = "probability") |>
+  mutate(model = fct_inorder(model)) |>
+  ggplot(aes(x = visits, y = probability)) +
+  geom_col(fill = "steelblue") +
+  facet_wrap(~ model) +
+  labs(x = "Visits per year", y = "Probability") +
+  theme(strip.text = element_text(size = 20))
+```
+
+All three distributions have a mean of 2 visits. A small $k$ means that patients are very different from each other. In R we use `rnbinom(n, size = k, mu = 2)`.
+
+## Simulation: coverage when the counts are overdispersed
+
+
+```{r}
+#| label: nb-coverage
+#| code-fold: true
+#| code-summary: "Code for count_study(): simulate 5,000 studies and check two intervals"
+count_study <- function(k, patients) {
+  tibble(study = 1:5000) |>
+    mutate(x = map(study, \(i) rnbinom(patients, size = k, mu = 2)),
+           xbar = map_dbl(x, mean),
+           s = map_dbl(x, sd)) |>
+    summarise(patients = patients, k = k, phi = 1 + 2 / k,
+              poisson_wald = mean(abs(xbar - 2) < 1.96 * sqrt(xbar / patients)),
+              predicted = 2 * pnorm(1.96 / sqrt(phi)) - 1,
+              sample_sd = mean(abs(xbar - 2) < 1.96 * s / sqrt(patients)))
+}
+```
+
+```{r}
+#| label: nb-run
+set.seed(551)
+map(c(1000, 4, 2, 1, 0.5), \(k) count_study(k, patients = 100)) |>
+  bind_rows(count_study(k = 0.5, patients = 500)) |>
+  mutate(k = as.character(k)) |>
+  knitr::kable(digits = 3)
+```
+
+. . .
+
+As $\phi$ increases, the coverage of the Poisson interval falls to about 60%, also with 500 patients. The last column is for $\bar{x} \pm 1.96\,s/\sqrt{n}$, which has coverage close to 95%.
+
+## A standard error that does not use the model
+
+The last column uses the sample standard deviation $s$, which estimates the true spread of the data, whatever the distribution. For a mean, this is all we need.
+
+. . .
+
+For other estimators there may be no simple formula. The **bootstrap** is a general method: we sample patients from our own data with replacement, calculate the estimate again, and repeat this many times. The standard deviation of the new estimates is the bootstrap standard error.
+
+```{r}
+#| label: boot-se
+set.seed(551)
+boot_means <- tibble(resample = 1:2000) |>
+  mutate(estimate = map_dbl(resample, \(i) mean(sample(ed_visits, replace = TRUE))))
+
+c(poisson = sqrt(mean(ed_visits) / 100),
+  sample_sd = sd(ed_visits) / sqrt(100),
+  bootstrap = sd(boot_means$estimate))
+```
+
+. . .
+
+```{r}
+#| label: ed-numbers
+#| include: false
+ed_mean <- mean(ed_visits)
+ed_fmt <- \(se) paste(round(ed_mean + c(-1, 1) * 1.96 * se, 2), collapse = " to ")
+```
+
+The estimated mean is `r round(ed_mean, 2)` visits per year. The Poisson interval is `r ed_fmt(sqrt(ed_mean / 100))`, and with the bootstrap standard error it is `r ed_fmt(sd(boot_means$estimate))`. Module 23 explains why the bootstrap works.
+
+## Activity: make the interval fail {.activity background-color="#E4D422"}
+
+::: act-box
+Each group has a model that can be wrong in a particular way. The class R file has a simulation for each one.
+
+-   **Group A:** waiting times for 50 patients are modeled as **Exponential**, with interval $\bar{x} \pm 1.96\,\bar{x}/\sqrt{n}$. The true distribution is a gamma with a different shape.
+-   **Group B:** 100 patients from 10 clinics are modeled as **independent Bernoulli** trials. In truth, the response rate is different in each clinic.
+-   **Group C:** monthly seizure counts for 100 patients are modeled as **Poisson**. In truth, some patients are cured and always have 0 seizures.
+
+1.  **Before you use R,** predict what will happen to the coverage. Will the estimate still be unbiased?
+2.  Change the setting in the simulation until the coverage is below 80%.
+3.  Try ten times as many patients (Group B: per clinic). Does the coverage improve?
+4.  Which assumption of the model failed, and what would you use for the standard error instead?
+
+**17 minutes:** 11 to work, 6 to report. Each group shows its setting, the coverage, and its suggestion.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   The **score interval** keeps the parameter in the standard error. For a proportion it has coverage close to 95%, even with a small sample or a proportion near 0 or 1.
+-   We can find the coverage of an interval for a proportion exactly, by adding binomial probabilities.
+-   If the model is wrong, the standard error from the Fisher information can be wrong too, and a larger sample does not correct it.
+-   With overdispersed counts, a Poisson interval is too narrow. The sample standard deviation or a bootstrap gives a standard error that does not depend on the Poisson model.
+
+**Next:** Module 23, the bootstrap.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 6 (due `r library(here); source(here('class_dates.R')); format(hw6, '%a %b %d')`) uses this module for:
+
+-   **Problem 3, part c:** the score interval for the risk of a side effect, and a recommendation.
+-   **Problem 4:** the number of falls in a nursing home. You predict the coverage of a Poisson interval, check it by simulation, and correct the interval.
+
+Optional practice: Devore Exercises 8.48 and 8.55.
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 8.3.
+-   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Section 10.3.2 (the score statistic, Example 10.3.6 for a proportion; optional).
+:::
+
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_11_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 11" height="640px"}
+
+[https://forms.cloud.microsoft/r/8qkmVtdLV6](https://forms.cloud.microsoft/r/8qkmVtdLV6){target="_blank"}
+
+Due 7 days after class
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/22_Score_Misspecification/22_Score_Misspecification.html lessons/22_Score_Misspecification/22_Score_Misspecification.pdf
+```

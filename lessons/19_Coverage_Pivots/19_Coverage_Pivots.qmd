@@ -1,0 +1,421 @@
+---
+title: "Module 19: Confidence Intervals: Coverage and Pivots"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w6d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 19 - Coverage and Pivots
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Explain what is random in a confidence interval, and what "95% confidence" refers to.
+2.  Estimate the coverage of an interval by simulation.
+3.  Calculate a z interval, and the sample size needed for a given margin of error.
+4.  Decide whether a quantity is a pivot, and use a pivot to derive an interval.
+5.  Calculate an exact confidence interval for the rate of an Exponential distribution.
+
+**Reading:** Devore 8.1. The [probability bridge](../../readings/probability_bridge.qmd) (parts 4 and 5) has the gamma facts that we use today.
+
+**R code for this module:** <a href="code_19_Coverage_Pivots.qmd" download>code_19_Coverage_Pivots.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 13**
+
+For a large sample, $\hat{\theta} \;\dot\sim\; N\left(\theta, SE^2\right)$. What is the probability that $\hat{\theta}$ is within 1.96 standard errors of $\theta$?
+
+::: fragment
+About 0.95, because $P(-1.96 < Z < 1.96) = 0.95$ for a standard Normal variable.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From BSTA 550**
+
+$X_1, \ldots, X_n$ are independent Exponential waiting times with rate $\lambda$. What is the distribution of the total, $\sum X_i$?
+
+::: fragment
+A gamma distribution with shape $n$ and rate $\lambda$.
+:::
+:::
+::::
+
+## Example: a blood pressure trial
+
+Twenty-five adults with hypertension take a new drug for eight weeks. Their systolic blood pressure falls by $\bar{x} = 11.3$ mmHg on average.
+
+-   From many earlier trials, the standard deviation of the reduction is known to be about $\sigma = 10$ mmHg.
+-   The clinic would like to use the drug if the mean reduction in the population, $\mu$, is at least 5 mmHg.
+
+. . .
+
+The sample mean won't be exactly equal to $\mu$. Its standard error is $\sigma/\sqrt{n} = 10/\sqrt{25} = 2$ mmHg.
+
+. . .
+
+The clinic needs to know which values of $\mu$ are reasonable given these data, and in particular whether values below 5 are among them. A confidence interval answers this kind of question.
+
+. . .
+
+We begin with $\sigma$ known because the algebra is simpler. In Module 20 we estimate $\sigma$ from the sample.
+
+## From a probability statement to an interval
+
+For a Normal sample, or a large sample by the central limit theorem, $\dfrac{\bar{X} - \mu}{\sigma/\sqrt{n}} \sim N(0, 1)$. So
+$$P\left(-1.96 < \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} < 1.96\right) = 0.95$$
+
+. . .
+
+Multiply by $\sigma/\sqrt{n}$, subtract $\bar{X}$, and multiply by $-1$, which reverses the inequalities:
+$$P\left(\bar{X} - 1.96\,\frac{\sigma}{\sqrt{n}} \;<\; \mu \;<\; \bar{X} + 1.96\,\frac{\sigma}{\sqrt{n}}\right) = 0.95$$
+
+. . .
+
+In the trial, $11.3 \pm 1.96 \times 2 = 11.3 \pm 3.9$, so the 95% confidence interval is **7.4 to 15.2 mmHg**. All of these values are above 5 mmHg.
+
+## Definitions
+
+::: callout-important
+## Definition: confidence interval (Devore 8.1)
+
+A **95% confidence interval** for $\theta$ is a pair of statistics $L$ and $U$, calculated from the sample, with
+$$P(L < \theta < U) = 0.95 \quad \text{for every possible value of } \theta$$
+The probability 0.95 is the **confidence level**, written $1 - \alpha$ in general.
+:::
+
+. . .
+
+-   $L$ and $U$ are **random variables**. A new sample would give a different interval.
+-   $\theta$ is a fixed number that we don't know.
+
+. . .
+
+**Coverage probability** is the actual probability that the interval contains $\theta$. Many intervals in practice are based on an approximation or on assumptions about the data. For these, the coverage can be different from the confidence level that we report, so in this course we check it by simulation.
+
+## Simulation: 100 trials with a true mean of 8
+
+```{r}
+#| label: plot-intervals
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 5
+#| out-width: "100%"
+set.seed(551)
+trials <- tibble(study = 1:10000) |>
+  mutate(xbar = map_dbl(study, \(i) mean(rnorm(25, mean = 8, sd = 10))),
+         lower = xbar - 1.96 * 10 / sqrt(25),
+         upper = xbar + 1.96 * 10 / sqrt(25),
+         covers = lower < 8 & upper > 8)
+
+trials |>
+  slice_head(n = 100) |>
+  ggplot(aes(x = study, y = xbar, color = covers)) +
+  geom_hline(yintercept = 8, linewidth = 1) +
+  geom_linerange(aes(ymin = lower, ymax = upper), linewidth = 1) +
+  geom_point(size = 1.8) +
+  scale_color_manual(values = c(`TRUE` = "steelblue", `FALSE` = "#D0101A"),
+                     labels = c(`TRUE` = "contains 8", `FALSE` = "does not contain 8")) +
+  labs(x = "Simulated trial (25 patients each)", y = "Mean reduction (mmHg)", color = NULL) +
+  theme(legend.position = "top")
+```
+
+```{r}
+#| label: coverage
+trials |> summarise(trials = n(), coverage = mean(covers))
+```
+
+Each trial has its own interval, and the true mean stays the same. Of the first 100 intervals, `r sum(!trials$covers[1:100])` do not contain 8. Over 10,000 trials the coverage is very close to 95%.
+
+## What does "95%" refer to?
+
+**Before we collect the data,** $\bar{X}$ is random, and $P(\bar{X} - 3.9 < \mu < \bar{X} + 3.9) = 0.95$ is a correct probability statement.
+
+. . .
+
+**After we collect the data,** the interval is 7.4 to 15.2. Neither the interval nor $\mu$ is random any more. The interval either contains $\mu$ or it doesn't, and we don't know which.
+
+. . .
+
+::: callout-note
+## Interpretation
+
+We are 95% confident that the mean reduction in the population is between 7.4 and 15.2 mmHg. This means that we used a method that gives an interval containing the true mean in 95% of samples.
+:::
+
+. . .
+
+The 95% describes the method over many studies. In your own work you may contribute hundreds of 95% intervals, and if the assumptions hold, about 95% of them will contain the parameter.
+
+## Width, confidence level and sample size
+
+The z interval is $\bar{x} \pm z_{\alpha/2}\,\sigma/\sqrt{n}$. The amount that we add and subtract is the **margin of error**. With $\sigma = 10$:
+
+| Confidence level | $z_{\alpha/2}$ | Margin, $n = 25$ | Margin, $n = 100$ |
+|:----------------:|:------:|:----------:|:----------:|
+| 90% | 1.645 | 3.3 | 1.6 |
+| 95% | 1.960 | 3.9 | 2.0 |
+| 99% | 2.576 | 5.2 | 2.6 |
+
+. . .
+
+A higher confidence level gives a wider interval. To make the interval half as wide we need four times as many patients.
+
+. . .
+
+**Planning a study.** To have a margin of error of at most $m$, solve for $n$:
+$$z_{\alpha/2}\frac{\sigma}{\sqrt{n}} \le m \quad\Rightarrow\quad n \ge \left(\frac{z_{\alpha/2}\,\sigma}{m}\right)^2$$
+For a 95% interval with a margin of 2 mmHg, $n \ge (1.96 \times 10/2)^2 = 96.04$, so we would enroll 97 patients.
+
+## Pivotal quantities
+
+The derivation of the z interval worked because the distribution of $(\bar{X} - \mu)/(\sigma/\sqrt{n})$ is always $N(0, 1)$, whatever the value of $\mu$.
+
+::: callout-important
+## Definition: pivotal quantity, or pivot (Devore 8.1)
+
+A pivot for $\theta$ is a function $h(X_1, \ldots, X_n; \theta)$ of the data and the parameter such that
+
+1.  $\theta$ is the only unknown quantity in it, and
+2.  its probability distribution does not depend on $\theta$ or on any other unknown parameter.
+:::
+
+. . .
+
+A pivot is not a statistic, because we can't calculate it without knowing $\theta$. We use its distribution to work backwards to the values of $\theta$ that are reasonable for our data.
+
+. . .
+
+**To find a confidence interval with a pivot:**
+
+1.  Find numbers $a$ and $b$ with $P(a < h(X; \theta) < b) = 0.95$. They come from the known distribution.
+2.  Solve the two inequalities for $\theta$.
+
+## Which of these are pivots?
+
+Normal sample with mean $\mu$ and standard deviation $\sigma$. We want an interval for $\mu$.
+
+| Quantity | Distribution | A pivot for $\mu$? |
+|:------------------------|:----------------------|:-------------------------------------------|
+| $\bar{X}$ | $N(\mu, \sigma^2/n)$ | [No. The distribution depends on $\mu$.]{.fragment} |
+| $\bar{X} - \mu$, with $\sigma$ known | $N(0, \sigma^2/n)$ | [Yes. It gives the same z interval.]{.fragment} |
+| $\dfrac{\bar{X} - \mu}{\sigma/\sqrt{n}}$, with $\sigma$ unknown | $N(0, 1)$ | [No. The distribution is known, but we can't solve for $\mu$ without $\sigma$.]{.fragment} |
+
+. . .
+
+The last row is the usual situation in practice. In Module 20 we replace $\sigma$ with $S$, and then find the distribution of the new quantity.
+
+## Example: waiting times in an emergency department
+
+Minutes from arrival until eight patients are seen by a provider:
+$$12,\; 35,\; 8,\; 21,\; 47,\; 15,\; 26,\; 18 \qquad \sum x_i = 182, \quad \bar{x} = 22.75$$
+
+We model the times as Exponential with rate $\lambda$. The MLE is $\hat{\lambda} = 1/\bar{x} = 0.044$ patients per minute.
+
+. . .
+
+The z interval relies on $\bar{X}$ being close to Normal. With eight observations from a skewed distribution, this approximation is not good.
+
+. . .
+
+Because we know the distribution of a sum of Exponential variables, we can find an **exact** interval, which has the correct coverage for any $n$. For this we need a pivot that involves $\sum X_i$ and $\lambda$.
+
+## A pivot for the Exponential rate
+
+We combine three facts from BSTA 550 and the probability bridge.
+
+1.  A sum of $n$ independent Exponential$(\lambda)$ variables is gamma: $\;\sum X_i \sim \text{Gamma}(\text{shape} = n,\ \text{rate} = \lambda)$.
+
+. . .
+
+2.  If we multiply a gamma variable by a constant $c$, the shape stays the same and the rate is divided by $c$. With $c = 2\lambda$,
+$$2\lambda\sum X_i \sim \text{Gamma}\left(\text{shape} = n,\ \text{rate} = \tfrac{\lambda}{2\lambda} = \tfrac{1}{2}\right)$$
+
+. . .
+
+3.  The chi-squared distribution with $m$ degrees of freedom is the gamma distribution with shape $m/2$ and rate $1/2$. Here $m/2 = n$, so $m = 2n$.
+
+::: fragment
+::: callout-important
+## Result (Devore 8.1, Example 8.5)
+
+For a random sample from an Exponential distribution with rate $\lambda$, $\;2\lambda\sum X_i \sim \chi^2_{2n}$. The distribution does not depend on $\lambda$, so this is a pivot.
+:::
+:::
+
+## Simulation: the distribution does not depend on $\lambda$
+
+```{r}
+#| label: plot-pivot
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 5
+#| out-width: "100%"
+set.seed(551)
+totals <- expand_grid(rate = c(0.02, 0.05, 0.2), study = 1:5000) |>
+  mutate(total = map_dbl(rate, \(r) sum(rexp(8, rate = r))),
+         `Total time` = total,
+         `2 × rate × total` = 2 * rate * total) |>
+  pivot_longer(c(`Total time`, `2 × rate × total`), names_to = "quantity") |>
+  mutate(quantity = fct_inorder(quantity))
+
+ggplot(totals, aes(x = value, color = factor(rate))) +
+  geom_density(linewidth = 1.3) +
+  facet_wrap(~ quantity, scales = "free") +
+  scale_color_manual(values = c("steelblue", "#D0101A", "darkgreen")) +
+  labs(x = NULL, y = "Density", color = expression(lambda)) +
+  theme(strip.text = element_text(size = 22), legend.position = "top")
+```
+
+On the left, the distribution of the total waiting time for eight patients changes with $\lambda$. On the right, the three curves of $2\lambda\sum X_i$ are the same, apart from simulation error. This is the $\chi^2_{16}$ distribution, which has mean 16.
+
+## Solving for $\lambda$
+
+Let $a$ and $b$ be the 2.5th and 97.5th percentiles of $\chi^2_{2n}$. Then
+$$P\left(a < 2\lambda\sum X_i < b\right) = 0.95$$
+
+. . .
+
+Divide by $2\sum X_i$, which is positive:
+$$P\left(\frac{a}{2\sum X_i} < \lambda < \frac{b}{2\sum X_i}\right) = 0.95$$
+
+. . .
+
+**For the mean waiting time,** $\mu = 1/\lambda$. Taking reciprocals reverses the inequalities, so the limits change places:
+$$\frac{2\sum X_i}{b} < \mu < \frac{2\sum X_i}{a}$$
+
+. . .
+
+If we have a confidence interval for $\theta$ and $g$ is an increasing or decreasing function, we can apply $g$ to the two limits to get an interval for $g(\theta)$ with the same confidence level.
+
+## The interval in R
+
+```{r}
+#| label: exact-ci
+waits <- c(12, 35, 8, 21, 47, 15, 26, 18)
+n_patients <- length(waits)
+a <- qchisq(0.025, df = 2 * n_patients)
+b <- qchisq(0.975, df = 2 * n_patients)
+
+tibble(parameter = c("rate (per minute)", "mean (minutes)"),
+       estimate = c(1 / mean(waits), mean(waits)),
+       lower = c(a / (2 * sum(waits)), 2 * sum(waits) / b),
+       upper = c(b / (2 * sum(waits)), 2 * sum(waits) / a)) |>
+  knitr::kable(digits = c(0, 3, 3, 3))
+```
+
+. . .
+
+We are 95% confident that the mean waiting time is between 12.6 and 52.7 minutes, assuming that waiting times follow an Exponential distribution.
+
+. . .
+
+The interval is not symmetric. The upper limit is 30 minutes above the estimate and the lower limit is 10 minutes below it. A formula of the form "estimate $\pm$ margin" can't give an interval like this.
+
+## Simulation: coverage with eight patients
+
+```{r}
+#| label: coverage-exact
+set.seed(551)
+exact <- tibble(study = 1:10000) |>
+  mutate(x = map(study, \(i) rexp(8, rate = 0.05)),        # true mean: 20 minutes
+         total = map_dbl(x, sum), xbar = map_dbl(x, mean), s = map_dbl(x, sd),
+         exact_covers = 2 * total / b < 20 & 2 * total / a > 20,
+         z_covers = abs(xbar - 20) < 1.96 * s / sqrt(8)) |>
+  summarise(exact = mean(exact_covers), z_interval = mean(z_covers))
+exact
+```
+
+. . .
+
+The exact interval contains the true mean in 95% of the studies. The interval $\bar{x} \pm 1.96\,s/\sqrt{n}$ contains it in only about `r round(100 * exact$z_interval)`%, although both would be reported as "95% confidence intervals".
+
+. . .
+
+::: callout-warning
+## "Exact" depends on the model
+
+The interval has exactly 95% coverage if the data are Exponential. If they are not, its coverage can also be wrong. We return to this problem in Module 22.
+:::
+
+## Activity: is this interpretation correct? {.activity background-color="#E4D422"}
+
+A trial with 40 patients reports a mean reduction in systolic blood pressure of 8.4 mmHg, with a 95% confidence interval of 5.1 to 11.7.
+
+::: act-box
+Decide whether each statement is correct. If it isn't, explain the problem and rewrite it.
+
+| Group 1 | Group 2 | Group 3 |
+|:------------------------------|:------------------------------|:------------------------------|
+| **A.** There is a 95% probability that the true mean is between 5.1 and 11.7. | **D.** About 95% of the patients had a reduction between 5.1 and 11.7 mmHg. | **G.** A true mean reduction of 6 mmHg is compatible with these data. |
+| **B.** We are 95% confident that the true mean is between 5.1 and 11.7. | **E.** If we repeat the trial, there is a 95% probability that the new sample mean will be between 5.1 and 11.7. | **H.** The interval does not include 0, so the reduction is large enough to be useful for patients. |
+| **C.** If we repeat the trial 100 times, 95 of the 100 intervals will contain the true mean. | **F.** The method that we used gives an interval containing the true mean in 95% of studies. | **I.** A 99% interval from the same data would be narrower, because we would be more confident. |
+
+**17 minutes:** 10 to work, 7 to report. Each group presents the statement that was hardest to correct.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   A confidence interval has random endpoints. The confidence level is the probability, over repeated samples, that the interval contains the parameter.
+-   **Coverage** is the actual probability that an interval contains the parameter. We can estimate it by simulation.
+-   A **pivot** is a function of the data and the parameter whose distribution is known. We find an interval by solving for the parameter.
+-   For Exponential data, $2\lambda\sum X_i \sim \chi^2_{2n}$ gives an exact interval for the rate and for the mean.
+
+**Next:** Module 20, where we replace $\sigma$ with $S$ and find the $t$ interval.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 6 (due `r library(here); source(here('class_dates.R')); format(hw6, '%a %b %d')`) uses this module for:
+
+-   **Problem 1:** an exact confidence interval for the mean lifetime of an insulin pump battery, and for the probability that a battery lasts at least 100 hours.
+-   **Problem 2:** interpretation of an interval, and the sample size for a given margin of error.
+
+Optional practice: Devore Exercises 8.3 and 8.5.
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 8.1 (including Example 8.5 for the Exponential pivot).
+-   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Section 9.2.2, "Pivotal Quantities" (optional).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/19_Coverage_Pivots/19_Coverage_Pivots.html lessons/19_Coverage_Pivots/19_Coverage_Pivots.pdf
+```

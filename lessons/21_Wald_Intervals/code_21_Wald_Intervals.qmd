@@ -1,0 +1,134 @@
+---
+title: "Module 21: Wald Intervals from Fisher Information"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Time to readmission
+
+```{r}
+#| label: readmit
+readmit <- c(7.5, 22.9, 2.3, 25.1, 5.7, 31.0, 27.1, 2.4, 12.4, 9.9,
+             7.1, 31.9, 18.7, 18.2, 17.2, 3.6, 6.5, 5.6, 0.7, 21.6)
+n_readmit <- length(readmit)
+rate_hat <- 1 / mean(readmit)
+rate_se <- rate_hat / sqrt(n_readmit)
+c(estimate = rate_hat, se = rate_se)
+```
+
+**Reading the code:** `c(-1, 1) * 1.96 * rate_se` is a pair of numbers, minus the margin of error and plus the margin of error. When we add the estimate, R adds it to both, and we get the two limits.
+
+```{r}
+#| label: wald-rate
+rate_hat + c(-1, 1) * 1.96 * rate_se
+```
+
+**Try it:** calculate the Wald interval for a proportion when 52 of 80 patients respond.
+
+## An interval for the 12-month probability
+
+```{r}
+#| label: survival-ci
+surv_hat <- exp(-12 * rate_hat)
+surv_se <- 12 * surv_hat * rate_se
+
+# delta method
+c(estimate = surv_hat, lower = surv_hat - 1.96 * surv_se, upper = surv_hat + 1.96 * surv_se)
+
+# transform the limits for the rate
+exp(-12 * (rate_hat + c(1, -1) * 1.96 * rate_se))
+```
+
+**Try it:** do the same for the probability of staying out of the hospital for 36 months. Which of the two intervals has a problem?
+
+## The log scale
+
+```{r}
+#| label: log-rate
+exp(log(rate_hat) + c(-1, 1) * 1.96 / sqrt(n_readmit))
+```
+
+**Reading the code:** in the next chunk each row is one study. We only need the mean of each sample, so we calculate it directly inside `map_dbl()`. The true mean waiting time is 20 minutes.
+
+```{r}
+#| label: coverage-scales
+set.seed(551)
+expand_grid(size = c(8, 20, 50, 200), study = 1:10000) |>
+  mutate(xbar = map_dbl(size, \(k) mean(rexp(k, rate = 0.05))),
+         wald_mean = abs(xbar - 20) < 1.96 * xbar / sqrt(size),
+         log_scale = abs(log(xbar) - log(20)) < 1.96 / sqrt(size)) |>
+  group_by(size) |>
+  summarise(wald_mean = mean(wald_mean), log_scale = mean(log_scale))
+```
+
+**Try it:** add a sample size of 4. How does the log scale do with only four patients?
+
+## The log odds scale
+
+**Reading the code:** `plogis()` changes log odds into a probability, $e^\eta/(1 + e^\eta)$.
+
+```{r}
+#| label: logit-ci
+log_odds <- log(3 / 37)
+se_log_odds <- sqrt(1 / 3 + 1 / 37)
+plogis(log_odds + c(-1, 1) * 1.96 * se_log_odds)
+```
+
+**Reading the code:** `glm()` with `family = binomial` fits a logistic regression. `cbind(3, 37)` gives the number of patients with and without the event, and `~ 1` means that the model has only an intercept. `confint.default()` calculates the Wald interval.
+
+```{r}
+#| label: glm-check
+fit <- glm(cbind(3, 37) ~ 1, family = binomial)
+summary(fit)$coefficients[, 1:2]
+plogis(confint.default(fit))
+```
+
+**Try it:** what happens with 0 events in 40 patients, `cbind(0, 40)`? Look at the standard error.
+
+## Activity: infection rates
+
+Both units report 10 months of data.
+
+```{r}
+#| label: activity-data
+months <- 10
+infections_1 <- 43
+infections_2 <- 3
+```
+
+Derive your standard error on paper first. Then replace each `NA`.
+
+```{r}
+#| label: activity-ci
+#| eval: false
+infections <- infections_1             # then change to infections_2
+lambda_hat <- infections / months
+
+# Group A: the original scale
+se_lambda <- NA
+lambda_hat + c(-1, 1) * 1.96 * se_lambda
+
+# Group B: the log scale
+se_log_lambda <- NA
+exp(log(lambda_hat) + c(-1, 1) * 1.96 * se_log_lambda)
+
+# Group C: the probability of a month without infections
+p0_hat <- exp(-lambda_hat)
+se_p0 <- NA
+p0_hat + c(-1, 1) * 1.96 * se_p0
+```
