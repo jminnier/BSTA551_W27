@@ -1,0 +1,411 @@
+---
+title: "Module 29: Wald, Score and Likelihood Ratio Tests"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w9d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 29 - Three Large-Sample Tests
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Define the Wald, score and likelihood ratio statistics, and show each one on a graph of the log-likelihood.
+2.  Derive the three statistics for Bernoulli and Poisson data.
+3.  Explain why they agree in large samples, and compare their size and power by simulation.
+4.  Recognize two situations in which the Wald test can mislead us.
+5.  Identify which of the three tests R reports for a common analysis.
+
+**Reading:** Devore 9.5 (likelihood ratio tests) and 7.4 (information). The Wald and score tests are in Casella & Berger 10.3.2 (optional).
+
+**R code for this module:** <a href="code_29_Three_Tests.qmd" download>code_29_Three_Tests.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 28**
+
+What is the likelihood ratio statistic for $H_0: \theta = \theta_0$, and what is its approximate distribution?
+
+::: fragment
+$-2\ln\Lambda = 2[\ell(\hat\theta) - \ell(\theta_0)]$, which is approximately $\chi^2_1$ when $H_0$ is true.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 22**
+
+How does the score interval for a proportion differ from the Wald interval?
+
+::: fragment
+In the score interval we calculate the standard error for each possible value of $p$. In the Wald interval we calculate it once, with $\hat{p}$.
+:::
+:::
+::::
+
+## Example: infections after surgery
+
+A surgical program has a target infection rate of 5%. In one hospital, 9 of 80 patients have an infection, so $\hat{p} = 0.1125$. We test $H_0: p = 0.05$ against $H_a: p \ne 0.05$.
+
+. . .
+
+Three analysts use three large-sample tests:
+
+| | Statistic | p-value |
+|:----------------------------|:-----------:|:-----------:|
+| Analyst 1: Wald test | 3.13 | 0.077 |
+| Analyst 2: score test | 6.58 | 0.010 |
+| Analyst 3: likelihood ratio test | 4.93 | 0.026 |
+
+. . .
+
+All three used the same data and the same model, and none of them made a mistake in the calculation. At level 0.05, two of them reject $H_0$ and one does not.
+
+. . .
+
+In this module we find out where the differences come from and which result we should trust.
+
+## Three ways to measure the distance from $H_0$ {.nostretch}
+
+```{r}
+#| label: plot-three
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 5.6
+#| out-width: "88%"
+loglik <- \(p) dbinom(9, size = 80, prob = p, log = TRUE)
+p_hat <- 9 / 80
+slope <- (9 - 80 * 0.05) / (0.05 * 0.95)
+tibble(p = seq(0.032, 0.2, length.out = 400)) |>
+  ggplot(aes(x = p, y = loglik(p))) +
+  geom_line(linewidth = 1.6, color = "#1626C9") +
+  annotate("segment", x = 0.05, xend = p_hat, y = loglik(p_hat), yend = loglik(p_hat), color = "#0A7A1F", linewidth = 2) +
+  annotate("segment", x = 0.05, xend = 0.05, y = loglik(0.05), yend = loglik(p_hat), color = "#D0101A", linewidth = 2) +
+  annotate("segment", x = 0.041, xend = 0.061, y = loglik(0.05) - 0.009 * slope, yend = loglik(0.05) + 0.011 * slope, color = "darkorange", linewidth = 2) +
+  annotate("point", x = c(0.05, p_hat), y = loglik(c(0.05, p_hat)), size = 5) +
+  annotate("text", x = 0.081, y = loglik(p_hat) + 0.35, label = "Wald: horizontal distance", color = "#0A7A1F", size = 7) +
+  annotate("text", x = 0.0485, y = -2.9, label = "LRT: vertical distance", color = "#D0101A", size = 7, hjust = 1) +
+  annotate("text", x = 0.063, y = -3.9, label = "Score: slope at the null value", color = "darkorange3", size = 7, hjust = 0) +
+  annotate("text", x = 0.053, y = loglik(0.05) - 0.35, label = "p[0]", parse = TRUE, size = 8, hjust = 0) +
+  annotate("text", x = p_hat, y = loglik(p_hat) - 0.4, label = "hat(p)", parse = TRUE, size = 8) +
+  coord_cartesian(xlim = c(0.005, 0.2), ylim = c(-6.2, -1.4)) +
+  labs(x = expression(p), y = expression(l(p)))
+```
+
+If the data agree with $H_0$, the estimate is close to $p_0$, the log-likelihood at $p_0$ is close to its maximum, and the slope at $p_0$ is close to zero. Each test uses one of these three facts.
+
+## Definition of the three statistics
+
+::: callout-important
+## Definition: Wald, score and likelihood ratio statistics for $H_0: \theta = \theta_0$
+
+$$W = \frac{(\hat\theta - \theta_0)^2}{1/[nI(\hat\theta)]} \qquad\qquad S = \frac{[\ell'(\theta_0)]^2}{nI(\theta_0)} \qquad\qquad \text{LRT} = 2\left[\ell(\hat\theta) - \ell(\theta_0)\right]$$
+
+When $H_0$ is true and $n$ is large, each one has approximately a $\chi^2_1$ distribution.
+:::
+
+. . .
+
+-   **Wald:** the squared distance between $\hat\theta$ and $\theta_0$, divided by the estimated variance of $\hat\theta$ (Module 21).
+-   **Score:** the squared slope at $\theta_0$, divided by its variance. We know from Module 11 that the score has mean 0 and variance $nI(\theta_0)$ when $H_0$ is true.
+-   **Likelihood ratio:** the statistic from Module 28.
+
+. . .
+
+The square roots of $W$ and $S$, with the sign of $\hat\theta - \theta_0$, are approximately standard Normal. This is why software often reports $z$ instead of a chi-squared statistic.
+
+## What we need to calculate for each test
+
+| | MLE $\hat\theta$ | Likelihood at $\theta_0$ | Information |
+|:---------------------|:------------:|:--------------------:|:----------------:|
+| Wald | yes | no | at $\hat\theta$ |
+| Score | no | slope only | at $\theta_0$ |
+| Likelihood ratio | yes | yes | no |
+
+. . .
+
+These differences are useful in practice.
+
+-   **The Wald test** needs only an estimate and its standard error. We can calculate it from the results in a published table.
+-   **The score test** needs only the model under $H_0$. In a genetic study with a million variants, we fit the null model once and use it for every variant.
+-   **The likelihood ratio test** needs two fitted models, but we don't have to derive the Fisher information.
+
+## Bernoulli data
+
+With $x$ events among $n$ patients, $\ell(p) = x\ln p + (n - x)\ln(1 - p)$. From Module 11,
+$$\ell'(p) = \frac{x - np}{p(1 - p)} \qquad\text{and}\qquad nI(p) = \frac{n}{p(1 - p)}$$
+
+. . .
+
+**Wald.** The information is at $\hat{p}$: $\quad W = \dfrac{(\hat{p} - p_0)^2}{\hat{p}(1 - \hat{p})/n}$
+
+. . .
+
+**Score.** Substitute $p_0$ and simplify: $\quad S = \dfrac{(x - np_0)^2}{[p_0(1 - p_0)]^2}\cdot\dfrac{p_0(1 - p_0)}{n} = \dfrac{(\hat{p} - p_0)^2}{p_0(1 - p_0)/n}$
+
+. . .
+
+**Likelihood ratio.** $\quad \text{LRT} = 2\left[x\ln\dfrac{\hat{p}}{p_0} + (n - x)\ln\dfrac{1 - \hat{p}}{1 - p_0}\right]$
+
+. . .
+
+The Wald and score statistics have the same numerator. Only the standard error is different, as for the two intervals in Module 22. The score test is the one-sample $z$ test for a proportion that you know from BSTA 511.
+
+## The infection data in R
+
+```{r}
+#| label: three-functions
+wald_stat  <- function(x, n, p0) (x / n - p0)^2 / (x / n * (1 - x / n) / n)
+score_stat <- function(x, n, p0) (x / n - p0)^2 / (p0 * (1 - p0) / n)
+lrt_stat   <- function(x, n, p0) {
+  2 * (dbinom(x, n, prob = x / n, log = TRUE) - dbinom(x, n, prob = p0, log = TRUE))
+}
+
+tibble(test = c("Wald", "score", "likelihood ratio"),
+       statistic = c(wald_stat(9, 80, 0.05), score_stat(9, 80, 0.05),
+                     lrt_stat(9, 80, 0.05))) |>
+  mutate(p_value = 1 - pchisq(statistic, df = 1))
+```
+
+. . .
+
+The estimate, 0.1125, is larger than 0.05, so the standard error is larger at $\hat{p}$ (0.035) than at $p_0$ (0.024). The Wald statistic is smaller for this reason.
+
+. . .
+
+Under $H_0$ we expect only 4 infections, so none of the three approximations is very good. For comparison, the exact binomial test (`binom.test()`) gives a p-value of `r round(binom.test(9, 80, 0.05)$p.value, 3)`.
+
+## Derive the three statistics for a Poisson mean {.workspace}
+
+$X_1, \dots, X_n$ are Poisson$(\lambda)$, with $\ell'(\lambda) = \dfrac{n\bar{x}}{\lambda} - n$ and $I(\lambda) = \dfrac{1}{\lambda}$. Test $H_0: \lambda = \lambda_0$.
+
+## The three statistics for a Poisson mean
+
+$$W = \frac{(\bar{x} - \lambda_0)^2}{\bar{x}/n} \qquad\qquad S = \frac{(\bar{x} - \lambda_0)^2}{\lambda_0/n} \qquad\qquad \text{LRT} = 2n\left[\bar{x}\ln\frac{\bar{x}}{\lambda_0} - (\bar{x} - \lambda_0)\right]$$
+
+. . .
+
+For the score statistic, $\ell'(\lambda_0) = \dfrac{n(\bar{x} - \lambda_0)}{\lambda_0}$ and $nI(\lambda_0) = \dfrac{n}{\lambda_0}$, so
+$$S = \frac{n^2(\bar{x} - \lambda_0)^2}{\lambda_0^2}\cdot\frac{\lambda_0}{n} = \frac{n(\bar{x} - \lambda_0)^2}{\lambda_0}$$
+
+. . .
+
+We see the same pattern as for a proportion. The variance of a Poisson count is equal to its mean, and the Wald test estimates this mean from the data, while the score test uses the value in $H_0$.
+
+. . .
+
+If $\bar{x} > \lambda_0$, then $W < S$. If $\bar{x} < \lambda_0$, then $W > S$. Compared with the score test, the Wald test rejects more easily when the observed rate is low.
+
+## Why the three tests agree in large samples
+
+In Module 28 we approximated the log-likelihood with a parabola and found
+$$2\left[\ell(\hat\theta) - \ell(\theta_0)\right] \approx nI(\theta_0)(\hat\theta - \theta_0)^2$$
+
+. . .
+
+-   **Wald:** if $H_0$ is true, $\hat\theta$ is close to $\theta_0$ in a large sample, so $I(\hat\theta) \approx I(\theta_0)$, and $W$ is close to the same expression.
+-   **Score:** for a parabola the slope at $\theta_0$ is $\ell'(\theta_0) \approx nI(\theta_0)(\hat\theta - \theta_0)$. We square it and divide by $nI(\theta_0)$, and we obtain the same expression again.
+
+. . .
+
+::: callout-note
+## When they are exactly equal
+
+For a Normal mean with known $\sigma$, the log-likelihood is a parabola and the information $1/\sigma^2$ does not depend on $\mu$. All three statistics are then equal to $z^2$.
+:::
+
+. . .
+
+A large difference between the three tests in a data analysis is a sign that the sample is too small for the large-sample approximation.
+
+## Simulation: the size of the three tests
+
+**Write down a guess:** which test will be furthest from 0.05 in a small study? Here $H_0: p = 0.1$ is true.
+
+```{r}
+#| label: size-simulation
+set.seed(551)
+expand_grid(patients = c(20, 50, 200), study = 1:10000) |>
+  mutate(events = rbinom(n(), size = patients, prob = 0.1),
+         wald = wald_stat(events, patients, p0 = 0.1),
+         score = score_stat(events, patients, p0 = 0.1),
+         lrt = lrt_stat(events, patients, p0 = 0.1)) |>
+  group_by(patients) |>
+  summarise(wald = mean(wald >= 3.84), score = mean(score >= 3.84),
+            lrt = mean(lrt >= 3.84)) |>
+  knitr::kable(digits = 3)
+```
+
+. . .
+
+With 20 patients the Wald and likelihood ratio tests both reject a true $H_0$ far too often. With 50 patients this is still a problem for the Wald test. The score test stays close to 5% or below it.
+
+## Simulation: power
+
+Now $H_0: p = 0.2$, with 50 patients, and the true value of $p$ changes.
+
+```{r}
+#| label: power-simulation
+#| code-fold: true
+#| code-summary: "Code: the same simulation for four values of p"
+set.seed(551)
+expand_grid(p = c(0.1, 0.2, 0.3, 0.4), study = 1:10000) |>
+  mutate(events = rbinom(n(), size = 50, prob = p),
+         wald = wald_stat(events, 50, p0 = 0.2),
+         score = score_stat(events, 50, p0 = 0.2),
+         lrt = lrt_stat(events, 50, p0 = 0.2)) |>
+  group_by(p) |>
+  summarise(wald = mean(wald >= 3.84), score = mean(score >= 3.84),
+            lrt = mean(lrt >= 3.84)) |>
+  knitr::kable(digits = 3)
+```
+
+. . .
+
+-   The row for $p = 0.2$ gives the size. All three tests are close to 0.05 here.
+-   For $p = 0.1$ the Wald test rejects more often than the other two, and for $p = 0.3$ it rejects less often. The standard error at $\hat{p}$ is small when $\hat{p}$ is low and large when $\hat{p}$ is high.
+-   No test has the most power for every value of $p$. This agrees with Module 27: for two-sided alternatives there is usually no uniformly most powerful test.
+
+## The Wald test depends on the scale
+
+We could also test the infection rate on the log odds scale: $H_0: \ln\dfrac{p}{1-p} = \ln\dfrac{0.05}{0.95}$ is the same hypothesis. From Module 21, the estimated variance of the log odds is $\dfrac{1}{n\hat{p}(1-\hat{p})}$.
+
+```{r}
+#| label: wald-logodds
+log_odds <- function(p) log(p / (1 - p))
+wald_log_odds <- (log_odds(9 / 80) - log_odds(0.05))^2 * 80 * (9 / 80) * (71 / 80)
+
+tibble(scale = c("probability", "log odds"),
+       wald = c(wald_stat(9, 80, 0.05), wald_log_odds)) |>
+  mutate(p_value = 1 - pchisq(wald, df = 1))
+```
+
+. . .
+
+The p-value changes from 0.077 to 0.013, although the data and the hypothesis are the same.
+
+. . .
+
+The likelihood ratio and score statistics do not change if we use another scale. The likelihood ratio compares the heights of the likelihood at two points, and the height is the same whether we write $p$ or the log odds on the horizontal axis (invariance, Module 09).
+
+## When the estimate is far from $H_0$ {.nostretch}
+
+We test $H_0: p = 0.5$ with 20 patients, on the log odds scale that logistic regression uses.
+
+```{r}
+#| label: plot-far
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4
+#| out-width: "85%"
+tibble(p_hat = seq(0.5, 0.98, by = 0.002)) |>
+  mutate(Wald = log(p_hat / (1 - p_hat))^2 * 20 * p_hat * (1 - p_hat),
+         Score = (p_hat - 0.5)^2 / (0.25 / 20),
+         `Likelihood ratio` = 40 * (p_hat * log(p_hat / 0.5) + (1 - p_hat) * log((1 - p_hat) / 0.5))) |>
+  pivot_longer(-p_hat, names_to = "test", values_to = "statistic") |>
+  ggplot(aes(x = p_hat, y = statistic, color = test)) +
+  geom_line(linewidth = 1.6) +
+  geom_hline(yintercept = 3.84, linetype = "dashed") +
+  scale_color_manual(values = c("#D0101A", "darkorange", "#0A7A1F")) +
+  labs(x = expression("Observed proportion "*hat(p)), y = "Statistic", color = NULL)
+```
+
+As $\hat{p}$ moves away from 0.5, we have more evidence against $H_0$, and the score and likelihood ratio statistics increase. The Wald statistic increases at first and then **decreases**, because the standard error of the log odds grows faster than the estimate. This is called the Hauck-Donner effect.
+
+. . .
+
+In a logistic regression, a very large estimate with a very large standard error and a p-value near 1 is a typical sign of this problem. We should then use the likelihood ratio test.
+
+## Which test does R report?
+
+| R output | Test |
+|:----------------------------------------------------|:-----------------------------------------|
+| `summary()` of a `glm()` model: column `z value` | Wald, on the scale of the coefficients |
+| `anova(model, test = "LRT")` for a `glm()` model | likelihood ratio |
+| `confint()` for a `glm()` model | likelihood ratio, inverted (Module 30) |
+| `prop.test(..., correct = FALSE)` | score |
+| Log-rank test for survival data (`survdiff()`) | score, from the Cox model |
+| `summary()` of an `lm()` model: column `t value` | same form as Wald, with an exact $t$ distribution |
+
+. . .
+
+**Which one should we use?** In large samples it makes little difference. In small samples, or with few events, the score and likelihood ratio tests are usually more reliable than the Wald test. If the expected counts are very small, we can use an exact test or simulate the distribution under $H_0$.
+
+## Activity: three tests in one analysis {.activity background-color="#E4D422"}
+
+::: act-box
+In an intensive care unit, 6 of 40 patients with light sedation and 15 of 40 patients with deep sedation developed delirium. The class R file fits a logistic regression to these data, as you will do in BSTA 513, and prints the output of three functions.
+
+-   **Group A: the Wald test.** The log odds ratio has standard error $\sqrt{\frac{1}{a} + \frac{1}{b} + \frac{1}{c} + \frac{1}{d}}$, where $a, b, c, d$ are the four counts.
+-   **Group B: the likelihood ratio test.** Under $H_0$ both groups have the same probability. What is its MLE?
+-   **Group C: the score test.** This is the squared two-proportion $z$ statistic with the pooled proportion in the standard error.
+
+1.  Calculate your statistic from the four counts. Find it in the R output, and label the line.
+2.  In a second unit the counts are 0 of 40 and 6 of 40. Before you run the code, predict what will happen to your statistic. Then check.
+3.  Which p-value would you report for the second unit? Explain your choice to the other groups.
+
+**17 minutes:** 11 to work, 6 to report.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   For $H_0: \theta = \theta_0$, the **Wald** test uses the distance between $\hat\theta$ and $\theta_0$, the **score** test uses the slope of the log-likelihood at $\theta_0$, and the **likelihood ratio** test uses the difference in height.
+-   Each statistic is approximately $\chi^2_1$ under $H_0$, and in large samples the three tests give nearly the same result.
+-   In small samples the Wald test is often the least reliable. It also depends on the scale of the parameter, and it can miss very large effects.
+-   Software reports different tests in different places, so we should check which one we are reading.
+
+**Next:** Module 30 connects tests with confidence intervals.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 8 (due `r library(here); source(here('class_dates.R')); format(hw8, '%a %b %d')`) uses this module for:
+
+-   The three statistics for Exponential data, with the rate and with the mean as the parameter, and a simulation of their size.
+
+Optional practice: Devore Exercise 9.78 (a large-sample test for a Poisson mean). Which of the three tests is it?
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 7.4 and 9.5.
+-   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Section 10.3.2 (Wald and score tests; optional).
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/29_Three_Tests/29_Three_Tests.html lessons/29_Three_Tests/29_Three_Tests.pdf
+```

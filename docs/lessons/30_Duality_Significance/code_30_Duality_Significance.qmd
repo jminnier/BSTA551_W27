@@ -1,0 +1,133 @@
+---
+title: "Module 30: Tests and Intervals; Statistical and Practical Significance"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## From tests to an interval
+
+The mean reduction in blood pressure is 5 mmHg, with a standard error of 2.4.
+
+```{r}
+#| label: many-tests
+tibble(mu_0 = c(0, 0.2, 0.4, 2, 5, 8, 9.6, 9.8)) |>
+  mutate(z = (5 - mu_0) / 2.4,
+         p_value = 2 * (1 - pnorm(abs(z))),
+         reject = p_value <= 0.05)
+
+5 + c(-1, 1) * 1.96 * 2.4
+```
+
+We can also test a very large number of values, and keep the ones that we do not reject.
+
+**Reading the code:** `seq(-5, 15, by = 0.01)` gives a fine grid of null values. After `filter()` we have only the values that the test does not reject, and `min()` and `max()` find the two ends.
+
+```{r}
+#| label: invert-grid
+tibble(mu_0 = seq(-5, 15, by = 0.01)) |>
+  mutate(p_value = 2 * (1 - pnorm(abs(5 - mu_0) / 2.4))) |>
+  filter(p_value > 0.05) |>
+  summarise(lower = min(mu_0), upper = max(mu_0))
+```
+
+**Try it:** find the 90% and the 99% interval in the same way. Check them with the formula.
+
+## The p-value function
+
+```{r}
+#| label: pvalue-function
+tibble(mu_0 = seq(-4, 14, by = 0.05)) |>
+  mutate(p_value = 2 * (1 - pnorm(abs(5 - mu_0) / 2.4))) |>
+  ggplot(aes(x = mu_0, y = p_value)) +
+  geom_line(linewidth = 1.2, color = "steelblue") +
+  geom_hline(yintercept = 0.05, linetype = "dashed") +
+  labs(x = "Null value (mmHg)", y = "p-value")
+```
+
+**Try it:** add the curve for a study with four times as many patients and the same estimate. (*Hint:* the standard error is 1.2.)
+
+## Every test has its own interval
+
+```{r}
+#| label: intervals-r
+9 / 80 + c(-1, 1) * 1.96 * sqrt(9 / 80 * 71 / 80 / 80)    # Wald
+prop.test(9, 80, correct = FALSE)$conf.int                # score
+binom.test(9, 80)$conf.int                                # exact
+```
+
+For the likelihood interval we find the two values of $p$ where the likelihood ratio statistic is equal to 3.84.
+
+**Reading the code:** `uniroot(f, c(a, b))` finds the point between `a` and `b` where the function `f` is 0. We use it once below the estimate and once above it.
+
+```{r}
+#| label: likelihood-interval
+lrt_minus_cutoff <- function(p) {
+  2 * (dbinom(9, 80, 9 / 80, log = TRUE) - dbinom(9, 80, p, log = TRUE)) - 3.84
+}
+uniroot(lrt_minus_cutoff, c(0.001, 9 / 80))$root
+uniroot(lrt_minus_cutoff, c(9 / 80, 0.5))$root
+```
+
+**Try it:** which of the four intervals contain the target rate of 0.05? Compare with the p-values of the four tests in Module 29.
+
+## Small effects in large studies
+
+```{r}
+#| label: large-n
+tibble(patients = c(25, 100, 400, 1600, 6400, 25600)) |>
+  mutate(se = 12 / sqrt(patients),
+         p_value = 2 * (1 - pnorm(0.5 / se)),
+         power = 1 - pnorm(1.96 - 0.5 / se) + pnorm(-1.96 - 0.5 / se))
+```
+
+**Try it:** how many patients do we need for a power of 80%, if the mean reduction is 0.5 mmHg?
+
+## Activity: write the conclusion
+
+Use this chunk as a calculator. Replace each `NA` for your group, and then remove `#| eval: false`.
+
+```{r}
+#| label: groups-a-c
+#| eval: false
+# Groups A and C: estimate, standard deviation, number of patients, important difference
+estimate <- NA
+s <- NA
+patients <- NA
+important <- NA
+
+se <- s / sqrt(patients)
+estimate + c(-1, 1) * qt(0.975, df = patients - 1) * se
+
+tibble(mu_0 = seq(estimate - 4 * se, estimate + 4 * se, length.out = 400)) |>
+  mutate(p_value = 2 * (1 - pt(abs(estimate - mu_0) / se, df = patients - 1))) |>
+  ggplot(aes(x = mu_0, y = p_value)) +
+  geom_line(linewidth = 1.2, color = "steelblue") +
+  geom_vline(xintercept = c(0, important), linetype = "dashed")
+```
+
+For group B, the p-value of the test of $H_0: p = p_0$ against $H_a: p < p_0$ is the probability of 0 or fewer events when the true risk is $p_0$.
+
+```{r}
+#| label: group-b
+#| eval: false
+tibble(p_0 = seq(0.001, 0.12, by = 0.001)) |>
+  mutate(p_value = NA) |>
+  ggplot(aes(x = p_0, y = p_value)) +
+  geom_line(linewidth = 1.2, color = "steelblue") +
+  geom_hline(yintercept = 0.05, linetype = "dashed")
+```

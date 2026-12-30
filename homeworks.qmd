@@ -23,7 +23,7 @@ source(here("class_dates.R"))
 | 5 | 15-18 | [[{{< iconify material-symbols assignment size=29px >}}](/homework/HW_05.qmd)]{style="color:#f8f5f0;"} | `r hw5 %>% format("%m/%d")` |  |
 | 6 | 19-22 | [[{{< iconify material-symbols assignment size=29px >}}](/homework/HW_06.qmd)]{style="color:#f8f5f0;"} | `r hw6 %>% format("%m/%d")` |  |
 | 7 | 23-28 | [[{{< iconify material-symbols assignment size=29px >}}](/homework/HW_07.qmd)]{style="color:#f8f5f0;"} | `r hw7 %>% format("%m/%d")` |  |
-| 8 | 29-32 |  | `r hw8 %>% format("%m/%d")` |  |
+| 8 | 29-32 | [[{{< iconify material-symbols assignment size=29px >}}](/homework/HW_08.qmd)]{style="color:#f8f5f0;"} | `r hw8 %>% format("%m/%d")` |  |
 
 Assignments are posted about a week before they are due and submitted on Brightspace. Modules 33-34 are practised on the final; module 35 is not assessed.
 

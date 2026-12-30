@@ -212,7 +212,7 @@ $\Lambda$ is a decreasing function of $t^2$, so rejecting for small $\Lambda$ is
 
 . . .
 
-Here we know the exact distribution of $t$, so we use it. The two-sample $t$ test and the $F$ tests in regression are also likelihood ratio tests.
+Here we know the exact distribution of $t$, so we use it. The pooled two-sample $t$ test and the $F$ tests in regression are also likelihood ratio tests.
 
 ## Wilks' theorem
 

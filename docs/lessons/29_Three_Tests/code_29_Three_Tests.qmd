@@ -1,0 +1,138 @@
+---
+title: "Module 29: Wald, Score and Likelihood Ratio Tests"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Infections after surgery
+
+There are 9 infections among 80 patients, and we test $H_0: p = 0.05$.
+
+**Reading the code:** each function calculates one of the three statistics from the number of events `x`, the number of patients `n` and the null value `p0`. In `lrt_stat()`, `dbinom(..., log = TRUE)` gives the log-likelihood.
+
+```{r}
+#| label: three-functions
+wald_stat  <- function(x, n, p0) (x / n - p0)^2 / (x / n * (1 - x / n) / n)
+score_stat <- function(x, n, p0) (x / n - p0)^2 / (p0 * (1 - p0) / n)
+lrt_stat   <- function(x, n, p0) {
+  2 * (dbinom(x, n, prob = x / n, log = TRUE) - dbinom(x, n, prob = p0, log = TRUE))
+}
+
+tibble(test = c("Wald", "score", "likelihood ratio"),
+       statistic = c(wald_stat(9, 80, 0.05), score_stat(9, 80, 0.05), lrt_stat(9, 80, 0.05))) |>
+  mutate(p_value = 1 - pchisq(statistic, df = 1))
+```
+
+**Reading the code:** `binom.test()` calculates an exact p-value from the binomial distribution, without a large-sample approximation. `prop.test()` with `correct = FALSE` calculates the score test.
+
+```{r}
+#| label: r-functions
+binom.test(9, 80, p = 0.05)$p.value
+prop.test(9, 80, p = 0.05, correct = FALSE)$p.value
+```
+
+**Try it:** change the data to 1 infection in 80 patients. Which statistic is the largest now? Explain why the order has changed.
+
+## Size
+
+**Reading the code:** `expand_grid()` makes one row for each combination of a sample size and a study number. `n()` is the number of rows, so `rbinom(n(), ...)` simulates one study for every row.
+
+```{r}
+#| label: size-simulation
+set.seed(551)
+expand_grid(patients = c(20, 50, 200), study = 1:10000) |>
+  mutate(events = rbinom(n(), size = patients, prob = 0.1),
+         wald = wald_stat(events, patients, p0 = 0.1),
+         score = score_stat(events, patients, p0 = 0.1),
+         lrt = lrt_stat(events, patients, p0 = 0.1)) |>
+  group_by(patients) |>
+  summarise(wald = mean(wald >= 3.84), score = mean(score >= 3.84), lrt = mean(lrt >= 3.84))
+```
+
+**Try it:** simulate with $p = 0.5$ instead of 0.1 (change `prob` and all three values of `p0`). Are the three tests closer to each other?
+
+## Power
+
+```{r}
+#| label: power-simulation
+set.seed(551)
+expand_grid(p = c(0.1, 0.2, 0.3, 0.4), study = 1:10000) |>
+  mutate(events = rbinom(n(), size = 50, prob = p),
+         wald = wald_stat(events, 50, p0 = 0.2),
+         score = score_stat(events, 50, p0 = 0.2),
+         lrt = lrt_stat(events, 50, p0 = 0.2)) |>
+  group_by(p) |>
+  summarise(wald = mean(wald >= 3.84), score = mean(score >= 3.84), lrt = mean(lrt >= 3.84))
+```
+
+## The Wald test on two scales
+
+```{r}
+#| label: wald-logodds
+log_odds <- function(p) log(p / (1 - p))
+wald_log_odds <- (log_odds(9 / 80) - log_odds(0.05))^2 * 80 * (9 / 80) * (71 / 80)
+
+tibble(scale = c("probability", "log odds"),
+       wald = c(wald_stat(9, 80, 0.05), wald_log_odds)) |>
+  mutate(p_value = 1 - pchisq(wald, df = 1))
+```
+
+## Activity: three tests in one analysis
+
+6 of 40 patients with light sedation and 15 of 40 patients with deep sedation developed delirium.
+
+**Reading the code:** `glm()` with `family = binomial` fits a logistic regression. `cbind()` puts the number of patients with and without delirium in two columns. The variable `deep` is 1 for deep sedation and 0 for light sedation, so its coefficient is the log odds ratio.
+
+```{r}
+#| label: icu-model
+icu <- tibble(deep = c(0, 1), delirium = c(6, 15), patients = c(40, 40))
+model <- glm(cbind(delirium, patients - delirium) ~ deep, family = binomial, data = icu)
+```
+
+Find your test in the output of these three functions.
+
+```{r}
+#| label: icu-output
+summary(model)
+anova(model, test = "LRT")
+prop.test(icu$delirium, icu$patients, correct = FALSE)
+```
+
+Calculate your statistic from the counts. Replace each `NA`, and then remove `#| eval: false`.
+
+```{r}
+#| label: group-start
+#| eval: false
+# Group A: Wald
+log_or <- NA
+se <- NA
+(log_or / se)^2
+
+# Group B: likelihood ratio
+p_common <- NA                     # MLE when both groups have the same probability
+loglik_null <- NA                  # use dbinom(..., log = TRUE) for the two groups
+loglik_alternative <- NA
+2 * (loglik_alternative - loglik_null)
+
+# Group C: score
+p_pooled <- NA
+se_null <- NA
+((15 / 40 - 6 / 40) / se_null)^2
+```
+
+For the second unit, with 0 of 40 and 6 of 40 patients, change the counts in `icu` and run the model again.

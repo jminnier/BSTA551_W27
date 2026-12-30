@@ -1,0 +1,125 @@
+---
+title: "Module 31: Two-Sample and Paired Inference"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## The pooled t test is a regression
+
+```{r}
+#| label: ttest-lm
+set.seed(551)
+trial <- tibble(treatment = rep(c(0, 1), each = 20)) |>
+  mutate(sbp = 140 - 6 * treatment + rnorm(40, mean = 0, sd = 12))
+
+t.test(sbp ~ treatment, data = trial, var.equal = TRUE)
+summary(lm(sbp ~ treatment, data = trial))
+```
+
+**Try it:** find the $t$ statistic, the p-value and the degrees of freedom in both outputs. Then run `t.test()` without `var.equal = TRUE`. What changes?
+
+## Different variances
+
+We compare the variance that the pooled test estimates with the true variance of $\bar{X} - \bar{Y}$, for 45 patients with an SD of 10 and 15 patients with an SD of 25.
+
+```{r}
+#| label: variances
+true_variance <- 10^2 / 45 + 25^2 / 15
+expected_pooled <- (44 * 10^2 + 14 * 25^2) / 58
+c(true = true_variance, pooled = expected_pooled * (1 / 45 + 1 / 15))
+```
+
+## Size of the pooled and the Welch test
+
+**Reading the code:** `simulate_p()` simulates one study with equal means and returns the p-value. `reject_rate()` repeats this 5,000 times with `map_dbl()` and calculates the proportion of p-values that are at most 0.05.
+
+```{r}
+#| label: size-functions
+simulate_p <- function(m, n, sd_1, sd_2, equal) {
+  x <- rnorm(m, mean = 0, sd = sd_1)
+  y <- rnorm(n, mean = 0, sd = sd_2)
+  t.test(x, y, var.equal = equal)$p.value
+}
+reject_rate <- function(m, n, sd_1, sd_2, equal) {
+  p_values <- map_dbl(1:5000, \(i) simulate_p(m, n, sd_1, sd_2, equal))
+  mean(p_values <= 0.05)
+}
+```
+
+```{r}
+#| label: size-results
+set.seed(551)
+reject_rate(45, 15, sd_1 = 10, sd_2 = 25, equal = TRUE)     # pooled
+reject_rate(45, 15, sd_1 = 10, sd_2 = 25, equal = FALSE)    # Welch
+```
+
+**Try it:** what is the size of the pooled test for 30 and 30 patients with the same two SDs? What happens with 45 and 15 patients if the larger group has the larger SD?
+
+## Paired data
+
+**Reading the code:** `simulate_pairs()` simulates one crossover study. We construct `y` from `x` and new random values, so that the two have correlation `rho` and each has a standard deviation of 1. Then we multiply by 12 and add the effect.
+
+```{r}
+#| label: paired-functions
+simulate_pairs <- function(pairs, rho, effect, paired) {
+  x <- rnorm(pairs)
+  y <- rho * x + sqrt(1 - rho^2) * rnorm(pairs)
+  t.test(12 * x + effect, 12 * y, paired = paired)$p.value
+}
+reject_pairs <- function(pairs, rho, effect, paired) {
+  mean(map_dbl(1:5000, \(i) simulate_pairs(pairs, rho, effect, paired)) <= 0.05)
+}
+```
+
+```{r}
+#| label: paired-results
+set.seed(551)
+tibble(rho = c(0, 0.5, 0.9)) |>
+  mutate(power_paired = map_dbl(rho, \(r) reject_pairs(20, r, effect = 6, paired = TRUE)),
+         power_two_sample = map_dbl(rho, \(r) reject_pairs(20, r, effect = 6, paired = FALSE)))
+```
+
+**Try it:** set `effect = 0` to see the size of both tests.
+
+## Activity: when does pairing hurt?
+
+For the paired design, use `reject_pairs()` from above. For two independent groups, use this function:
+
+```{r}
+#| label: independent-function
+reject_independent <- function(per_group, effect) {
+  p_values <- map_dbl(1:5000, \(i) {
+    t.test(rnorm(per_group, mean = effect, sd = 12), rnorm(per_group, mean = 0, sd = 12))$p.value
+  })
+  mean(p_values <= 0.05)
+}
+```
+
+First calculate the two standard errors and the degrees of freedom by hand. Then replace each `NA`, and remove `#| eval: false`.
+
+```{r}
+#| label: group-start
+#| eval: false
+se_paired <- NA
+se_independent <- NA
+c(paired = se_paired, independent = se_independent)
+
+set.seed(551)
+reject_pairs(pairs = NA, rho = NA, effect = NA, paired = TRUE)
+reject_independent(per_group = NA, effect = NA)
+```

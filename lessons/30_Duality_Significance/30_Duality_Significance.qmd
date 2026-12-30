@@ -1,0 +1,416 @@
+---
+title: "Module 30: Tests and Intervals; Statistical and Practical Significance"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w9d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 30 - Duality and Significance
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Construct a confidence interval from a family of tests, and explain why its coverage is $1 - \alpha$.
+2.  Use a confidence interval to carry out a test, and choose the correct bound for a one-sided test.
+3.  Define, calculate and interpret a p-value function.
+4.  Explain why a very small effect can be statistically significant in a large study.
+5.  Write a conclusion that considers the estimate, its interval and the smallest important difference.
+
+**Reading:** Devore 9.6, up to "Bootstrap Hypothesis Testing".
+
+**R code for this module:** <a href="code_30_Duality_Significance.qmd" download>code_30_Duality_Significance.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 19**
+
+What does the 95% in a 95% confidence interval refer to?
+
+::: fragment
+To the method: in repeated samples, 95% of the intervals contain the true parameter.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 25**
+
+What is the size of a test of $H_0: \theta = \theta_0$?
+
+::: fragment
+The probability that we reject $H_0$ when the true value is $\theta_0$.
+:::
+:::
+::::
+
+## Example: two cholesterol studies
+
+Two studies measure the mean reduction in LDL cholesterol after a new treatment (simulated results). Cardiologists consider a mean reduction of at least 5 mg/dL to be important.
+
+| | Patients | Mean reduction | Standard error | p-value for $H_0: \mu = 0$ |
+|:-------------|:---------:|:--------------:|:--------------:|:-----------:|
+| Drug A | 2,500 | 1.2 mg/dL | 0.5 | 0.016 |
+| Drug B | 25 | 9.0 mg/dL | 5.0 | 0.072 |
+
+. . .
+
+A newspaper reports that "Drug A works and Drug B does not".
+
+. . .
+
+Discuss with a neighbor: do you agree? Which drug would you study further, and what else would you like to know?
+
+## From tests to an interval
+
+In the blood pressure study of Module 26 we had $\bar{x} = 5$ mmHg with $n = 25$ and $\sigma = 12$, so the standard error is 2.4. We tested one null value, $\mu_0 = 0$. We can also test other values:
+
+```{r}
+#| label: many-tests
+tibble(mu_0 = c(0, 0.2, 0.4, 5, 9.6, 9.8)) |>
+  mutate(z = (5 - mu_0) / 2.4,
+         p_value = 2 * (1 - pnorm(abs(z))),
+         reject = p_value <= 0.05)
+```
+
+. . .
+
+We do not reject the values between about 0.3 and 9.7. These values are compatible with the data. The 95% confidence interval from Module 19 is
+$$5 \pm 1.96 \times 2.4 = (0.3,\ 9.7)$$
+
+. . .
+
+The interval contains exactly the null values that the test does not reject.
+
+## The duality of tests and confidence intervals
+
+::: callout-important
+## Result: inverting a test (Devore 9.6; Casella & Berger, Theorem 9.2.2)
+
+For each $\theta_0$, take a level $\alpha$ test of $H_0: \theta = \theta_0$. Let
+$$C(x) = \{\text{all values } \theta_0 \text{ that the test does not reject for the data } x\}$$
+Then $C(x)$ is a $100(1 - \alpha)\%$ confidence set for $\theta$.
+
+In the other direction, if $C(x)$ is a $100(1-\alpha)\%$ confidence interval, the test that rejects $H_0: \theta = \theta_0$ when $\theta_0$ is outside $C(x)$ has level $\alpha$.
+:::
+
+. . .
+
+**Why it works.** Let $\theta$ be the true value. The set $C(X)$ contains $\theta$ exactly when the test of the true hypothesis does not reject. Therefore
+$$P_\theta(\theta \in C(X)) = 1 - P_\theta(\text{reject } H_0: \theta) \ge 1 - \alpha$$
+
+. . .
+
+The proof does not use the Normal distribution or a large sample. If we have a test, we can construct an interval, and the interval is as reliable as the test.
+
+## Show that the $t$ test and the $t$ interval agree {.workspace}
+
+Start with "we do not reject $H_0: \mu = \mu_0$ if $\left|\dfrac{\bar{x} - \mu_0}{s/\sqrt{n}}\right| < t_{\alpha/2,\,n-1}$" and solve for $\mu_0$ (Devore Exercise 9.80).
+
+## One-sided tests
+
+For $H_a: \mu > \mu_0$ in the blood pressure study we reject if $\dfrac{\bar{x} - \mu_0}{\sigma/\sqrt{n}} \ge z_\alpha$. The values that we do not reject satisfy
+$$\mu_0 > \bar{x} - z_\alpha\frac{\sigma}{\sqrt{n}} = 5 - 1.645 \times 2.4 = 1.05$$
+
+. . .
+
+This is a one-sided interval, $(1.05, \infty)$. Its limit is called a **lower confidence bound**.
+
+. . .
+
+| Alternative | We reject $H_0: \mu = \mu_0$ if | Matching interval |
+|:----------------|:------------------------------|:------------------------------------|
+| $H_a: \mu \ne \mu_0$ | $\mu_0$ is outside the interval | two-sided interval |
+| $H_a: \mu > \mu_0$ | $\mu_0$ is at or below the bound | lower bound, $(L, \infty)$ |
+| $H_a: \mu < \mu_0$ | $\mu_0$ is at or above the bound | upper bound, $(-\infty, U)$ |
+
+. . .
+
+::: callout-warning
+## Use the same level and the same number of sides
+
+A one-sided test at level 0.05 matches a one-sided 95% bound, or one end of a two-sided **90%** interval. If we compare a one-sided test with a two-sided 95% interval, they can disagree.
+:::
+
+## The p-value function {.nostretch}
+
+::: callout-important
+## Definition: p-value function
+
+The **p-value function** gives, for each null value $\theta_0$, the p-value of the test of $H_0: \theta = \theta_0$ with the observed data.
+:::
+
+```{r}
+#| label: plot-pvalue-function
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.6
+#| out-width: "85%"
+tibble(mu_0 = seq(-4, 14, by = 0.05)) |>
+  mutate(p_value = 2 * (1 - pnorm(abs(5 - mu_0) / 2.4))) |>
+  ggplot(aes(x = mu_0, y = p_value)) +
+  geom_line(linewidth = 1.6, color = "#1626C9") +
+  annotate("segment", x = 5 - 1.96 * 2.4, xend = 5 + 1.96 * 2.4, y = 0.05, yend = 0.05, color = "#D0101A", linewidth = 2) +
+  annotate("text", x = 10.1, y = 0.1, label = "95% interval", color = "#D0101A", size = 7, hjust = 0) +
+  annotate("point", x = 0, y = 2 * (1 - pnorm(5 / 2.4)), size = 5) +
+  annotate("text", x = -4, y = 0.2, label = "p-value for no effect: 0.037", size = 7, hjust = 0) +
+  scale_x_continuous(breaks = seq(-4, 14, by = 2)) +
+  labs(x = expression("Null value "*mu[0]*" (mmHg)"), y = "p-value")
+```
+
+## Reading a p-value function
+
+-   The function has its maximum, 1, at the estimate (5 mmHg). The estimate is the value that agrees best with the data.
+
+. . .
+
+-   The values with a p-value above 0.05 form the 95% interval. At a height of 0.10 we can read the 90% interval, and at 0.01 the 99% interval.
+
+. . .
+
+-   A narrow curve means a precise estimate. With four times as many patients the curve would be half as wide.
+
+. . .
+
+-   The usual p-value is only one point on this curve. In the blood pressure study, "no effect" has a p-value of 0.037, and a reduction of 10 mmHg has the same p-value. The data give the same amount of evidence against these two values.
+
+. . .
+
+A report with the estimate and its interval describes the main part of this curve. A report with only the p-value describes one point.
+
+## Every test has its own interval
+
+For the 9 infections in 80 patients (Module 29), we can invert each of the three tests and also the exact test:
+
+```{r}
+#| label: tests-to-intervals
+#| code-fold: true
+lrt_minus_cutoff <- function(p) 2 * (dbinom(9, 80, 9 / 80, log = TRUE) - dbinom(9, 80, p, log = TRUE)) - 3.84
+tribble(~test,              ~interval,                  ~lower,                                          ~upper,
+        "Wald",             "Wald (Module 21)",         9 / 80 - 1.96 * sqrt(9 / 80 * 71 / 80 / 80),     9 / 80 + 1.96 * sqrt(9 / 80 * 71 / 80 / 80),
+        "score",            "score, or Wilson (Module 22)", prop.test(9, 80, correct = FALSE)$conf.int[1], prop.test(9, 80, correct = FALSE)$conf.int[2],
+        "likelihood ratio", "likelihood interval",      uniroot(lrt_minus_cutoff, c(0.001, 9 / 80))$root, uniroot(lrt_minus_cutoff, c(9 / 80, 0.5))$root,
+        "exact binomial",   "exact, or Clopper-Pearson", binom.test(9, 80)$conf.int[1],                binom.test(9, 80)$conf.int[2]) |>
+  knitr::kable(digits = 3)
+```
+
+. . .
+
+The target rate of 0.05 is inside the Wald interval and outside the other three. The Wald test was also the only one that did not reject $H_0: p = 0.05$.
+
+. . .
+
+::: callout-warning
+## A test and an interval can disagree if they come from different methods
+
+For a proportion, many analysts report the score test with the Wald interval. Here the p-value is 0.010, but the interval contains 0.05 (see also Devore 9.6). We should report a test and an interval that match.
+:::
+
+## The likelihood interval {.nostretch}
+
+If we invert the likelihood ratio test, the interval contains the values of $\theta$ with $2[\ell(\hat\theta) - \ell(\theta)] \le 3.84$. For the readmission data of Module 28, with the mean $\mu = 1/\lambda$:
+
+```{r}
+#| label: plot-likelihood-interval
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.4
+#| out-width: "85%"
+lrt_mean <- function(mu) 2 * 20 * (47.35 / mu - 1 - log(47.35 / mu))
+lower <- uniroot(\(m) lrt_mean(m) - 3.84, c(10, 47.35))$root
+upper <- uniroot(\(m) lrt_mean(m) - 3.84, c(47.35, 200))$root
+tibble(mu = seq(26, 95, by = 0.1)) |>
+  ggplot(aes(x = mu, y = lrt_mean(mu))) +
+  geom_line(linewidth = 1.6, color = "#1626C9") +
+  geom_hline(yintercept = 3.84, linetype = "dashed") +
+  annotate("segment", x = lower, xend = upper, y = 3.84, yend = 3.84, color = "#D0101A", linewidth = 2) +
+  annotate("text", x = 56, y = 4.5, label = paste0("95% interval: ", round(lower, 1), " to ", round(upper, 1), " days"), color = "#D0101A", size = 7) +
+  labs(x = expression("Mean time to readmission "*mu*" (days)"), y = expression("2["*l(hat(mu)) - l(mu)*"]"))
+```
+
+. . .
+
+The interval is not symmetric around the estimate of 47.35 days. It is close to the exact interval from the chi-squared pivot, 31.9 to 77.5 days (Module 19). The Wald interval on the scale of the mean is 26.6 to 68.1 days. R uses this method when we call `confint()` for a `glm()` model.
+
+## Small effects in large studies
+
+Suppose that a program reduces blood pressure by only 0.5 mmHg on average ($\sigma = 12$). A change of this size has no importance for a single patient.
+
+```{r}
+#| label: large-n
+#| code-fold: true
+tibble(n = c(25, 400, 1600, 6400, 25600)) |>
+  mutate(se = 12 / sqrt(n),
+         p_value_if_xbar_is_0.5 = 2 * (1 - pnorm(0.5 / se)),
+         power = 1 - pnorm(1.96 - 0.5 / se) + pnorm(-1.96 - 0.5 / se)) |>
+  knitr::kable(digits = 4)
+```
+
+. . .
+
+With 6,400 patients we would reject $H_0: \mu = 0$ in more than 90% of studies. This is correct, because the mean reduction is not zero. We also need to ask whether the effect is large enough to be useful.
+
+. . .
+
+::: callout-note
+## Statistical and practical significance (Devore 9.6)
+
+A small p-value can come from a large effect, from a large sample, or from both. We can't tell which from the p-value alone.
+:::
+
+## The smallest important difference {.nostretch}
+
+::: callout-important
+## Definition: minimal clinically important difference (MCID)
+
+The smallest effect that patients or clinicians would consider important. It comes from clinical knowledge, and we should choose it before we see the data.
+:::
+
+```{r}
+#| label: plot-mcid
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 3.8
+#| out-width: "88%"
+tribble(~result, ~estimate, ~lower, ~upper,
+        "1. Important effect", 8, 6, 10,
+        "2. Effect, may be important", 5, 1.5, 8.5,
+        "3. Effect, too small to be important", 1.5, 0.5, 2.5,
+        "4. No important effect", 0.3, -1.5, 2.1,
+        "5. Not enough information", 4, -4, 12) |>
+  ggplot(aes(x = estimate, y = fct_rev(result))) +
+  geom_vline(xintercept = 0, linewidth = 1) +
+  geom_vline(xintercept = 5, linetype = "dashed", color = "#D0101A", linewidth = 1) +
+  geom_errorbar(aes(xmin = lower, xmax = upper), width = 0.25, linewidth = 1.4, color = "#1626C9") +
+  geom_point(size = 5, color = "#1626C9") +
+  scale_x_continuous(breaks = c(-5, 0, 5, 10), labels = c("-5", "0", "MCID", "10")) +
+  labs(x = "Effect with 95% interval", y = NULL)
+```
+
+Results 1, 2 and 3 are statistically significant, and results 4 and 5 are not. The significance test does not separate 1 from 3, or 4 from 5. We need the interval and the MCID for this.
+
+## Back to the two cholesterol studies
+
+| | Estimate | 95% interval | p-value |
+|:-------------|:---------:|:------------------:|:-------:|
+| Drug A | 1.2 mg/dL | 0.2 to 2.2 | 0.016 |
+| Drug B | 9.0 mg/dL | $-0.8$ to 18.8 | 0.072 |
+
+The smallest important reduction is 5 mg/dL.
+
+. . .
+
+-   **Drug A** reduces LDL cholesterol, but the whole interval is below 5 mg/dL. The study gives good evidence that the mean reduction is too small to be important.
+
+. . .
+
+-   **Drug B** may have a large effect or no effect. The interval contains 0, and it also contains reductions of 15 mg/dL. The study was too small to answer the question, and a larger study would be reasonable.
+
+. . .
+
+The newspaper compared the two p-values with 0.05 and came to the opposite conclusion about which drug is more promising.
+
+## Testing against the important difference
+
+If we want to show that an effect is large enough, we can put the important difference $\delta$ in the null hypothesis:
+$$H_0: \mu \le \delta \qquad\text{and}\qquad H_a: \mu > \delta$$
+
+. . .
+
+By duality we reject this $H_0$ at level 0.05 when the lower 95% confidence bound is above $\delta$. This is a much stronger requirement than $\mu > 0$.
+
+. . .
+
+In the same way, we can show that an effect is **smaller** than $\delta$ if the upper bound is below $\delta$. Non-inferiority trials use this idea: we want to show that a new treatment is not worse than the standard treatment by more than a margin $\delta$.
+
+. . .
+
+A large p-value for $H_0: \mu = 0$ can't be used for this purpose. In result 5 on the earlier slide the p-value is large, but important effects are still possible.
+
+## Activity: write the conclusion {.activity background-color="#E4D422"}
+
+::: act-box
+Each group has a study result and a sentence from a press release.
+
+-   **Group A: a sleep app.** 4,000 users, mean gain of 3 minutes of sleep per night, SD of the changes 40 minutes. An important gain is 15 minutes. *"The app is proven to improve sleep (p < 0.00001)."*
+-   **Group B: a new antibiotic.** None of 60 patients had a serious allergic reaction. A risk above 1% would be a concern. *"The antibiotic does not cause serious allergic reactions."*
+-   **Group C: pain after surgery.** 18 patients, mean reduction of 14 points on a 0-100 scale, SD 30. An important reduction is 10 points. *"The treatment has no effect on pain (p = 0.06)."*
+
+1.  Find the 95% interval (group B: a one-sided 95% upper bound). For group B, which values of $p$ would a level 0.05 test of $H_0: p = p_0$ against $H_a: p < p_0$ not reject after 0 events?
+2.  Sketch the p-value function, and mark the null value and the important difference.
+3.  Rewrite the press release in two sentences that a patient can understand.
+
+**17 minutes:** 11 to work, 6 to report. Read your two sentences to the class.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   **Duality:** a $100(1-\alpha)\%$ confidence interval contains the null values that a level $\alpha$ test does not reject. We can construct one from the other, if both use the same method, level and number of sides.
+-   The **p-value function** gives the p-value for every null value. Its maximum is at the estimate, and we can read confidence intervals of every level from it.
+-   With a large sample, very small effects can be statistically significant. With a small sample, important effects can be missed.
+-   We should compare the **interval** with the smallest important difference, and report the estimate, the interval and the p-value.
+
+**Next:** Module 31 applies these ideas to two groups.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 8 (due `r library(here); source(here('class_dates.R')); format(hw8, '%a %b %d')`) uses this module for:
+
+-   A $t$ interval, the matching tests and a p-value function for the concentration of a drug, with a conclusion for the clinical team.
+
+Optional practice: Devore Exercises 9.76 (sample size and practical significance) and 9.79 (one-sided bounds and tests).
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 9.6.
+-   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Theorem 9.2.2 (inverting a test; optional).
+:::
+
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_15_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 15" height="640px"}
+
+[https://forms.cloud.microsoft/r/GZNtaD3bg3](https://forms.cloud.microsoft/r/GZNtaD3bg3){target="_blank"}
+
+Due 7 days after class
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/30_Duality_Significance/30_Duality_Significance.html lessons/30_Duality_Significance/30_Duality_Significance.pdf
+```

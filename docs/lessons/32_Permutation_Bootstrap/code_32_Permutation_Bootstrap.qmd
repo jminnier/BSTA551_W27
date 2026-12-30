@@ -1,0 +1,175 @@
+---
+title: "Module 32: Permutation and Bootstrap Tests"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## All 20 assignments
+
+**Reading the code:** `combn(days, 3, mean)` finds every way to choose 3 of the 6 values, and calculates the mean of each choice. The other three values are the usual care group, so we can find their mean from the total.
+
+```{r}
+#| label: all-assignments
+days <- c(3, 4, 6, 5, 8, 10)      # the first three patients had the new program
+observed_days <- mean(days[1:3]) - mean(days[4:6])
+observed_days
+
+assignments <- tibble(new_mean = combn(days, 3, mean)) |>
+  mutate(usual_mean = (sum(days) - 3 * new_mean) / 3,
+         difference = new_mean - usual_mean) |>
+  arrange(difference)
+assignments
+```
+
+**Reading the code:** two differences that are equal in theory can be slightly different in the computer, because of rounding. We subtract a very small number, `1e-8`, so that we count these ties.
+
+```{r}
+#| label: exact-p
+mean(assignments$difference <= observed_days + 1e-8)               # one-sided
+mean(abs(assignments$difference) >= abs(observed_days) - 1e-8)     # two-sided
+```
+
+**Try it:** change the outcome of the last patient from 10 to 30 days. Does the p-value change? Would the p-value of a $t$ test change?
+
+## Random permutations
+
+```{r}
+#| label: stay-data
+usual <- c(3, 4, 4, 5, 6, 6, 7, 8, 9, 12, 15, 23)
+early <- c(2, 3, 3, 3, 4, 4, 5, 5, 6, 7, 8, 11)
+stay <- c(usual, early)
+observed <- mean(usual) - mean(early)
+```
+
+**Reading the code:** `sample(stay)` puts all 24 values in a random order. `map()` keeps the shuffled values of each permutation in a list column, and `map_dbl()` calculates the difference in means between the first 12 values and the last 12.
+
+```{r}
+#| label: permute
+set.seed(551)
+permutations <- tibble(permutation = 1:9999) |>
+  mutate(shuffled = map(permutation, \(i) sample(stay)),
+         difference = map_dbl(shuffled, \(s) mean(s[1:12]) - mean(s[13:24])))
+
+extreme <- sum(abs(permutations$difference) >= abs(observed))
+(extreme + 1) / (9999 + 1)
+```
+
+```{r}
+#| label: plot-permutation
+ggplot(permutations, aes(x = difference)) +
+  geom_histogram(binwidth = 0.25, fill = "steelblue", color = "white") +
+  geom_vline(xintercept = c(-observed, observed), linetype = "dashed") +
+  labs(x = "Difference in means after shuffling (days)", y = "Permutations")
+```
+
+**Try it:** use another statistic, for example the difference in the means of `log(s)`. Remember to change the observed value too.
+
+## The bootstrap test
+
+```{r}
+#| label: bootstrap-test
+set.seed(551)
+usual_shifted <- usual - mean(usual) + mean(stay)
+early_shifted <- early - mean(early) + mean(stay)
+c(mean(usual_shifted), mean(early_shifted))
+
+boot <- tibble(resample = 1:9999) |>
+  mutate(usual_mean = map_dbl(resample, \(i) mean(sample(usual_shifted, replace = TRUE))),
+         early_mean = map_dbl(resample, \(i) mean(sample(early_shifted, replace = TRUE))),
+         difference = usual_mean - early_mean)
+
+(sum(abs(boot$difference) >= abs(observed)) + 1) / (9999 + 1)
+```
+
+**Try it:** resample from `usual` and `early` without the shift, and look at a histogram of the differences. Where is its center?
+
+## Activity: what can we shuffle?
+
+Answer questions 1 and 2 first. Then replace each `NA`, and remove `#| eval: false`.
+
+### Group A: pain after surgery
+
+The data are pain scores (0-100). Compare the medians.
+
+```{r}
+#| label: data-a
+usual_care  <- c(22, 35, 38, 41, 47, 52, 58, 90)
+nerve_block <- c(12, 18, 21, 25, 28, 33, 36, 64)
+observed_a <- median(nerve_block) - median(usual_care)
+```
+
+```{r}
+#| label: group-a
+#| eval: false
+set.seed(551)
+shuffled_a <- tibble(permutation = 1:9999) |>
+  mutate(shuffled = map(permutation, \(i) NA),
+         difference = map_dbl(shuffled, \(s) NA))
+(sum(abs(shuffled_a$difference) >= abs(observed_a) - 1e-8) + 1) / (9999 + 1)
+```
+
+### Group B: reminders in clinics
+
+Systolic blood pressure of 5 patients in each of 8 clinics. The table `clinics` has the mean of each clinic.
+
+```{r}
+#| label: data-b
+patients_b <- tibble(clinic = rep(LETTERS[1:8], each = 5),
+                     reminder = rep(c("no", "yes"), each = 20),
+                     sbp = c(148, 152, 145, 150, 155, 139, 143, 136, 141, 146,
+                             150, 157, 149, 153, 146, 135, 142, 138, 133, 137,
+                             134, 131, 138, 129, 133, 144, 139, 147, 141, 144,
+                             130, 136, 128, 134, 132, 138, 143, 136, 140, 143))
+clinics <- patients_b |>
+  group_by(clinic, reminder) |>
+  summarise(clinic_mean = mean(sbp), .groups = "drop")
+clinics
+observed_b <- mean(clinics$clinic_mean[5:8]) - mean(clinics$clinic_mean[1:4])
+```
+
+```{r}
+#| label: group-b
+#| eval: false
+set.seed(551)
+shuffled_b <- tibble(permutation = 1:9999) |>
+  mutate(shuffled = map(permutation, \(i) NA),
+         difference = map_dbl(shuffled, \(s) NA))
+(sum(abs(shuffled_b$difference) >= abs(observed_b) - 1e-8) + 1) / (9999 + 1)
+```
+
+### Group C: a crossover study
+
+The values are in the same patient order for both drugs.
+
+**Reading the code:** `sample(c(-1, 1), 10, replace = TRUE)` gives a random sign for each of the 10 patients. This may be useful for your permutation.
+
+```{r}
+#| label: data-c
+drug_a <- c(41, 55, 38, 62, 49, 70, 44, 58, 51, 66)
+drug_b <- c(36, 49, 40, 53, 45, 61, 43, 50, 47, 58)
+observed_c <- mean(drug_a - drug_b)
+```
+
+```{r}
+#| label: group-c
+#| eval: false
+set.seed(551)
+shuffled_c <- tibble(permutation = 1:9999) |>
+  mutate(difference = map_dbl(permutation, \(i) NA))
+(sum(abs(shuffled_c$difference) >= abs(observed_c) - 1e-8) + 1) / (9999 + 1)
+```

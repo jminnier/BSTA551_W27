@@ -1,0 +1,468 @@
+---
+title: "Module 32: Permutation and Bootstrap Tests"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w9d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 32 - Permutation and Bootstrap Tests
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Carry out a permutation test for a small study by listing all assignments.
+2.  Explain why a permutation test has the correct size without a Normal model or a large sample.
+3.  Use random permutations and calculate the p-value in R.
+4.  State the null hypothesis of a permutation test, and recognize when it is not the one we want.
+5.  Carry out a bootstrap test, and explain why we shift the data first.
+
+**Reading:** Devore 10.6, and "Bootstrap Hypothesis Testing" at the end of 9.6. Optional: Chihara & Hesterberg 3.3.
+
+**R code for this module:** <a href="code_32_Permutation_Bootstrap.qmd" download>code_32_Permutation_Bootstrap.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 24**
+
+How do we draw one bootstrap resample from two independent groups?
+
+::: fragment
+We draw with replacement from each group separately, and keep the original group sizes.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 26**
+
+What is a p-value?
+
+::: fragment
+The probability, calculated under $H_0$, of a statistic at least as far from $H_0$ as the one we observed.
+:::
+:::
+::::
+
+## Example: a very small randomized trial
+
+Six patients have the same operation. We randomly choose three of them for a new physical therapy program. The outcome is the number of days until they can walk without help.
+
+| | Days | Mean |
+|:----------------|:----------:|:------:|
+| New program | 3, 4, 6 | 4.33 |
+| Usual care | 5, 8, 10 | 7.67 |
+
+The difference is $-3.33$ days.
+
+. . .
+
+A $t$ test needs a Normal distribution or a large sample. With three patients in each group we can't check the first, and we don't have the second.
+
+. . .
+
+Suppose that the program has no effect at all. Then each patient would have had the same number of days in either group, and the difference comes only from the random assignment. **How many different assignments were possible?**
+
+## All 20 possible assignments {.nostretch}
+
+There are $\binom{6}{3} = 20$ ways to choose three patients for the new program, and in this trial each had the same probability.
+
+```{r}
+#| label: plot-all-assignments
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4
+#| out-width: "85%"
+days <- c(3, 4, 6, 5, 8, 10)
+all_assignments <- as_tibble(t(combn(6, 3)), .name_repair = \(x) paste0("patient_", 1:3)) |>
+  mutate(difference = pmap_dbl(list(patient_1, patient_2, patient_3),
+                               \(a, b, c) mean(days[c(a, b, c)]) - mean(days[-c(a, b, c)])))
+all_assignments |>
+  mutate(extreme = difference <= -3.33) |>
+  ggplot(aes(x = round(difference, 2), fill = extreme)) +
+  geom_dotplot(binwidth = 0.25, stackdir = "up", stackgroups = TRUE, method = "histodot") +
+  scale_fill_manual(values = c("grey70", "#D0101A"), guide = "none") +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Difference in mean days, new program minus usual care", y = NULL)
+```
+
+. . .
+
+Only 2 of the 20 assignments give a difference of $-3.33$ or lower: the one we observed, and the one with the three smallest values. The one-sided p-value is $2/20 = 0.10$. For a two-sided test we also count the differences of 3.33 or higher, and the p-value is $4/20 = 0.20$.
+
+. . .
+
+We calculated this p-value by counting. We did not use a $t$ table, a variance or a model for the days.
+
+## The permutation test
+
+::: callout-important
+## Definition: permutation test (Devore 10.6)
+
+1.  Choose a statistic $T$ that compares the groups, for example the difference in means.
+2.  Calculate $T$ for the observed data.
+3.  Calculate $T$ for every way of assigning the group labels to the observed values.
+4.  The p-value is the proportion of these values that are at least as extreme as the observed $T$.
+:::
+
+. . .
+
+**What we assume under $H_0$.** The group labels have no relationship with the outcomes. Any other assignment of the labels to the same values would have been equally likely.
+
+. . .
+
+::: callout-important
+## Definition: exchangeable observations
+
+Observations are **exchangeable** if their joint distribution does not change when we put them in a different order. For example, iid observations are exchangeable.
+:::
+
+. . .
+
+The permutation test needs exchangeable observations when $H_0$ is true.
+
+## Why the test has the correct size
+
+Let there be $K$ possible assignments, and look only at the set of observed values, without the labels.
+
+. . .
+
+**Step 1.** If $H_0$ is true, each of the $K$ assignments has the same probability, $1/K$.
+
+. . .
+
+**Step 2.** We calculate $T$ for each assignment and sort the $K$ values. The observed $T$ is equally likely to be in each position of this list.
+
+. . .
+
+**Step 3.** The p-value is at most $\alpha$ only if the observed $T$ is among the most extreme $\alpha K$ values. There are at most $\alpha K$ such positions, so
+$$P(\text{p-value} \le \alpha) \le \frac{\alpha K}{K} = \alpha$$
+
+. . .
+
+This is true for every set of observed values, so it is also true overall. We did not use a Normal distribution, equal variances or a large sample. A test with this property is called **exact**.
+
+. . .
+
+In Module 26 the p-value was uniform on (0, 1) when $H_0$ was true. Here it can take only the values $1/K, 2/K, \dots, 1$, and it is uniform on these values if there are no ties.
+
+## Two reasons why the labels can be exchanged
+
+**1. Random assignment.** In a randomized trial, we assigned the labels ourselves with known probabilities. If the treatment has no effect on any patient, every assignment was equally likely. We don't need to assume that the patients are a random sample from a population.
+
+. . .
+
+**2. Random samples from the same distribution.** In an observational study we did not assign the labels. We have to assume that both samples come from the same distribution when $H_0$ is true.
+
+. . .
+
+::: callout-warning
+## A permutation test does not correct for confounding
+
+Suppose that we compare patients who chose physical therapy with patients who did not, and the first group is younger. The permutation test can give a small p-value although the therapy has no effect. The test only tells us that the groups differ.
+:::
+
+## How small can the p-value be?
+
+With $K$ assignments the smallest one-sided p-value is $1/K$.
+
+```{r}
+#| label: smallest-p
+tibble(per_group = c(3, 4, 5, 8, 12)) |>
+  mutate(assignments = choose(2 * per_group, per_group),
+         smallest_p = 1 / assignments) |>
+  knitr::kable(digits = c(0, 0, 7), format.args = list(big.mark = ",", scientific = FALSE))
+```
+
+. . .
+
+With three patients in each group, even the most extreme result has a one-sided p-value of 0.05 and a two-sided p-value of 0.10. A trial of this size can't reach $p \le 0.05$ in a two-sided test, no matter how large the effect is. We should know this before the trial begins.
+
+. . .
+
+With 12 patients in each group there are 2.7 million assignments. We could calculate all of them, but usually we take a random sample of the assignments.
+
+## Random permutations in R
+
+24 patients are randomly assigned to usual care or to early walking after surgery. The outcome is the length of stay in days.
+
+```{r}
+#| label: stay-data
+usual <- c(3, 4, 4, 5, 6, 6, 7, 8, 9, 12, 15, 23)
+early <- c(2, 3, 3, 3, 4, 4, 5, 5, 6, 7, 8, 11)
+observed <- mean(usual) - mean(early)
+observed
+```
+
+. . .
+
+```{r}
+#| label: permute
+set.seed(551)
+stay <- c(usual, early)
+permutations <- tibble(permutation = 1:9999) |>
+  mutate(shuffled = map(permutation, \(i) sample(stay)),
+         difference = map_dbl(shuffled, \(s) mean(s[1:12]) - mean(s[13:24])))
+```
+
+`sample(stay)` puts the 24 values in a random order **without** replacement. The first 12 become the "usual care" group.
+
+. . .
+
+```{r}
+#| label: permutation-p
+extreme <- sum(abs(permutations$difference) >= abs(observed))
+(extreme + 1) / (9999 + 1)
+```
+
+. . .
+
+We add 1 to the numerator and to the denominator because the observed assignment is also one of the possible assignments (Chihara & Hesterberg 3.3). With this correction the p-value is never 0, and the test keeps its size.
+
+## The permutation distribution {.nostretch}
+
+```{r}
+#| label: plot-permutation
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.6
+#| out-width: "85%"
+permutations |>
+  mutate(extreme = abs(difference) >= abs(observed)) |>
+  ggplot(aes(x = difference, fill = extreme)) +
+  geom_histogram(binwidth = 0.25, color = "white") +
+  geom_vline(xintercept = c(-observed, observed), linetype = "dashed", linewidth = 1) +
+  scale_fill_manual(values = c("steelblue", "#D0101A"), guide = "none") +
+  labs(x = "Difference in mean length of stay after shuffling (days)", y = "Permutations")
+```
+
+The histogram is centered at 0, because shuffling removes any relationship between the group and the length of stay. The observed difference is `r round(observed, 2)` days (dashed lines at plus and minus this value).
+
+. . .
+
+The Welch $t$ test gives a p-value of `r round(t.test(usual, early)$p.value, 3)`, which is similar. The permutation test does not depend on a Normal approximation, so we don't have to discuss whether 12 patients are enough for these skewed data.
+
+## We can choose the statistic
+
+The argument for the correct size does not depend on $T$. We can use a median, a ratio of variances or any other statistic that we can calculate.
+
+```{r}
+#| label: permute-median
+observed_median <- median(usual) - median(early)
+permutations <- permutations |>
+  mutate(median_difference = map_dbl(shuffled, \(s) median(s[1:12]) - median(s[13:24])))
+
+extreme <- sum(abs(permutations$median_difference) >= abs(observed_median))
+c(difference = observed_median, p_value = (extreme + 1) / (9999 + 1))
+```
+
+. . .
+
+The choice of the statistic does affect the **power**. The difference in means is a good choice for Normal data with a shift in the mean. With outliers, a median or a rank statistic often has more power (Module 33).
+
+. . .
+
+We have to choose the statistic before we see the results. If we try several and report the smallest p-value, the size is no longer 0.05.
+
+## Which null hypothesis do we test?
+
+The permutation test has $H_0$: **the two distributions are identical**. This is a stronger statement than $\mu_1 = \mu_2$.
+
+```{r}
+#| label: unequal-variance
+#| code-fold: true
+#| code-summary: "Code: size of three tests when the means are equal but the SDs are not"
+set.seed(551)
+mean_difference <- \(x) mean(x[1:45]) - mean(x[46:60])
+welch_t <- \(x) mean_difference(x) / sqrt(var(x[1:45]) / 45 + var(x[46:60]) / 15)
+permutation_p <- function(x, statistic) {
+  shuffled <- map_dbl(1:399, \(i) statistic(sample(x)))
+  (sum(abs(shuffled) >= abs(statistic(x))) + 1) / 400
+}
+studies <- tibble(study = 1:1500) |>
+  mutate(x = map(study, \(i) c(rnorm(45, sd = 10), rnorm(15, sd = 25))),
+         permute_means = map_dbl(x, \(x) permutation_p(x, mean_difference)),
+         permute_welch_t = map_dbl(x, \(x) permutation_p(x, welch_t)),
+         welch_test = map_dbl(x, \(x) t.test(x[1:45], x[46:60])$p.value))
+studies |>
+  summarise(permute_means = mean(permute_means <= 0.05),
+            permute_welch_t = mean(permute_welch_t <= 0.05),
+            welch_test = mean(welch_test <= 0.05)) |>
+  knitr::kable(digits = 3)
+```
+
+These are studies with equal means, 45 patients with an SD of 10, and 15 patients with an SD of 25.
+
+. . .
+
+The permutation test of the difference in means rejects in almost 20% of the studies. The distributions are not identical, so this is not an error of the test. It is a problem only if we interpret the result as a difference in the **means**. The cause is the same as for the pooled $t$ test in Module 31.
+
+. . .
+
+If we want to compare means and the variances may differ, we can permute the Welch $t$ statistic instead. Its size is much closer to 0.05.
+
+## The bootstrap test
+
+Sometimes we want to test $H_0: \mu_1 = \mu_2$ and allow the distributions to differ in other ways. The bootstrap can do this, but we have to resample from data in which $H_0$ is true.
+
+. . .
+
+1.  **Shift** each group so that both have the same mean, for example the overall mean $\bar{z}$:
+$$x_i^{\text{shifted}} = x_i - \bar{x} + \bar{z} \qquad\qquad y_i^{\text{shifted}} = y_i - \bar{y} + \bar{z}$$
+
+. . .
+
+2.  Draw a resample **with replacement from each shifted group separately**, and calculate the difference in means.
+3.  Repeat many times. The p-value is the proportion of these differences that are at least as extreme as the observed one.
+
+. . .
+
+Each group keeps its own variance and shape. Only the means are changed. Devore 9.6 uses the same idea for one sample.
+
+## Why we have to shift the data {.nostretch}
+
+```{r}
+#| label: plot-shift
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.4
+#| out-width: "90%"
+set.seed(551)
+overall <- mean(stay)
+tibble(resample = 1:9999) |>
+  mutate(`Original groups` = map_dbl(resample, \(i) mean(sample(usual, replace = TRUE)) - mean(sample(early, replace = TRUE))),
+         `Shifted groups` = map_dbl(resample, \(i) mean(sample(usual - mean(usual) + overall, replace = TRUE)) -
+                                      mean(sample(early - mean(early) + overall, replace = TRUE)))) |>
+  pivot_longer(-resample, names_to = "data", values_to = "difference") |>
+  ggplot(aes(x = difference)) +
+  geom_histogram(binwidth = 0.25, fill = "steelblue", color = "white") +
+  geom_vline(xintercept = observed, color = "#D0101A", linewidth = 1.4) +
+  facet_wrap(~ data) +
+  labs(x = "Difference in resampled means (days); red line: observed difference", y = "Resamples")
+```
+
+If we resample from the original groups, the distribution is centered at the observed difference. We use it for a confidence interval (Module 24). About half of the values are larger than the observed one, for any data set, so it can't give a p-value.
+
+. . .
+
+After the shift, the distribution is centered at 0 and describes what we expect when $\mu_1 = \mu_2$.
+
+## The bootstrap test for the length of stay
+
+```{r}
+#| label: bootstrap-test
+set.seed(551)
+usual_shifted <- usual - mean(usual) + mean(stay)
+early_shifted <- early - mean(early) + mean(stay)
+
+boot <- tibble(resample = 1:9999) |>
+  mutate(usual_mean = map_dbl(resample, \(i) mean(sample(usual_shifted, replace = TRUE))),
+         early_mean = map_dbl(resample, \(i) mean(sample(early_shifted, replace = TRUE))),
+         difference = usual_mean - early_mean)
+
+(sum(abs(boot$difference) >= abs(observed)) + 1) / (9999 + 1)
+```
+
+. . .
+
+| | Permutation test | Bootstrap test |
+|:-----------------------|:--------------------------------------|:--------------------------------------|
+| $H_0$ | the distributions are identical | $\mu_1 = \mu_2$ |
+| Resampling | without replacement, all values together | with replacement, in each shifted group |
+| Size | exact | approximate, needs moderate samples |
+| Confidence interval | not directly | from the unshifted resamples |
+
+. . .
+
+The bootstrap p-value is smaller here. With 12 patients in each group the bootstrap underestimates the standard error a little (Module 23), so we should trust the permutation test more for this randomized trial.
+
+## Activity: what can we shuffle? {.activity background-color="#E4D422"}
+
+::: act-box
+Each group has a randomized study. The permutation has to repeat the way in which the treatment was assigned.
+
+-   **Group A: pain after surgery.** 16 patients are randomly assigned to a nerve block or to usual care. There is an outlier, so we compare the **medians**.
+-   **Group B: reminders in clinics.** 8 clinics are randomly assigned to send reminders or not, and 5 patients in each clinic have their blood pressure measured.
+-   **Group C: a crossover study.** 10 patients take both drugs in random order, and we have two pain scores for each patient.
+
+1.  What was randomly assigned: patients, clinics, or something else? How many assignments were possible?
+2.  Which values can we exchange if the treatment has no effect? Describe one permutation.
+3.  Complete the code and find the p-value. Groups B and C: also shuffle all the values as if the patients were independent. What changes?
+
+**17 minutes:** 11 to work, 6 to report.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   A **permutation test** compares the observed statistic with its values for all (or many random) assignments of the labels.
+-   If the observations are exchangeable under $H_0$, the test is **exact** for any sample size and any statistic.
+-   Its null hypothesis is that the **distributions are identical**. If the variances differ, a small p-value does not have to mean that the means differ.
+-   A **bootstrap test** can test equal means. We shift the groups so that $H_0$ is true, and then resample with replacement.
+-   The permutation should follow the design: what we assigned at random is what we shuffle.
+
+**Next:** Module 33, tests based on ranks.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 8 (due `r library(here); source(here('class_dates.R')); format(hw8, '%a %b %d')`) uses this module for:
+
+-   A permutation test and a bootstrap test for platelet counts in two groups of patients.
+
+Homework 8 covers Modules 29 to 32, so you can now complete all of it.
+
+Optional practice: Devore Exercises 10.93 (bootstrap and permutation tests compared) and 10.94 (a permutation test with the wrong size).
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 9.6 and 10.6.
+-   Chihara LM, Hesterberg TC. *Mathematical Statistics with Resampling and R*. Wiley. Section 3.3 (permutation tests; optional).
+:::
+
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_16_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 16" height="640px"}
+
+[https://forms.cloud.microsoft/r/Fgn2nHwebA](https://forms.cloud.microsoft/r/Fgn2nHwebA){target="_blank"}
+
+Due 7 days after class
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.pdf
+```

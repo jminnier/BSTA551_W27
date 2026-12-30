@@ -1,0 +1,137 @@
+---
+title: "Homework 8"
+subtitle: "BSTA 551"
+date-modified: "today"
+description: "Due: `r library(here); source(here('class_dates.R')); hw8 %>% format('%m/%d')` at 11pm"
+format:
+  html:
+    link-external-newwindow: true
+    toc: true
+  pdf: default
+editor_options:
+  chunk_output_type: console
+---
+
+```{r}
+#| label: "setup"
+#| include: false
+knitr::opts_chunk$set(echo = TRUE)
+
+library(here)
+source(here("class_dates.R"))
+```
+
+::: {.callout-tip appearance="minimal"}
+**Due `r hw8 %>% format("%m/%d")` at 11pm**
+:::
+
+## Directions
+
+**Please turn in this homework on Brightspace: [HW 8 submission](https://brightspace.ohsu.edu/d2l/common/dialogs/quickLink/quickLink.d2l?ou=23363&type=dropbox&rcode=A51C7398-E4FD-4C12-844F-190DA44C898D-126363).** Submit a pdf, or an html file rendered from a qmd. Please include the source qmd too. You can type your work or submit photos of handwritten work in a single file.
+
+*Show your work.* Homework is graded on completion, so a clear attempt with a wrong answer still counts.
+
+This homework covers Modules 29-32: the Wald, score and likelihood ratio tests, tests and confidence intervals, two-sample and paired inference, and permutation and bootstrap tests. For simulations, use `set.seed(551)`. Load the tidyverse with `library(tidyverse)`.
+
+The qmd for this page is on [GitHub](https://github.com/jminnier/BSTA551_W27/blob/main/homework/HW_08.qmd).
+
+## Questions
+
+### Problem 1: Time to relapse (Module 29)
+
+The time to relapse (in weeks) of patients after treatment for alcohol use disorder is modeled as Exponential with rate $\lambda$, so $E(X) = 1/\lambda$ and the information in one observation is $I(\lambda) = 1/\lambda^2$. With the standard program the mean is 15 weeks. A new program has these results for $n = 10$ patients:
+
+```{r}
+#| eval: false
+relapse <- c(2, 31, 9, 54, 16, 3, 72, 24, 11, 38)
+```
+
+**Part a.** Derive the Wald, score and likelihood ratio statistics for $H_0: \lambda = \lambda_0$. Write each one as a function of $n$ and $r = \lambda_0\bar{x}$. Show that the Wald and the score statistics are equal in this model.
+
+**Part b.** Now use the mean $\mu = 1/\lambda$ as the parameter, with $\hat\mu = \bar{x}$ and $I(\mu) = 1/\mu^2$. Derive the Wald statistic for $H_0: \mu = \mu_0$. For the relapse data and a mean of 15 weeks, calculate the two Wald statistics (for $\lambda$ and for $\mu$) and the likelihood ratio statistic, with their p-values. What do you conclude about reporting only a Wald test?
+
+**Part c.** **Before you simulate,** write down which of the three tests from part b you expect to have a size furthest from 0.05 with 10 patients. Then complete the code and compare the result with your prediction. What changes with 100 patients?
+
+```{r}
+#| eval: false
+set.seed(551)
+# replace each NA with your formula from parts a and b
+expand_grid(patients = c(10, 100), study = 1:5000) |>
+  mutate(xbar = map_dbl(patients, \(k) mean(rexp(k, rate = 1 / 15))),
+         r = xbar / 15,
+         wald_rate = NA,
+         wald_mean = NA,
+         lrt = NA) |>
+  group_by(patients) |>
+  summarise(wald_rate = mean(wald_rate >= 3.84),
+            wald_mean = mean(wald_mean >= 3.84),
+            lrt = mean(lrt >= 3.84))
+```
+
+### Problem 2: Drug concentration (Module 30)
+
+The blood concentration of a drug (mg/L) is measured in 12 patients who take the standard dose. We assume that the values are Normal. The mean concentration should be between 2 and 4 mg/L.
+
+```{r}
+#| eval: false
+concentration <- c(1.9, 2.8, 3.3, 2.1, 4.9, 3.0, 4.2, 2.5, 1.7, 3.6, 4.4, 2.9)
+```
+
+**Part a.** Calculate a 95% $t$ interval for the mean $\mu$. Without any further calculation, decide which of the hypotheses $H_0: \mu = 2$, $H_0: \mu = 2.5$, $H_0: \mu = 3.5$ and $H_0: \mu = 4$ a two-sided $t$ test rejects at level 0.05. Explain your reasoning.
+
+**Part b.** The pharmacist tests $H_0: \mu \le 2.5$ against $H_a: \mu > 2.5$ at level 0.05. Carry out this test. Your interval in part a contains 2.5. Explain why this is not a contradiction, and calculate the confidence bound that matches the test.
+
+**Part c.** Plot the p-value function for the two-sided $t$ test. Read the 95% and the 80% interval from your graph, and check them with `t.test()`. Then write two or three sentences for the clinical team. Can they conclude that the **mean** concentration is in the desired range? Can they conclude this for each patient?
+
+```{r}
+#| eval: false
+# replace NA with the two-sided p-value of the t test for each null value
+tibble(mu_0 = seq(1.5, 5, by = 0.01)) |>
+  mutate(p_value = NA) |>
+  ggplot(aes(x = mu_0, y = p_value)) +
+  geom_line()
+```
+
+### Problem 3: Insulin resistance (Module 31)
+
+HOMA-IR is a measure of insulin resistance, and lower values are better. Ten adults with prediabetes have it measured before and after a 12-week diet program. The values are in the same order in both rows.
+
+```{r}
+#| eval: false
+before <- c(4.1, 5.6, 3.7, 6.9, 3.5, 5.2, 6.1, 7.4, 4.0, 4.6)
+after  <- c(3.4, 5.1, 3.9, 5.8, 2.9, 4.9, 4.8, 6.6, 3.8, 3.7)
+```
+
+**Part a.** Calculate the two sample standard deviations, the correlation, and the standard deviation of the differences. Show with your numbers that $s_D^2 = s_1^2 + s_2^2 - 2rs_1s_2$.
+
+**Part b.** Find a 95% confidence interval for the mean change with the correct analysis. Then calculate the Welch interval, as if the two rows came from different people. Compare the two standard errors, and use part a to explain the difference. Why is the Welch analysis not valid for these data?
+
+**Part c.** A colleague suggests a study with two independent groups instead: one group is measured before the program, and a different group after it. How many people would you need in each group to obtain the same standard error as the paired study? Use your sample variances. Then name one important question that neither of these two designs can answer, and suggest a design that can.
+
+### Problem 4: Platelets in patients with sepsis (Module 32)
+
+A hospital records the platelet count ($10^9$/L) at admission for 8 patients with septic shock and 10 patients with sepsis but no shock. Platelet counts are often skewed.
+
+```{r}
+#| eval: false
+shock    <- c(48, 62, 75, 81, 94, 118, 126, 240)
+no_shock <- c(88, 109, 131, 152, 160, 187, 215, 236, 298, 342)
+```
+
+**Part a.** State the null hypothesis of a permutation test for these data. The patients were not randomly assigned to have septic shock. What do we have to assume so that we can exchange the labels? How many different ways are there to choose 8 of the 18 patients?
+
+**Part b.** Use the difference in means and 5,000 random permutations to calculate a two-sided p-value.
+
+```{r}
+#| eval: false
+set.seed(551)
+platelets <- c(shock, no_shock)
+observed <- mean(shock) - mean(no_shock)
+
+# replace each NA
+permutations <- tibble(permutation = 1:5000) |>
+  mutate(shuffled = map(permutation, \(i) NA),
+         difference = map_dbl(shuffled, \(s) NA))
+```
+
+**Part c.** Carry out a bootstrap test of $H_0: \mu_1 = \mu_2$ with 5,000 resamples. Explain why you have to shift the data first. Compare the null hypotheses and the p-values of the two tests, and write a short conclusion for the hospital. Can we say that septic shock causes low platelet counts?

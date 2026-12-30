@@ -1,0 +1,428 @@
+---
+title: "Module 31: Two-Sample and Paired Inference"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w9d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 31 - Two-Sample and Paired Inference
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Describe $\bar{X} - \bar{Y}$ as an estimator, with its bias, variance and distribution.
+2.  Explain the pooled and the Welch $t$ tests as two different models for the variances.
+3.  Predict when the pooled test has the wrong size.
+4.  Derive the variance of a mean paired difference, and explain when pairing increases the power.
+5.  Choose the analysis that matches the design of the study.
+
+**Reading:** Devore 10.1-10.4. In BSTA 511 you learned how to carry out these tests. Here we look at the models behind them.
+
+**R code for this module:** <a href="code_31_Two_Sample_Paired.qmd" download>code_31_Two_Sample_Paired.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 02**
+
+What is $\text{Var}(X - Y)$ when $X$ and $Y$ are correlated?
+
+::: fragment
+$\text{Var}(X) + \text{Var}(Y) - 2\,\text{Cov}(X, Y)$, where $\text{Cov}(X, Y) = \rho\,\sigma_X\sigma_Y$.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 20**
+
+What three things do we need for a statistic to have exactly a $t$ distribution?
+
+::: fragment
+A standard Normal numerator, a chi-squared variable divided by its degrees of freedom under the square root, and independence of the two.
+:::
+:::
+::::
+
+## Example: two designs for a blood pressure trial
+
+We want to compare a new blood pressure medication with the standard one. There are two possible designs:
+
+-   **Parallel groups:** 40 patients are randomly assigned to one of the two medications, 20 to each.
+-   **Crossover:** 20 patients take both medications, in random order, with a break between them.
+
+. . .
+
+Both designs give 20 measurements on each medication, and in both we estimate the effect with the difference of the two sample means.
+
+. . .
+
+**Write down your guess:** which design gives the more precise estimate? Is there a situation in which your answer would change?
+
+. . .
+
+We need the variance of the difference in both designs. We begin with two independent groups.
+
+## The difference in means as an estimator
+
+$X_1, \dots, X_m$ have mean $\mu_1$ and variance $\sigma_1^2$, and $Y_1, \dots, Y_n$ have mean $\mu_2$ and variance $\sigma_2^2$. All observations are independent.
+
+. . .
+
+-   **Bias:** $E(\bar{X} - \bar{Y}) = \mu_1 - \mu_2$, so the estimator is unbiased.
+-   **Variance:** the two means are independent, so the covariance is 0 and
+$$\text{Var}(\bar{X} - \bar{Y}) = \frac{\sigma_1^2}{m} + \frac{\sigma_2^2}{n}$$
+-   **Distribution:** Normal if the data are Normal, and approximately Normal for large $m$ and $n$ (central limit theorem).
+
+. . .
+
+::: callout-note
+## The variances add
+
+We subtract the means, but we add the variances. The error in $\bar{X}$ and the error in $\bar{Y}$ both contribute to the error in the difference.
+:::
+
+. . .
+
+If we knew $\sigma_1$ and $\sigma_2$, we could use a $z$ test (Devore 10.1). In practice we estimate them, and there are two common ways to do it.
+
+## How should we divide the patients? {.nostretch}
+
+Suppose that we can enroll 100 patients and $\sigma_1 = \sigma_2 = \sigma$. The standard error is $\sigma\sqrt{\frac{1}{m} + \frac{1}{100 - m}}$.
+
+```{r}
+#| label: plot-allocation
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.4
+#| out-width: "82%"
+tibble(m = 5:95) |>
+  mutate(relative = sqrt(1 / m + 1 / (100 - m)) / sqrt(1 / 50 + 1 / 50)) |>
+  ggplot(aes(x = m, y = relative)) +
+  geom_line(linewidth = 1.6, color = "#1626C9") +
+  annotate("point", x = c(50, 67, 80, 90), y = sqrt(1 / c(50, 67, 80, 90) + 1 / c(50, 33, 20, 10)) / 0.2, size = 5) +
+  annotate("text", x = c(50, 67, 80, 89), y = sqrt(1 / c(50, 67, 80, 90) + 1 / c(50, 33, 20, 10)) / 0.2 + 0.13, label = c("50:50", "67:33", "80:20", "90:10"), size = 7) +
+  labs(x = "Patients in group 1 (of 100)", y = "Standard error,\nrelative to 50:50")
+```
+
+Equal groups give the smallest standard error. A 2:1 allocation increases it by only 6%, which can be acceptable if we want more safety data on the new treatment. With 90:10 the standard error is 67% larger, because the small group dominates the variance.
+
+## Two models for the variances
+
+| | Pooled $t$ test | Welch $t$ test |
+|:---------------------------|:------------------------------------------|:------------------------------------------|
+| Model | Normal, $\sigma_1 = \sigma_2 = \sigma$ | Normal, $\sigma_1$ and $\sigma_2$ can differ |
+| Free parameters | 3: $\mu_1, \mu_2, \sigma$ | 4: $\mu_1, \mu_2, \sigma_1, \sigma_2$ |
+| Squared standard error | $S_p^2\left(\dfrac{1}{m} + \dfrac{1}{n}\right)$ | $\dfrac{S_1^2}{m} + \dfrac{S_2^2}{n}$ |
+| Distribution under $H_0$ | exactly $t$ with $m + n - 2$ df | approximately $t$, df calculated from the data |
+| In R | `t.test(..., var.equal = TRUE)` | `t.test()`, the default |
+
+. . .
+
+The pooled variance is a weighted average of the two sample variances:
+$$S_p^2 = \frac{(m-1)S_1^2 + (n-1)S_2^2}{m + n - 2}$$
+
+. . .
+
+The tests use the same numerator, $\bar{X} - \bar{Y}$. They differ in how they estimate its standard error.
+
+## Why the pooled statistic has exactly a $t$ distribution
+
+If $\sigma_1 = \sigma_2 = \sigma$, we have everything we need from Module 20:
+
+1.  $Z = \dfrac{(\bar{X} - \bar{Y}) - (\mu_1 - \mu_2)}{\sigma\sqrt{1/m + 1/n}}$ is standard Normal.
+
+. . .
+
+2.  $\dfrac{(m-1)S_1^2}{\sigma^2} \sim \chi^2_{m-1}$ and $\dfrac{(n-1)S_2^2}{\sigma^2} \sim \chi^2_{n-1}$ are independent, so their sum $\dfrac{(m + n - 2)S_p^2}{\sigma^2}$ is $\chi^2_{m+n-2}$.
+
+. . .
+
+3.  For Normal data the sample variances are independent of the sample means.
+
+. . .
+
+So $\dfrac{(\bar{X} - \bar{Y}) - (\mu_1 - \mu_2)}{S_p\sqrt{1/m + 1/n}}$ has exactly a $t_{m+n-2}$ distribution, for any sample size (Devore Exercises 10.39 and 10.40). It is also the likelihood ratio test for this model.
+
+. . .
+
+Step 2 needs the same $\sigma$ in both groups. When $\sigma_1 \ne \sigma_2$, the unknown $\sigma$ does not cancel, and the argument fails.
+
+## The pooled $t$ test is a regression
+
+In BSTA 512 you fit linear models. Let $x_i = 1$ in the treatment group and $x_i = 0$ in the control group. The slope of the least squares line is then the difference of the two means, and the model assumes one variance $\sigma^2$ for all errors.
+
+```{r}
+#| label: ttest-lm
+set.seed(551)
+trial <- tibble(treatment = rep(c(0, 1), each = 20)) |>
+  mutate(sbp = 140 - 6 * treatment + rnorm(40, mean = 0, sd = 12))
+
+t.test(sbp ~ treatment, data = trial, var.equal = TRUE)$statistic
+summary(lm(sbp ~ treatment, data = trial))$coefficients
+```
+
+. . .
+
+The $t$ statistics have the same absolute value. (The sign is different because `t.test()` calculates group 0 minus group 1.) The equal variance assumption of the pooled test is the "E" in the LINE assumptions of regression.
+
+## Welch's approximation
+
+If $\sigma_1 \ne \sigma_2$, there is no exact $t$ distribution. Welch approximated the estimated variance by a multiple of a chi-squared variable:
+$$\frac{S_1^2}{m} + \frac{S_2^2}{n} \approx \left(\frac{\sigma_1^2}{m} + \frac{\sigma_2^2}{n}\right)\frac{W}{\nu}, \qquad W \sim \chi^2_\nu$$
+
+. . .
+
+The means of the two sides are equal. He chose $\nu$ so that the **variances** are equal too, which is the same idea as the method of moments (Module 06).
+
+. . .
+
+::: callout-important
+## Result: Welch's degrees of freedom (Devore 10.2)
+
+$$\nu = \frac{\left(\dfrac{s_1^2}{m} + \dfrac{s_2^2}{n}\right)^2}{\dfrac{(s_1^2/m)^2}{m-1} + \dfrac{(s_2^2/n)^2}{n-1}}$$
+:::
+
+. . .
+
+$\nu$ is between $\min(m - 1, n - 1)$ and $m + n - 2$. It is usually not a whole number.
+
+## What if the variances are different?
+
+Suppose there are 45 patients in group 1 and 15 in group 2, with $\sigma_1 = 10$ and $\sigma_2 = 25$.
+
+. . .
+
+**The true variance** of $\bar{X} - \bar{Y}$ is $\dfrac{10^2}{45} + \dfrac{25^2}{15} = 43.9$.
+
+. . .
+
+**The pooled test** estimates $\sigma^2$ with a weighted average, and group 1 has most of the weight:
+$$E(S_p^2) = \frac{44 \times 10^2 + 14 \times 25^2}{58} = 226.7, \qquad 226.7\left(\frac{1}{45} + \frac{1}{15}\right) = 20.2$$
+
+. . .
+
+The pooled standard error is about $\sqrt{20.2} = 4.5$, and the true one is $\sqrt{43.9} = 6.6$. The $t$ statistic is too large, and we reject a true $H_0$ too often.
+
+. . .
+
+If the **larger** group has the larger variance, the error is in the other direction: the pooled standard error is too large, and we lose power. With equal group sizes, $\dfrac{1}{m} = \dfrac{1}{n}$ and the two estimates of the variance are equal.
+
+## Simulation: the size of the two tests
+
+```{r}
+#| label: size-simulation
+#| code-fold: true
+#| code-summary: "Code: simulate 5,000 studies with equal means for each design"
+set.seed(551)
+simulate_p <- function(m, n, sd_1, sd_2, equal) {
+  x <- rnorm(m, mean = 0, sd = sd_1)
+  y <- rnorm(n, mean = 0, sd = sd_2)
+  t.test(x, y, var.equal = equal)$p.value
+}
+reject_rate <- function(m, n, sd_1, sd_2, equal) {
+  p_values <- map_dbl(1:5000, \(i) simulate_p(m, n, sd_1, sd_2, equal))
+  mean(p_values <= 0.05)
+}
+tribble(~design,                            ~pooled,                               ~welch,
+        "45 and 15 patients, SD 10 and 10", reject_rate(45, 15, 10, 10, TRUE),     reject_rate(45, 15, 10, 10, FALSE),
+        "30 and 30 patients, SD 10 and 25", reject_rate(30, 30, 10, 25, TRUE),     reject_rate(30, 30, 10, 25, FALSE),
+        "45 and 15 patients, SD 10 and 25", reject_rate(45, 15, 10, 25, TRUE),     reject_rate(45, 15, 10, 25, FALSE),
+        "45 and 15 patients, SD 25 and 10", reject_rate(45, 15, 25, 10, TRUE),     reject_rate(45, 15, 25, 10, FALSE)) |>
+  knitr::kable(digits = 3)
+```
+
+. . .
+
+When the small group has the larger SD, the pooled test rejects a true $H_0$ in almost 20% of the studies. The Welch test has a size close to 0.05 in all four rows.
+
+## Which test should we use?
+
+-   **We recommend the Welch test as the default.** If the variances are equal, it loses very little power, and if they are not, it protects the size of the test. Devore also recommends it in most situations.
+
+. . .
+
+-   **We should not choose the test after a preliminary test of $\sigma_1 = \sigma_2$.** The $F$ test for variances is sensitive to non-Normal data, and in small samples it has little power to find a difference in the variances.
+
+. . .
+
+-   **Equal group sizes help.** If we plan a study with equal groups, the pooled test is much less affected by different variances.
+
+. . .
+
+::: callout-tip
+## Different variances can be a result
+
+If a treatment works well for some patients and not for others, the outcome varies more in the treatment group. This may be as interesting as the difference in the means, so plot the data before the test.
+:::
+
+## Derive the variance for paired data {.workspace}
+
+$D_i = X_i - Y_i$ for the same patient, with $\text{Corr}(X_i, Y_i) = \rho$. Find $\text{Var}(\bar{D})$. (Assume that different patients are independent.)
+
+## Pairing changes the variance {.nostretch}
+
+::: callout-important
+## Result: variance of a mean paired difference (Devore 10.3)
+
+$$\text{Var}(\bar{D}) = \frac{\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2}{n} \qquad\text{and, if } \sigma_1 = \sigma_2 = \sigma, \qquad \text{Var}(\bar{D}) = \frac{2\sigma^2(1 - \rho)}{n}$$
+:::
+
+```{r}
+#| label: plot-pairing
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 3.9
+#| out-width: "80%"
+tibble(rho = seq(-0.5, 1, by = 0.01)) |>
+  ggplot(aes(x = rho, y = 1 - rho)) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_line(linewidth = 1.6, color = "#1626C9") +
+  annotate("point", x = c(0, 0.5, 0.9), y = c(1, 0.5, 0.1), size = 5) +
+  annotate("text", x = 0.56, y = 1.12, label = "two independent groups of n", size = 7, hjust = 0) +
+  labs(x = expression("Correlation within a pair, "*rho), y = "Variance, relative\nto two groups")
+```
+
+For two independent groups of $n$ patients the variance is $2\sigma^2/n$. With $\rho = 0.5$ the paired design has half of this variance. We compare each patient with themselves, so the differences between patients cancel.
+
+## Simulation: paired and unpaired analyses
+
+20 patients take both medications, the true difference is 6 mmHg, and $\sigma = 12$. We analyze the same data with the paired test and, incorrectly, with the two-sample test.
+
+```{r}
+#| label: paired-simulation
+#| code-fold: true
+#| code-summary: "Code: simulate 5,000 crossover studies for each correlation"
+set.seed(551)
+simulate_pairs <- function(rho, effect, paired) {
+  x <- rnorm(20)
+  y <- rho * x + sqrt(1 - rho^2) * rnorm(20)      # correlation rho with x
+  t.test(12 * x + effect, 12 * y, paired = paired)$p.value
+}
+reject_pairs <- function(rho, effect, paired) {
+  mean(map_dbl(1:5000, \(i) simulate_pairs(rho, effect, paired)) <= 0.05)
+}
+tibble(rho = c(0, 0.5, 0.9)) |>
+  mutate(power_paired = map_dbl(rho, \(r) reject_pairs(r, effect = 6, paired = TRUE)),
+         power_two_sample = map_dbl(rho, \(r) reject_pairs(r, effect = 6, paired = FALSE)),
+         size_paired = map_dbl(rho, \(r) reject_pairs(r, effect = 0, paired = TRUE)),
+         size_two_sample = map_dbl(rho, \(r) reject_pairs(r, effect = 0, paired = FALSE))) |>
+  knitr::kable(digits = 3)
+```
+
+. . .
+
+-   The paired analysis has a size near 0.05 for every correlation, and its power increases with $\rho$.
+-   The two-sample analysis ignores the correlation. For $\rho > 0$ its standard error is too large, so it almost never rejects a true $H_0$, and it has less power.
+
+## The design determines the analysis
+
+-   After the data are collected, we can't choose between the two tests. If the observations are paired, we use the paired test. If they are not, there is nothing that connects $X_1$ with $Y_1$, and a paired test has no meaning.
+
+. . .
+
+-   When we **plan** a study we do have a choice. A crossover needs fewer patients if $\rho$ is large. It also has disadvantages: the effect of the first treatment can continue into the second period (carryover), patients can drop out between the periods, and it can't be used when a treatment cures the disease.
+
+. . .
+
+-   We can also pair different people, for example patients with the same age and disease stage. This helps only if the matching variables are related to the outcome.
+
+. . .
+
+For the example at the beginning: the crossover is more precise if $\rho > 0$, which is typical for two measurements of the same person.
+
+## Two proportions
+
+For $\hat{p}_1 - \hat{p}_2$ from two independent groups, $\text{Var}(\hat{p}_1 - \hat{p}_2) = \dfrac{p_1(1-p_1)}{m} + \dfrac{p_2(1-p_2)}{n}$ (Devore 10.4).
+
+. . .
+
+| | We estimate the variance with | Type of method |
+|:--------------------|:------------------------------------------|:----------------------|
+| Confidence interval | $\hat{p}_1$ and $\hat{p}_2$ separately | Wald |
+| Test of $H_0: p_1 = p_2$ | the pooled proportion $\hat{p} = \dfrac{x + y}{m + n}$ | score |
+
+. . .
+
+Under $H_0$ the two groups have the same $p$, and the pooled proportion is its MLE. For a proportion the variance is a function of $p$, so if the proportions are equal, the variances are equal too. For this reason we do not have the choice between pooled and Welch here.
+
+. . .
+
+The interval and the test use different standard errors, so they can disagree, as we saw in Module 30.
+
+## Activity: when does pairing hurt? {.activity background-color="#E4D422"}
+
+::: act-box
+Pairing does not always increase the power. Each group studies one design with the simulation in the class R file ($\sigma = 12$).
+
+-   **Group A: few pairs, no correlation.** 5 pairs with $\rho = 0$, compared with two independent groups of 5. The true difference is 18.
+-   **Group B: competition.** Two mice share each cage and compete for food, so when one gains more weight, the other gains less: $\rho = -0.4$. Compare 15 pairs with two independent groups of 15. The true difference is 12.
+-   **Group C: matching with a weak variable.** We have 40 patients in each group. If we match them on eye color, we find a partner for only 28, and the correlation is $\rho = 0.15$. Compare 28 pairs with two independent groups of 40. The true difference is 8.
+
+1.  **Before you simulate,** calculate the standard error of the estimated difference in both designs, and the degrees of freedom. Which design do you expect to have more power?
+2.  Complete the code, and compare the result with your prediction.
+3.  Describe a real study in which this problem could occur.
+
+**17 minutes:** 11 to work, 6 to report.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   For independent groups, $\text{Var}(\bar{X} - \bar{Y}) = \sigma_1^2/m + \sigma_2^2/n$. Equal groups give the smallest variance when $\sigma_1 = \sigma_2$.
+-   The **pooled** test assumes equal variances. It is exact under this model, but its size can be far from 0.05 when both the variances and the group sizes differ. The **Welch** test does not need this assumption.
+-   For **paired** data, $\text{Var}(\bar{D}) = 2\sigma^2(1 - \rho)/n$. A positive correlation within pairs makes the estimate more precise.
+-   The design of the study determines which analysis is correct.
+
+**Next:** Module 32, tests that do not assume Normal data.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 8 (due `r library(here); source(here('class_dates.R')); format(hw8, '%a %b %d')`) uses this module for:
+
+-   A paired analysis of insulin resistance before and after a diet program, and the number of patients that a parallel design would need.
+
+Optional practice: Devore Exercises 10.39 and 10.40 (the pooled $t$ distribution) and 10.55 (paired data with very different results from the two tests).
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 10.1-10.4.
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.pdf
+```

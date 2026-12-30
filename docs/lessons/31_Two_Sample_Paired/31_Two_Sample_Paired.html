@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-d25edc396fff276a54cff300dfd21c05.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-99.9.9">
+
+  <meta name="author" content="Jessica Minnier">
+  <meta name="dcterms.date" content="2027-03-03">
+  <title>Theory of Statistical Inference – Module 31: Two-Sample and Paired Inference</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #383a42;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #383a42; } /* Normal */
+    code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+    code span.an { color: #50a14f; } /* Annotation */
+    code span.at { color: #a626a4; } /* Attribute */
+    code span.bn { color: #986801; } /* BaseN */
+    code span.bu { color: #a626a4; } /* BuiltIn */
+    code span.cf { color: #a626a4; } /* ControlFlow */
+    code span.ch { color: #50a14f; } /* Char */
+    code span.cn { color: #986801; } /* Constant */
+    code span.co { color: #a0a1a7; font-style: italic; } /* Comment */
+    code span.cv { color: #e45649; font-style: italic; } /* CommentVar */
+    code span.do { color: #e45649; } /* Documentation */
+    code span.dt { color: #a626a4; } /* DataType */
+    code span.dv { color: #986801; } /* DecVal */
+    code span.er { color: #f44747; text-decoration: underline; } /* Error */
+    code span.ex { color: #4078f2; font-weight: bold; } /* Extension */
+    code span.fl { color: #986801; } /* Float */
+    code span.fu { color: #4078f2; } /* Function */
+    code span.im { color: #50a14f; } /* Import */
+    code span.in { color: #c45b00; } /* Information */
+    code span.kw { color: #a626a4; } /* Keyword */
+    code span.op { color: #a626a4; } /* Operator */
+    code span.ot { color: #27ae60; } /* Other */
+    code span.pp { color: #a626a4; } /* Preprocessor */
+    code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+    code span.sc { color: #0184bc; } /* SpecialChar */
+    code span.ss { color: #da4453; } /* SpecialString */
+    code span.st { color: #50a14f; } /* String */
+    code span.va { color: #e45649; } /* Variable */
+    code span.vs { color: #da4453; } /* VerbatimString */
+    code span.wa { color: #da4453; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-8a4c2d7164a7f49321360b550cb6ab8a.css">
+  <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-color="#1626C9" class="quarto-title-block center">
+  <h1 class="title">Module 31: Two-Sample and Paired Inference</h1>
+  <p class="subtitle">BSTA 551: Statistical Inference</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Jessica Minnier
+</div>
+</div>
+</div>
+
+  <p class="date">2027-03-03</p>
+</section>
+<section id="today" class="slide level2 scrollable">
+<h2>Today</h2>
+<p>By the end of this module you should be able to:</p>
+<ol type="1">
+<li>Describe <span class="math inline">\(\bar{X} - \bar{Y}\)</span> as an estimator, with its bias, variance and distribution.</li>
+<li>Explain the pooled and the Welch <span class="math inline">\(t\)</span> tests as two different models for the variances.</li>
+<li>Predict when the pooled test has the wrong size.</li>
+<li>Derive the variance of a mean paired difference, and explain when pairing increases the power.</li>
+<li>Choose the analysis that matches the design of the study.</li>
+</ol>
+<p><strong>Reading:</strong> Devore 10.1-10.4. In BSTA 511 you learned how to carry out these tests. Here we look at the models behind them.</p>
+<p><strong>R code for this module:</strong> <a href="code_31_Two_Sample_Paired.qmd" download="">code_31_Two_Sample_Paired.qmd</a></p>
+</section>
+<section id="warm-up" class="slide level2">
+<h2>Warm-up</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><strong>1. From Module 02</strong></p>
+<p>What is <span class="math inline">\(\text{Var}(X - Y)\)</span> when <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are correlated?</p>
+<div class="fragment">
+<p><span class="math inline">\(\text{Var}(X) + \text{Var}(Y) - 2\,\text{Cov}(X, Y)\)</span>, where <span class="math inline">\(\text{Cov}(X, Y) = \rho\,\sigma_X\sigma_Y\)</span>.</p>
+</div>
+</div><div class="column" style="width:4%;">
+
+</div><div class="column" style="width:48%;">
+<p><strong>2. From Module 20</strong></p>
+<p>What three things do we need for a statistic to have exactly a <span class="math inline">\(t\)</span> distribution?</p>
+<div class="fragment">
+<p>A standard Normal numerator, a chi-squared variable divided by its degrees of freedom under the square root, and independence of the two.</p>
+</div>
+</div></div>
+</section>
+<section id="example-two-designs-for-a-blood-pressure-trial" class="slide level2">
+<h2>Example: two designs for a blood pressure trial</h2>
+<p>We want to compare a new blood pressure medication with the standard one. There are two possible designs:</p>
+<ul>
+<li><strong>Parallel groups:</strong> 40 patients are randomly assigned to one of the two medications, 20 to each.</li>
+<li><strong>Crossover:</strong> 20 patients take both medications, in random order, with a break between them.</li>
+</ul>
+<div class="fragment">
+<p>Both designs give 20 measurements on each medication, and in both we estimate the effect with the difference of the two sample means.</p>
+</div>
+<div class="fragment">
+<p><strong>Write down your guess:</strong> which design gives the more precise estimate? Is there a situation in which your answer would change?</p>
+</div>
+<div class="fragment">
+<p>We need the variance of the difference in both designs. We begin with two independent groups.</p>
+</div>
+</section>
+<section id="the-difference-in-means-as-an-estimator" class="slide level2">
+<h2>The difference in means as an estimator</h2>
+<p><span class="math inline">\(X_1, \dots, X_m\)</span> have mean <span class="math inline">\(\mu_1\)</span> and variance <span class="math inline">\(\sigma_1^2\)</span>, and <span class="math inline">\(Y_1, \dots, Y_n\)</span> have mean <span class="math inline">\(\mu_2\)</span> and variance <span class="math inline">\(\sigma_2^2\)</span>. All observations are independent.</p>
+<div class="fragment">
+<ul>
+<li><strong>Bias:</strong> <span class="math inline">\(E(\bar{X} - \bar{Y}) = \mu_1 - \mu_2\)</span>, so the estimator is unbiased.</li>
+<li><strong>Variance:</strong> the two means are independent, so the covariance is 0 and <span class="math display">\[\text{Var}(\bar{X} - \bar{Y}) = \frac{\sigma_1^2}{m} + \frac{\sigma_2^2}{n}\]</span></li>
+<li><strong>Distribution:</strong> Normal if the data are Normal, and approximately Normal for large <span class="math inline">\(m\)</span> and <span class="math inline">\(n\)</span> (central limit theorem).</li>
+</ul>
+</div>
+<div class="fragment">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>The variances add</strong></p>
+</div>
+<div class="callout-content">
+<p>We subtract the means, but we add the variances. The error in <span class="math inline">\(\bar{X}\)</span> and the error in <span class="math inline">\(\bar{Y}\)</span> both contribute to the error in the difference.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>If we knew <span class="math inline">\(\sigma_1\)</span> and <span class="math inline">\(\sigma_2\)</span>, we could use a <span class="math inline">\(z\)</span> test (Devore 10.1). In practice we estimate them, and there are two common ways to do it.</p>
+</div>
+</section>
+<section id="how-should-we-divide-the-patients" class="slide level2 nostretch">
+<h2>How should we divide the patients?</h2>
+<p>Suppose that we can enroll 100 patients and <span class="math inline">\(\sigma_1 = \sigma_2 = \sigma\)</span>. The standard error is <span class="math inline">\(\sigma\sqrt{\frac{1}{m} + \frac{1}{100 - m}}\)</span>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">tibble</span>(<span class="at">m =</span> <span class="dv">5</span><span class="sc">:</span><span class="dv">95</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-2"><a></a>  <span class="fu">mutate</span>(<span class="at">relative =</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">/</span> m <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">100</span> <span class="sc">-</span> m)) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="dv">50</span> <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">50</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> m, <span class="at">y =</span> relative)) <span class="sc">+</span></span>
+<span id="cb1-4"><a></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.6</span>, <span class="at">color =</span> <span class="st">"#1626C9"</span>) <span class="sc">+</span></span>
+<span id="cb1-5"><a></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">67</span>, <span class="dv">80</span>, <span class="dv">90</span>), <span class="at">y =</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">67</span>, <span class="dv">80</span>, <span class="dv">90</span>) <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">33</span>, <span class="dv">20</span>, <span class="dv">10</span>)) <span class="sc">/</span> <span class="fl">0.2</span>, <span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb1-6"><a></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">67</span>, <span class="dv">80</span>, <span class="dv">89</span>), <span class="at">y =</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">67</span>, <span class="dv">80</span>, <span class="dv">90</span>) <span class="sc">+</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">33</span>, <span class="dv">20</span>, <span class="dv">10</span>)) <span class="sc">/</span> <span class="fl">0.2</span> <span class="sc">+</span> <span class="fl">0.13</span>, <span class="at">label =</span> <span class="fu">c</span>(<span class="st">"50:50"</span>, <span class="st">"67:33"</span>, <span class="st">"80:20"</span>, <span class="st">"90:10"</span>), <span class="at">size =</span> <span class="dv">7</span>) <span class="sc">+</span></span>
+<span id="cb1-7"><a></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Patients in group 1 (of 100)"</span>, <span class="at">y =</span> <span class="st">"Standard error,</span><span class="sc">\n</span><span class="st">relative to 50:50"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="31_Two_Sample_Paired_files/figure-revealjs/plot-allocation-1.png" style="width:82.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Equal groups give the smallest standard error. A 2:1 allocation increases it by only 6%, which can be acceptable if we want more safety data on the new treatment. With 90:10 the standard error is 67% larger, because the small group dominates the variance.</p>
+</section>
+<section id="two-models-for-the-variances" class="slide level2">
+<h2>Two models for the variances</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 37%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Pooled <span class="math inline">\(t\)</span> test</th>
+<th style="text-align: left;">Welch <span class="math inline">\(t\)</span> test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Model</td>
+<td style="text-align: left;">Normal, <span class="math inline">\(\sigma_1 = \sigma_2 = \sigma\)</span></td>
+<td style="text-align: left;">Normal, <span class="math inline">\(\sigma_1\)</span> and <span class="math inline">\(\sigma_2\)</span> can differ</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Free parameters</td>
+<td style="text-align: left;">3: <span class="math inline">\(\mu_1, \mu_2, \sigma\)</span></td>
+<td style="text-align: left;">4: <span class="math inline">\(\mu_1, \mu_2, \sigma_1, \sigma_2\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Squared standard error</td>
+<td style="text-align: left;"><span class="math inline">\(S_p^2\left(\dfrac{1}{m} + \dfrac{1}{n}\right)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{S_1^2}{m} + \dfrac{S_2^2}{n}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Distribution under <span class="math inline">\(H_0\)</span></td>
+<td style="text-align: left;">exactly <span class="math inline">\(t\)</span> with <span class="math inline">\(m + n - 2\)</span> df</td>
+<td style="text-align: left;">approximately <span class="math inline">\(t\)</span>, df calculated from the data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">In R</td>
+<td style="text-align: left;"><code>t.test(..., var.equal = TRUE)</code></td>
+<td style="text-align: left;"><code>t.test()</code>, the default</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>The pooled variance is a weighted average of the two sample variances: <span class="math display">\[S_p^2 = \frac{(m-1)S_1^2 + (n-1)S_2^2}{m + n - 2}\]</span></p>
+</div>
+<div class="fragment">
+<p>The tests use the same numerator, <span class="math inline">\(\bar{X} - \bar{Y}\)</span>. They differ in how they estimate its standard error.</p>
+</div>
+</section>
+<section id="why-the-pooled-statistic-has-exactly-a-t-distribution" class="slide level2 scrollable">
+<h2>Why the pooled statistic has exactly a <span class="math inline">\(t\)</span> distribution</h2>
+<p>If <span class="math inline">\(\sigma_1 = \sigma_2 = \sigma\)</span>, we have everything we need from Module 20:</p>
+<ol type="1">
+<li><span class="math inline">\(Z = \dfrac{(\bar{X} - \bar{Y}) - (\mu_1 - \mu_2)}{\sigma\sqrt{1/m + 1/n}}\)</span> is standard Normal.</li>
+</ol>
+<div class="fragment">
+<ol start="2" type="1">
+<li><span class="math inline">\(\dfrac{(m-1)S_1^2}{\sigma^2} \sim \chi^2_{m-1}\)</span> and <span class="math inline">\(\dfrac{(n-1)S_2^2}{\sigma^2} \sim \chi^2_{n-1}\)</span> are independent, so their sum <span class="math inline">\(\dfrac{(m + n - 2)S_p^2}{\sigma^2}\)</span> is <span class="math inline">\(\chi^2_{m+n-2}\)</span>.</li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="3" type="1">
+<li>For Normal data the sample variances are independent of the sample means.</li>
+</ol>
+</div>
+<div class="fragment">
+<p>So <span class="math inline">\(\dfrac{(\bar{X} - \bar{Y}) - (\mu_1 - \mu_2)}{S_p\sqrt{1/m + 1/n}}\)</span> has exactly a <span class="math inline">\(t_{m+n-2}\)</span> distribution, for any sample size (Devore Exercises 10.39 and 10.40). It is also the likelihood ratio test for this model.</p>
+</div>
+<div class="fragment">
+<p>Step 2 needs the same <span class="math inline">\(\sigma\)</span> in both groups. When <span class="math inline">\(\sigma_1 \ne \sigma_2\)</span>, the unknown <span class="math inline">\(\sigma\)</span> does not cancel, and the argument fails.</p>
+</div>
+</section>
+<section id="the-pooled-t-test-is-a-regression" class="slide level2">
+<h2>The pooled <span class="math inline">\(t\)</span> test is a regression</h2>
+<p>In BSTA 512 you fit linear models. Let <span class="math inline">\(x_i = 1\)</span> in the treatment group and <span class="math inline">\(x_i = 0\)</span> in the control group. The slope of the least squares line is then the difference of the two means, and the model assumes one variance <span class="math inline">\(\sigma^2\)</span> for all errors.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">set.seed</span>(<span class="dv">551</span>)</span>
+<span id="cb2-2"><a></a>trial <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">treatment =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">each =</span> <span class="dv">20</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a></a>  <span class="fu">mutate</span>(<span class="at">sbp =</span> <span class="dv">140</span> <span class="sc">-</span> <span class="dv">6</span> <span class="sc">*</span> treatment <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">40</span>, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">12</span>))</span>
+<span id="cb2-4"><a></a></span>
+<span id="cb2-5"><a></a><span class="fu">t.test</span>(sbp <span class="sc">~</span> treatment, <span class="at">data =</span> trial, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>statistic</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       t 
+2.476135 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">summary</span>(<span class="fu">lm</span>(sbp <span class="sc">~</span> treatment, <span class="at">data =</span> trial))<span class="sc">$</span>coefficients</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Estimate Std. Error   t value     Pr(&gt;|t|)
+(Intercept) 143.1251   2.903091 49.300947 4.696460e-36
+treatment   -10.1660   4.105591 -2.476135 1.785061e-02</code></pre>
+</div>
+</div>
+<div class="fragment">
+<p>The <span class="math inline">\(t\)</span> statistics have the same absolute value. (The sign is different because <code>t.test()</code> calculates group 0 minus group 1.) The equal variance assumption of the pooled test is the “E” in the LINE assumptions of regression.</p>
+</div>
+</section>
+<section id="welchs-approximation" class="slide level2">
+<h2>Welch’s approximation</h2>
+<p>If <span class="math inline">\(\sigma_1 \ne \sigma_2\)</span>, there is no exact <span class="math inline">\(t\)</span> distribution. Welch approximated the estimated variance by a multiple of a chi-squared variable: <span class="math display">\[\frac{S_1^2}{m} + \frac{S_2^2}{n} \approx \left(\frac{\sigma_1^2}{m} + \frac{\sigma_2^2}{n}\right)\frac{W}{\nu}, \qquad W \sim \chi^2_\nu\]</span></p>
+<div class="fragment">
+<p>The means of the two sides are equal. He chose <span class="math inline">\(\nu\)</span> so that the <strong>variances</strong> are equal too, which is the same idea as the method of moments (Module 06).</p>
+</div>
+<div class="fragment">
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Result: Welch’s degrees of freedom (Devore 10.2)</strong></p>
+</div>
+<div class="callout-content">
+<p><span class="math display">\[\nu = \frac{\left(\dfrac{s_1^2}{m} + \dfrac{s_2^2}{n}\right)^2}{\dfrac{(s_1^2/m)^2}{m-1} + \dfrac{(s_2^2/n)^2}{n-1}}\]</span></p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p><span class="math inline">\(\nu\)</span> is between <span class="math inline">\(\min(m - 1, n - 1)\)</span> and <span class="math inline">\(m + n - 2\)</span>. It is usually not a whole number.</p>
+</div>
+</section>
+<section id="what-if-the-variances-are-different" class="slide level2">
+<h2>What if the variances are different?</h2>
+<p>Suppose there are 45 patients in group 1 and 15 in group 2, with <span class="math inline">\(\sigma_1 = 10\)</span> and <span class="math inline">\(\sigma_2 = 25\)</span>.</p>
+<div class="fragment">
+<p><strong>The true variance</strong> of <span class="math inline">\(\bar{X} - \bar{Y}\)</span> is <span class="math inline">\(\dfrac{10^2}{45} + \dfrac{25^2}{15} = 43.9\)</span>.</p>
+</div>
+<div class="fragment">
+<p><strong>The pooled test</strong> estimates <span class="math inline">\(\sigma^2\)</span> with a weighted average, and group 1 has most of the weight: <span class="math display">\[E(S_p^2) = \frac{44 \times 10^2 + 14 \times 25^2}{58} = 226.7, \qquad 226.7\left(\frac{1}{45} + \frac{1}{15}\right) = 20.2\]</span></p>
+</div>
+<div class="fragment">
+<p>The pooled standard error is about <span class="math inline">\(\sqrt{20.2} = 4.5\)</span>, and the true one is <span class="math inline">\(\sqrt{43.9} = 6.6\)</span>. The <span class="math inline">\(t\)</span> statistic is too large, and we reject a true <span class="math inline">\(H_0\)</span> too often.</p>
+</div>
+<div class="fragment">
+<p>If the <strong>larger</strong> group has the larger variance, the error is in the other direction: the pooled standard error is too large, and we lose power. With equal group sizes, <span class="math inline">\(\dfrac{1}{m} = \dfrac{1}{n}\)</span> and the two estimates of the variance are equal.</p>
+</div>
+</section>
+<section id="simulation-the-size-of-the-two-tests" class="slide level2">
+<h2>Simulation: the size of the two tests</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code: simulate 5,000 studies with equal means for each design</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">set.seed</span>(<span class="dv">551</span>)</span>
+<span id="cb6-2"><a></a>simulate_p <span class="ot">&lt;-</span> <span class="cf">function</span>(m, n, sd_1, sd_2, equal) {</span>
+<span id="cb6-3"><a></a>  x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> sd_1)</span>
+<span id="cb6-4"><a></a>  y <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> sd_2)</span>
+<span id="cb6-5"><a></a>  <span class="fu">t.test</span>(x, y, <span class="at">var.equal =</span> equal)<span class="sc">$</span>p.value</span>
+<span id="cb6-6"><a></a>}</span>
+<span id="cb6-7"><a></a>reject_rate <span class="ot">&lt;-</span> <span class="cf">function</span>(m, n, sd_1, sd_2, equal) {</span>
+<span id="cb6-8"><a></a>  p_values <span class="ot">&lt;-</span> <span class="fu">map_dbl</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5000</span>, \(i) <span class="fu">simulate_p</span>(m, n, sd_1, sd_2, equal))</span>
+<span id="cb6-9"><a></a>  <span class="fu">mean</span>(p_values <span class="sc">&lt;=</span> <span class="fl">0.05</span>)</span>
+<span id="cb6-10"><a></a>}</span>
+<span id="cb6-11"><a></a><span class="fu">tribble</span>(<span class="sc">~</span>design,                            <span class="sc">~</span>pooled,                               <span class="sc">~</span>welch,</span>
+<span id="cb6-12"><a></a>        <span class="st">"45 and 15 patients, SD 10 and 10"</span>, <span class="fu">reject_rate</span>(<span class="dv">45</span>, <span class="dv">15</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="cn">TRUE</span>),     <span class="fu">reject_rate</span>(<span class="dv">45</span>, <span class="dv">15</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="cn">FALSE</span>),</span>
+<span id="cb6-13"><a></a>        <span class="st">"30 and 30 patients, SD 10 and 25"</span>, <span class="fu">reject_rate</span>(<span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">10</span>, <span class="dv">25</span>, <span class="cn">TRUE</span>),     <span class="fu">reject_rate</span>(<span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">10</span>, <span class="dv">25</span>, <span class="cn">FALSE</span>),</span>
+<span id="cb6-14"><a></a>        <span class="st">"45 and 15 patients, SD 10 and 25"</span>, <span class="fu">reject_rate</span>(<span class="dv">45</span>, <span class="dv">15</span>, <span class="dv">10</span>, <span class="dv">25</span>, <span class="cn">TRUE</span>),     <span class="fu">reject_rate</span>(<span class="dv">45</span>, <span class="dv">15</span>, <span class="dv">10</span>, <span class="dv">25</span>, <span class="cn">FALSE</span>),</span>
+<span id="cb6-15"><a></a>        <span class="st">"45 and 15 patients, SD 25 and 10"</span>, <span class="fu">reject_rate</span>(<span class="dv">45</span>, <span class="dv">15</span>, <span class="dv">25</span>, <span class="dv">10</span>, <span class="cn">TRUE</span>),     <span class="fu">reject_rate</span>(<span class="dv">45</span>, <span class="dv">15</span>, <span class="dv">25</span>, <span class="dv">10</span>, <span class="cn">FALSE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-16"><a></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">design</th>
+<th style="text-align: right;">pooled</th>
+<th style="text-align: right;">welch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">45 and 15 patients, SD 10 and 10</td>
+<td style="text-align: right;">0.053</td>
+<td style="text-align: right;">0.050</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">30 and 30 patients, SD 10 and 25</td>
+<td style="text-align: right;">0.053</td>
+<td style="text-align: right;">0.049</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">45 and 15 patients, SD 10 and 25</td>
+<td style="text-align: right;">0.185</td>
+<td style="text-align: right;">0.049</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">45 and 15 patients, SD 25 and 10</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.050</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="fragment">
+<p>When the small group has the larger SD, the pooled test rejects a true <span class="math inline">\(H_0\)</span> in almost 20% of the studies. The Welch test has a size close to 0.05 in all four rows.</p>
+</div>
+</section>
+<section id="which-test-should-we-use" class="slide level2">
+<h2>Which test should we use?</h2>
+<ul>
+<li><strong>We recommend the Welch test as the default.</strong> If the variances are equal, it loses very little power, and if they are not, it protects the size of the test. Devore also recommends it in most situations.</li>
+</ul>
+<div class="fragment">
+<ul>
+<li><strong>We should not choose the test after a preliminary test of <span class="math inline">\(\sigma_1 = \sigma_2\)</span>.</strong> The <span class="math inline">\(F\)</span> test for variances is sensitive to non-Normal data, and in small samples it has little power to find a difference in the variances.</li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li><strong>Equal group sizes help.</strong> If we plan a study with equal groups, the pooled test is much less affected by different variances.</li>
+</ul>
+</div>
+<div class="fragment">
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Different variances can be a result</strong></p>
+</div>
+<div class="callout-content">
+<p>If a treatment works well for some patients and not for others, the outcome varies more in the treatment group. This may be as interesting as the difference in the means, so plot the data before the test.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="derive-the-variance-for-paired-data" class="slide level2 workspace">
+<h2>Derive the variance for paired data</h2>
+<p><span class="math inline">\(D_i = X_i - Y_i\)</span> for the same patient, with <span class="math inline">\(\text{Corr}(X_i, Y_i) = \rho\)</span>. Find <span class="math inline">\(\text{Var}(\bar{D})\)</span>. (Assume that different patients are independent.)</p>
+</section>
+<section id="pairing-changes-the-variance" class="slide level2 nostretch">
+<h2>Pairing changes the variance</h2>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Result: variance of a mean paired difference (Devore 10.3)</strong></p>
+</div>
+<div class="callout-content">
+<p><span class="math display">\[\text{Var}(\bar{D}) = \frac{\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2}{n} \qquad\text{and, if } \sigma_1 = \sigma_2 = \sigma, \qquad \text{Var}(\bar{D}) = \frac{2\sigma^2(1 - \rho)}{n}\]</span></p>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="fu">tibble</span>(<span class="at">rho =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rho, <span class="at">y =</span> <span class="dv">1</span> <span class="sc">-</span> rho)) <span class="sc">+</span></span>
+<span id="cb7-3"><a></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb7-4"><a></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.6</span>, <span class="at">color =</span> <span class="st">"#1626C9"</span>) <span class="sc">+</span></span>
+<span id="cb7-5"><a></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>), <span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb7-6"><a></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.56</span>, <span class="at">y =</span> <span class="fl">1.12</span>, <span class="at">label =</span> <span class="st">"two independent groups of n"</span>, <span class="at">size =</span> <span class="dv">7</span>, <span class="at">hjust =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb7-7"><a></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">expression</span>(<span class="st">"Correlation within a pair, "</span><span class="sc">*</span>rho), <span class="at">y =</span> <span class="st">"Variance, relative</span><span class="sc">\n</span><span class="st">to two groups"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="31_Two_Sample_Paired_files/figure-revealjs/plot-pairing-1.png" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>For two independent groups of <span class="math inline">\(n\)</span> patients the variance is <span class="math inline">\(2\sigma^2/n\)</span>. With <span class="math inline">\(\rho = 0.5\)</span> the paired design has half of this variance. We compare each patient with themselves, so the differences between patients cancel.</p>
+</section>
+<section id="simulation-paired-and-unpaired-analyses" class="slide level2">
+<h2>Simulation: paired and unpaired analyses</h2>
+<p>20 patients take both medications, the true difference is 6 mmHg, and <span class="math inline">\(\sigma = 12\)</span>. We analyze the same data with the paired test and, incorrectly, with the two-sample test.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code: simulate 5,000 crossover studies for each correlation</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="fu">set.seed</span>(<span class="dv">551</span>)</span>
+<span id="cb8-2"><a></a>simulate_pairs <span class="ot">&lt;-</span> <span class="cf">function</span>(rho, effect, paired) {</span>
+<span id="cb8-3"><a></a>  x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">20</span>)</span>
+<span id="cb8-4"><a></a>  y <span class="ot">&lt;-</span> rho <span class="sc">*</span> x <span class="sc">+</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">-</span> rho<span class="sc">^</span><span class="dv">2</span>) <span class="sc">*</span> <span class="fu">rnorm</span>(<span class="dv">20</span>)      <span class="co"># correlation rho with x</span></span>
+<span id="cb8-5"><a></a>  <span class="fu">t.test</span>(<span class="dv">12</span> <span class="sc">*</span> x <span class="sc">+</span> effect, <span class="dv">12</span> <span class="sc">*</span> y, <span class="at">paired =</span> paired)<span class="sc">$</span>p.value</span>
+<span id="cb8-6"><a></a>}</span>
+<span id="cb8-7"><a></a>reject_pairs <span class="ot">&lt;-</span> <span class="cf">function</span>(rho, effect, paired) {</span>
+<span id="cb8-8"><a></a>  <span class="fu">mean</span>(<span class="fu">map_dbl</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5000</span>, \(i) <span class="fu">simulate_pairs</span>(rho, effect, paired)) <span class="sc">&lt;=</span> <span class="fl">0.05</span>)</span>
+<span id="cb8-9"><a></a>}</span>
+<span id="cb8-10"><a></a><span class="fu">tibble</span>(<span class="at">rho =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb8-11"><a></a>  <span class="fu">mutate</span>(<span class="at">power_paired =</span> <span class="fu">map_dbl</span>(rho, \(r) <span class="fu">reject_pairs</span>(r, <span class="at">effect =</span> <span class="dv">6</span>, <span class="at">paired =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb8-12"><a></a>         <span class="at">power_two_sample =</span> <span class="fu">map_dbl</span>(rho, \(r) <span class="fu">reject_pairs</span>(r, <span class="at">effect =</span> <span class="dv">6</span>, <span class="at">paired =</span> <span class="cn">FALSE</span>)),</span>
+<span id="cb8-13"><a></a>         <span class="at">size_paired =</span> <span class="fu">map_dbl</span>(rho, \(r) <span class="fu">reject_pairs</span>(r, <span class="at">effect =</span> <span class="dv">0</span>, <span class="at">paired =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb8-14"><a></a>         <span class="at">size_two_sample =</span> <span class="fu">map_dbl</span>(rho, \(r) <span class="fu">reject_pairs</span>(r, <span class="at">effect =</span> <span class="dv">0</span>, <span class="at">paired =</span> <span class="cn">FALSE</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb8-15"><a></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">rho</th>
+<th style="text-align: right;">power_paired</th>
+<th style="text-align: right;">power_two_sample</th>
+<th style="text-align: right;">size_paired</th>
+<th style="text-align: right;">size_two_sample</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.324</td>
+<td style="text-align: right;">0.334</td>
+<td style="text-align: right;">0.049</td>
+<td style="text-align: right;">0.047</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.575</td>
+<td style="text-align: right;">0.283</td>
+<td style="text-align: right;">0.048</td>
+<td style="text-align: right;">0.006</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">0.998</td>
+<td style="text-align: right;">0.170</td>
+<td style="text-align: right;">0.046</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="fragment">
+<ul>
+<li>The paired analysis has a size near 0.05 for every correlation, and its power increases with <span class="math inline">\(\rho\)</span>.</li>
+<li>The two-sample analysis ignores the correlation. For <span class="math inline">\(\rho &gt; 0\)</span> its standard error is too large, so it almost never rejects a true <span class="math inline">\(H_0\)</span>, and it has less power.</li>
+</ul>
+</div>
+</section>
+<section id="the-design-determines-the-analysis" class="slide level2">
+<h2>The design determines the analysis</h2>
+<ul>
+<li>After the data are collected, we can’t choose between the two tests. If the observations are paired, we use the paired test. If they are not, there is nothing that connects <span class="math inline">\(X_1\)</span> with <span class="math inline">\(Y_1\)</span>, and a paired test has no meaning.</li>
+</ul>
+<div class="fragment">
+<ul>
+<li>When we <strong>plan</strong> a study we do have a choice. A crossover needs fewer patients if <span class="math inline">\(\rho\)</span> is large. It also has disadvantages: the effect of the first treatment can continue into the second period (carryover), patients can drop out between the periods, and it can’t be used when a treatment cures the disease.</li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>We can also pair different people, for example patients with the same age and disease stage. This helps only if the matching variables are related to the outcome.</li>
+</ul>
+</div>
+<div class="fragment">
+<p>For the example at the beginning: the crossover is more precise if <span class="math inline">\(\rho &gt; 0\)</span>, which is typical for two measurements of the same person.</p>
+</div>
+</section>
+<section id="two-proportions" class="slide level2">
+<h2>Two proportions</h2>
+<p>For <span class="math inline">\(\hat{p}_1 - \hat{p}_2\)</span> from two independent groups, <span class="math inline">\(\text{Var}(\hat{p}_1 - \hat{p}_2) = \dfrac{p_1(1-p_1)}{m} + \dfrac{p_2(1-p_2)}{n}\)</span> (Devore 10.4).</p>
+<div class="fragment">
+<table class="caption-top">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 49%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">We estimate the variance with</th>
+<th style="text-align: left;">Type of method</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Confidence interval</td>
+<td style="text-align: left;"><span class="math inline">\(\hat{p}_1\)</span> and <span class="math inline">\(\hat{p}_2\)</span> separately</td>
+<td style="text-align: left;">Wald</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Test of <span class="math inline">\(H_0: p_1 = p_2\)</span></td>
+<td style="text-align: left;">the pooled proportion <span class="math inline">\(\hat{p} = \dfrac{x + y}{m + n}\)</span></td>
+<td style="text-align: left;">score</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment">
+<p>Under <span class="math inline">\(H_0\)</span> the two groups have the same <span class="math inline">\(p\)</span>, and the pooled proportion is its MLE. For a proportion the variance is a function of <span class="math inline">\(p\)</span>, so if the proportions are equal, the variances are equal too. For this reason we do not have the choice between pooled and Welch here.</p>
+</div>
+<div class="fragment">
+<p>The interval and the test use different standard errors, so they can disagree, as we saw in Module 30.</p>
+</div>
+</section>
+<section id="activity-when-does-pairing-hurt" class="slide level2 activity scrollable" data-background-color="#E4D422">
+<h2>Activity: when does pairing hurt?</h2>
+<div class="act-box">
+<p>Pairing does not always increase the power. Each group studies one design with the simulation in the class R file (<span class="math inline">\(\sigma = 12\)</span>).</p>
+<ul>
+<li><strong>Group A: few pairs, no correlation.</strong> 5 pairs with <span class="math inline">\(\rho = 0\)</span>, compared with two independent groups of 5. The true difference is 18.</li>
+<li><strong>Group B: competition.</strong> Two mice share each cage and compete for food, so when one gains more weight, the other gains less: <span class="math inline">\(\rho = -0.4\)</span>. Compare 15 pairs with two independent groups of 15. The true difference is 12.</li>
+<li><strong>Group C: matching with a weak variable.</strong> We have 40 patients in each group. If we match them on eye color, we find a partner for only 28, and the correlation is <span class="math inline">\(\rho = 0.15\)</span>. Compare 28 pairs with two independent groups of 40. The true difference is 8.</li>
+</ul>
+<ol type="1">
+<li><strong>Before you simulate,</strong> calculate the standard error of the estimated difference in both designs, and the degrees of freedom. Which design do you expect to have more power?</li>
+<li>Complete the code, and compare the result with your prediction.</li>
+<li>Describe a real study in which this problem could occur.</li>
+</ol>
+<p><strong>17 minutes:</strong> 11 to work, 6 to report.</p>
+</div>
+</section>
+<section id="key-takeaways" class="title-slide slide level1 center" data-background-color="#1626C9">
+<h1>Key Takeaways</h1>
+<ul>
+<li>For independent groups, <span class="math inline">\(\text{Var}(\bar{X} - \bar{Y}) = \sigma_1^2/m + \sigma_2^2/n\)</span>. Equal groups give the smallest variance when <span class="math inline">\(\sigma_1 = \sigma_2\)</span>.</li>
+<li>The <strong>pooled</strong> test assumes equal variances. It is exact under this model, but its size can be far from 0.05 when both the variances and the group sizes differ. The <strong>Welch</strong> test does not need this assumption.</li>
+<li>For <strong>paired</strong> data, <span class="math inline">\(\text{Var}(\bar{D}) = 2\sigma^2(1 - \rho)/n\)</span>. A positive correlation within pairs makes the estimate more precise.</li>
+<li>The design of the study determines which analysis is correct.</li>
+</ul>
+<p><strong>Next:</strong> Module 32, tests that do not assume Normal data.</p>
+</section>
+
+<section>
+<section id="homework-problems" class="title-slide slide level1 center" data-background-color="#0A7A1F">
+<h1>Homework Problems</h1>
+<p>Homework 8 (due Thu Mar 11) uses this module for:</p>
+<ul>
+<li>A paired analysis of insulin resistance before and after a diet program, and the number of patients that a parallel design would need.</li>
+</ul>
+<p>Optional practice: Devore Exercises 10.39 and 10.40 (the pooled <span class="math inline">\(t\)</span> distribution) and 10.55 (paired data with very different results from the two tests).</p>
+</section>
+<section id="references" class="slide level2">
+<h2>References</h2>
+<ul>
+<li>Devore JL, Berk KN, Carlton MA. <em>Modern Mathematical Statistics with Applications</em>, 3rd ed.&nbsp;Springer; 2021. Sections 10.1-10.4.</li>
+</ul>
+
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>Module 31 - Two-Sample and Paired Inference</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true,"boardmarkerWidth":4},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1955,
+
+        height: 1100,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

@@ -3910,7 +3910,7 @@
     "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#the-one-sample-t-test-is-a-likelihood-ratio-test",
     "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
     "section": "The one-sample \\(t\\) test is a likelihood ratio test",
-    "text": "The one-sample \\(t\\) test is a likelihood ratio test\nNow \\(\\sigma\\) is unknown, so \\(H_0: \\mu = \\mu_0\\) still has a free parameter (Devore 9.5, Example 9.27).\n\n\n\n\n\n\n\n\n\n\nMLE of \\(\\mu\\)\nMLE of \\(\\sigma^2\\)\nLargest likelihood\n\n\n\n\nOverall\n\\(\\bar{x}\\)\n\\(\\hat\\sigma^2 = \\frac{1}{n}\\sum(x_i - \\bar{x})^2\\)\n\\((2\\pi\\hat\\sigma^2)^{-n/2}e^{-n/2}\\)\n\n\nUnder \\(H_0\\)\n\\(\\mu_0\\)\n\\(\\hat\\sigma_0^2 = \\frac{1}{n}\\sum(x_i - \\mu_0)^2\\)\n\\((2\\pi\\hat\\sigma_0^2)^{-n/2}e^{-n/2}\\)\n\n\n\n\nThe ratio is \\[\\Lambda = \\left(\\frac{\\hat\\sigma^2}{\\hat\\sigma_0^2}\\right)^{n/2} = \\left(\\frac{\\sum(x_i - \\bar{x})^2}{\\sum(x_i - \\bar{x})^2 + n(\\bar{x} - \\mu_0)^2}\\right)^{n/2} = \\left(1 + \\frac{t^2}{n-1}\\right)^{-n/2}\\]\n\n\n\\(\\Lambda\\) is a decreasing function of \\(t^2\\), so rejecting for small \\(\\Lambda\\) is the same as rejecting for large \\(|t|\\). This is the two-sided \\(t\\) test that you know from BSTA 511.\n\n\nHere we know the exact distribution of \\(t\\), so we use it. The two-sample \\(t\\) test and the \\(F\\) tests in regression are also likelihood ratio tests."
+    "text": "The one-sample \\(t\\) test is a likelihood ratio test\nNow \\(\\sigma\\) is unknown, so \\(H_0: \\mu = \\mu_0\\) still has a free parameter (Devore 9.5, Example 9.27).\n\n\n\n\n\n\n\n\n\n\nMLE of \\(\\mu\\)\nMLE of \\(\\sigma^2\\)\nLargest likelihood\n\n\n\n\nOverall\n\\(\\bar{x}\\)\n\\(\\hat\\sigma^2 = \\frac{1}{n}\\sum(x_i - \\bar{x})^2\\)\n\\((2\\pi\\hat\\sigma^2)^{-n/2}e^{-n/2}\\)\n\n\nUnder \\(H_0\\)\n\\(\\mu_0\\)\n\\(\\hat\\sigma_0^2 = \\frac{1}{n}\\sum(x_i - \\mu_0)^2\\)\n\\((2\\pi\\hat\\sigma_0^2)^{-n/2}e^{-n/2}\\)\n\n\n\n\nThe ratio is \\[\\Lambda = \\left(\\frac{\\hat\\sigma^2}{\\hat\\sigma_0^2}\\right)^{n/2} = \\left(\\frac{\\sum(x_i - \\bar{x})^2}{\\sum(x_i - \\bar{x})^2 + n(\\bar{x} - \\mu_0)^2}\\right)^{n/2} = \\left(1 + \\frac{t^2}{n-1}\\right)^{-n/2}\\]\n\n\n\\(\\Lambda\\) is a decreasing function of \\(t^2\\), so rejecting for small \\(\\Lambda\\) is the same as rejecting for large \\(|t|\\). This is the two-sided \\(t\\) test that you know from BSTA 511.\n\n\nHere we know the exact distribution of \\(t\\), so we use it. The pooled two-sample \\(t\\) test and the \\(F\\) tests in regression are also likelihood ratio tests."
   },
   {
     "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#wilks-theorem",
@@ -4009,5 +4009,537 @@
     "title": "Module 26: P-values as Random Variables; Power and Sample Size",
     "section": "Choosing the values for the calculation",
     "text": "Choosing the values for the calculation\n\nThe difference \\(\\Delta\\) should be the smallest difference that would be important to patients. The estimate from a small pilot study is usually not a good choice, because it has a large standard error. In our pilot study of 25 patients, the 95% confidence interval for the mean reduction is \\(5 \\pm 1.96 \\times 12/\\sqrt{25}\\), or 0.3 to 9.7 mmHg.\n\n\n\nThe standard deviation \\(\\sigma\\) is rarely known well. If we plan with 12 and the true value is 15, our study with 46 patients has a power of only 62% instead of 80%. It is common to report the sample size for several values.\n\n\n\n\nThe power is usually 80% or 90%. With 80%, one in five studies of an effective treatment would not reject \\(H_0\\).\n\n\n\nYou will see these calculations again in BSTA 517."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#today",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#today",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDefine the Wald, score and likelihood ratio statistics, and show each one on a graph of the log-likelihood.\nDerive the three statistics for Bernoulli and Poisson data.\nExplain why they agree in large samples, and compare their size and power by simulation.\nRecognize two situations in which the Wald test can mislead us.\nIdentify which of the three tests R reports for a common analysis.\n\nReading: Devore 9.5 (likelihood ratio tests) and 7.4 (information). The Wald and score tests are in Casella & Berger 10.3.2 (optional).\nR code for this module: code_29_Three_Tests.qmd"
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#warm-up",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#warm-up",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 28\nWhat is the likelihood ratio statistic for \\(H_0: \\theta = \\theta_0\\), and what is its approximate distribution?\n\n\\(-2\\ln\\Lambda = 2[\\ell(\\hat\\theta) - \\ell(\\theta_0)]\\), which is approximately \\(\\chi^2_1\\) when \\(H_0\\) is true.\n\n\n\n\n2. From Module 22\nHow does the score interval for a proportion differ from the Wald interval?\n\nIn the score interval we calculate the standard error for each possible value of \\(p\\). In the Wald interval we calculate it once, with \\(\\hat{p}\\)."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#example-infections-after-surgery",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#example-infections-after-surgery",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Example: infections after surgery",
+    "text": "Example: infections after surgery\nA surgical program has a target infection rate of 5%. In one hospital, 9 of 80 patients have an infection, so \\(\\hat{p} = 0.1125\\). We test \\(H_0: p = 0.05\\) against \\(H_a: p \\ne 0.05\\).\n\nThree analysts use three large-sample tests:\n\n\n\n\nStatistic\np-value\n\n\n\n\nAnalyst 1: Wald test\n3.13\n0.077\n\n\nAnalyst 2: score test\n6.58\n0.010\n\n\nAnalyst 3: likelihood ratio test\n4.93\n0.026\n\n\n\n\n\nAll three used the same data and the same model, and none of them made a mistake in the calculation. At level 0.05, two of them reject \\(H_0\\) and one does not.\n\n\nIn this module we find out where the differences come from and which result we should trust."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#three-ways-to-measure-the-distance-from-h_0",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#three-ways-to-measure-the-distance-from-h_0",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Three ways to measure the distance from \\(H_0\\)",
+    "text": "Three ways to measure the distance from \\(H_0\\)\n\n\nCode\nloglik &lt;- \\(p) dbinom(9, size = 80, prob = p, log = TRUE)\np_hat &lt;- 9 / 80\nslope &lt;- (9 - 80 * 0.05) / (0.05 * 0.95)\ntibble(p = seq(0.032, 0.2, length.out = 400)) |&gt;\n  ggplot(aes(x = p, y = loglik(p))) +\n  geom_line(linewidth = 1.6, color = \"#1626C9\") +\n  annotate(\"segment\", x = 0.05, xend = p_hat, y = loglik(p_hat), yend = loglik(p_hat), color = \"#0A7A1F\", linewidth = 2) +\n  annotate(\"segment\", x = 0.05, xend = 0.05, y = loglik(0.05), yend = loglik(p_hat), color = \"#D0101A\", linewidth = 2) +\n  annotate(\"segment\", x = 0.041, xend = 0.061, y = loglik(0.05) - 0.009 * slope, yend = loglik(0.05) + 0.011 * slope, color = \"darkorange\", linewidth = 2) +\n  annotate(\"point\", x = c(0.05, p_hat), y = loglik(c(0.05, p_hat)), size = 5) +\n  annotate(\"text\", x = 0.081, y = loglik(p_hat) + 0.35, label = \"Wald: horizontal distance\", color = \"#0A7A1F\", size = 7) +\n  annotate(\"text\", x = 0.0485, y = -2.9, label = \"LRT: vertical distance\", color = \"#D0101A\", size = 7, hjust = 1) +\n  annotate(\"text\", x = 0.063, y = -3.9, label = \"Score: slope at the null value\", color = \"darkorange3\", size = 7, hjust = 0) +\n  annotate(\"text\", x = 0.053, y = loglik(0.05) - 0.35, label = \"p[0]\", parse = TRUE, size = 8, hjust = 0) +\n  annotate(\"text\", x = p_hat, y = loglik(p_hat) - 0.4, label = \"hat(p)\", parse = TRUE, size = 8) +\n  coord_cartesian(xlim = c(0.005, 0.2), ylim = c(-6.2, -1.4)) +\n  labs(x = expression(p), y = expression(l(p)))\n\n\n\n\n\n\n\n\n\nIf the data agree with \\(H_0\\), the estimate is close to \\(p_0\\), the log-likelihood at \\(p_0\\) is close to its maximum, and the slope at \\(p_0\\) is close to zero. Each test uses one of these three facts."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#definition-of-the-three-statistics",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#definition-of-the-three-statistics",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Definition of the three statistics",
+    "text": "Definition of the three statistics\n\n\n\n\n\n\nDefinition: Wald, score and likelihood ratio statistics for \\(H_0: \\theta = \\theta_0\\)\n\n\n\\[W = \\frac{(\\hat\\theta - \\theta_0)^2}{1/[nI(\\hat\\theta)]} \\qquad\\qquad S = \\frac{[\\ell'(\\theta_0)]^2}{nI(\\theta_0)} \\qquad\\qquad \\text{LRT} = 2\\left[\\ell(\\hat\\theta) - \\ell(\\theta_0)\\right]\\]\nWhen \\(H_0\\) is true and \\(n\\) is large, each one has approximately a \\(\\chi^2_1\\) distribution.\n\n\n\n\n\nWald: the squared distance between \\(\\hat\\theta\\) and \\(\\theta_0\\), divided by the estimated variance of \\(\\hat\\theta\\) (Module 21).\nScore: the squared slope at \\(\\theta_0\\), divided by its variance. We know from Module 11 that the score has mean 0 and variance \\(nI(\\theta_0)\\) when \\(H_0\\) is true.\nLikelihood ratio: the statistic from Module 28.\n\n\n\nThe square roots of \\(W\\) and \\(S\\), with the sign of \\(\\hat\\theta - \\theta_0\\), are approximately standard Normal. This is why software often reports \\(z\\) instead of a chi-squared statistic."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#what-we-need-to-calculate-for-each-test",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#what-we-need-to-calculate-for-each-test",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "What we need to calculate for each test",
+    "text": "What we need to calculate for each test\n\n\n\n\n\n\n\n\n\n\nMLE \\(\\hat\\theta\\)\nLikelihood at \\(\\theta_0\\)\nInformation\n\n\n\n\nWald\nyes\nno\nat \\(\\hat\\theta\\)\n\n\nScore\nno\nslope only\nat \\(\\theta_0\\)\n\n\nLikelihood ratio\nyes\nyes\nno\n\n\n\n\nThese differences are useful in practice.\n\nThe Wald test needs only an estimate and its standard error. We can calculate it from the results in a published table.\nThe score test needs only the model under \\(H_0\\). In a genetic study with a million variants, we fit the null model once and use it for every variant.\nThe likelihood ratio test needs two fitted models, but we don’t have to derive the Fisher information."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#bernoulli-data",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#bernoulli-data",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Bernoulli data",
+    "text": "Bernoulli data\nWith \\(x\\) events among \\(n\\) patients, \\(\\ell(p) = x\\ln p + (n - x)\\ln(1 - p)\\). From Module 11, \\[\\ell'(p) = \\frac{x - np}{p(1 - p)} \\qquad\\text{and}\\qquad nI(p) = \\frac{n}{p(1 - p)}\\]\n\nWald. The information is at \\(\\hat{p}\\): \\(\\quad W = \\dfrac{(\\hat{p} - p_0)^2}{\\hat{p}(1 - \\hat{p})/n}\\)\n\n\nScore. Substitute \\(p_0\\) and simplify: \\(\\quad S = \\dfrac{(x - np_0)^2}{[p_0(1 - p_0)]^2}\\cdot\\dfrac{p_0(1 - p_0)}{n} = \\dfrac{(\\hat{p} - p_0)^2}{p_0(1 - p_0)/n}\\)\n\n\nLikelihood ratio. \\(\\quad \\text{LRT} = 2\\left[x\\ln\\dfrac{\\hat{p}}{p_0} + (n - x)\\ln\\dfrac{1 - \\hat{p}}{1 - p_0}\\right]\\)\n\n\nThe Wald and score statistics have the same numerator. Only the standard error is different, as for the two intervals in Module 22. The score test is the one-sample \\(z\\) test for a proportion that you know from BSTA 511."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#the-infection-data-in-r",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#the-infection-data-in-r",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "The infection data in R",
+    "text": "The infection data in R\n\nwald_stat  &lt;- function(x, n, p0) (x / n - p0)^2 / (x / n * (1 - x / n) / n)\nscore_stat &lt;- function(x, n, p0) (x / n - p0)^2 / (p0 * (1 - p0) / n)\nlrt_stat   &lt;- function(x, n, p0) {\n  2 * (dbinom(x, n, prob = x / n, log = TRUE) - dbinom(x, n, prob = p0, log = TRUE))\n}\n\ntibble(test = c(\"Wald\", \"score\", \"likelihood ratio\"),\n       statistic = c(wald_stat(9, 80, 0.05), score_stat(9, 80, 0.05),\n                     lrt_stat(9, 80, 0.05))) |&gt;\n  mutate(p_value = 1 - pchisq(statistic, df = 1))\n\n# A tibble: 3 × 3\n  test             statistic p_value\n  &lt;chr&gt;                &lt;dbl&gt;   &lt;dbl&gt;\n1 Wald                  3.13  0.0769\n2 score                 6.58  0.0103\n3 likelihood ratio      4.93  0.0263\n\n\n\nThe estimate, 0.1125, is larger than 0.05, so the standard error is larger at \\(\\hat{p}\\) (0.035) than at \\(p_0\\) (0.024). The Wald statistic is smaller for this reason.\n\n\nUnder \\(H_0\\) we expect only 4 infections, so none of the three approximations is very good. For comparison, the exact binomial test (binom.test()) gives a p-value of 0.018."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#derive-the-three-statistics-for-a-poisson-mean",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#derive-the-three-statistics-for-a-poisson-mean",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Derive the three statistics for a Poisson mean",
+    "text": "Derive the three statistics for a Poisson mean\n\\(X_1, \\dots, X_n\\) are Poisson\\((\\lambda)\\), with \\(\\ell'(\\lambda) = \\dfrac{n\\bar{x}}{\\lambda} - n\\) and \\(I(\\lambda) = \\dfrac{1}{\\lambda}\\). Test \\(H_0: \\lambda = \\lambda_0\\)."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#the-three-statistics-for-a-poisson-mean",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#the-three-statistics-for-a-poisson-mean",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "The three statistics for a Poisson mean",
+    "text": "The three statistics for a Poisson mean\n\\[W = \\frac{(\\bar{x} - \\lambda_0)^2}{\\bar{x}/n} \\qquad\\qquad S = \\frac{(\\bar{x} - \\lambda_0)^2}{\\lambda_0/n} \\qquad\\qquad \\text{LRT} = 2n\\left[\\bar{x}\\ln\\frac{\\bar{x}}{\\lambda_0} - (\\bar{x} - \\lambda_0)\\right]\\]\n\nFor the score statistic, \\(\\ell'(\\lambda_0) = \\dfrac{n(\\bar{x} - \\lambda_0)}{\\lambda_0}\\) and \\(nI(\\lambda_0) = \\dfrac{n}{\\lambda_0}\\), so \\[S = \\frac{n^2(\\bar{x} - \\lambda_0)^2}{\\lambda_0^2}\\cdot\\frac{\\lambda_0}{n} = \\frac{n(\\bar{x} - \\lambda_0)^2}{\\lambda_0}\\]\n\n\nWe see the same pattern as for a proportion. The variance of a Poisson count is equal to its mean, and the Wald test estimates this mean from the data, while the score test uses the value in \\(H_0\\).\n\n\nIf \\(\\bar{x} &gt; \\lambda_0\\), then \\(W &lt; S\\). If \\(\\bar{x} &lt; \\lambda_0\\), then \\(W &gt; S\\). Compared with the score test, the Wald test rejects more easily when the observed rate is low."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#why-the-three-tests-agree-in-large-samples",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#why-the-three-tests-agree-in-large-samples",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Why the three tests agree in large samples",
+    "text": "Why the three tests agree in large samples\nIn Module 28 we approximated the log-likelihood with a parabola and found \\[2\\left[\\ell(\\hat\\theta) - \\ell(\\theta_0)\\right] \\approx nI(\\theta_0)(\\hat\\theta - \\theta_0)^2\\]\n\n\nWald: if \\(H_0\\) is true, \\(\\hat\\theta\\) is close to \\(\\theta_0\\) in a large sample, so \\(I(\\hat\\theta) \\approx I(\\theta_0)\\), and \\(W\\) is close to the same expression.\nScore: for a parabola the slope at \\(\\theta_0\\) is \\(\\ell'(\\theta_0) \\approx nI(\\theta_0)(\\hat\\theta - \\theta_0)\\). We square it and divide by \\(nI(\\theta_0)\\), and we obtain the same expression again.\n\n\n\n\n\n\n\n\n\nWhen they are exactly equal\n\n\nFor a Normal mean with known \\(\\sigma\\), the log-likelihood is a parabola and the information \\(1/\\sigma^2\\) does not depend on \\(\\mu\\). All three statistics are then equal to \\(z^2\\).\n\n\n\n\n\nA large difference between the three tests in a data analysis is a sign that the sample is too small for the large-sample approximation."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#simulation-the-size-of-the-three-tests",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#simulation-the-size-of-the-three-tests",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Simulation: the size of the three tests",
+    "text": "Simulation: the size of the three tests\nWrite down a guess: which test will be furthest from 0.05 in a small study? Here \\(H_0: p = 0.1\\) is true.\n\nset.seed(551)\nexpand_grid(patients = c(20, 50, 200), study = 1:10000) |&gt;\n  mutate(events = rbinom(n(), size = patients, prob = 0.1),\n         wald = wald_stat(events, patients, p0 = 0.1),\n         score = score_stat(events, patients, p0 = 0.1),\n         lrt = lrt_stat(events, patients, p0 = 0.1)) |&gt;\n  group_by(patients) |&gt;\n  summarise(wald = mean(wald &gt;= 3.84), score = mean(score &gt;= 3.84),\n            lrt = mean(lrt &gt;= 3.84)) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\npatients\nwald\nscore\nlrt\n\n\n\n\n20\n0.128\n0.046\n0.138\n\n\n50\n0.120\n0.030\n0.061\n\n\n200\n0.071\n0.045\n0.059\n\n\n\n\n\n\nWith 20 patients the Wald and likelihood ratio tests both reject a true \\(H_0\\) far too often. With 50 patients this is still a problem for the Wald test. The score test stays close to 5% or below it."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#simulation-power",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#simulation-power",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Simulation: power",
+    "text": "Simulation: power\nNow \\(H_0: p = 0.2\\), with 50 patients, and the true value of \\(p\\) changes.\n\n\nCode: the same simulation for four values of p\nset.seed(551)\nexpand_grid(p = c(0.1, 0.2, 0.3, 0.4), study = 1:10000) |&gt;\n  mutate(events = rbinom(n(), size = 50, prob = p),\n         wald = wald_stat(events, 50, p0 = 0.2),\n         score = score_stat(events, 50, p0 = 0.2),\n         lrt = lrt_stat(events, 50, p0 = 0.2)) |&gt;\n  group_by(p) |&gt;\n  summarise(wald = mean(wald &gt;= 3.84), score = mean(score &gt;= 3.84),\n            lrt = mean(lrt &gt;= 3.84)) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\n\np\nwald\nscore\nlrt\n\n\n\n\n0.1\n0.615\n0.436\n0.436\n\n\n0.2\n0.063\n0.053\n0.053\n\n\n0.3\n0.314\n0.429\n0.429\n\n\n0.4\n0.845\n0.906\n0.906\n\n\n\n\n\n\n\nThe row for \\(p = 0.2\\) gives the size. All three tests are close to 0.05 here.\nFor \\(p = 0.1\\) the Wald test rejects more often than the other two, and for \\(p = 0.3\\) it rejects less often. The standard error at \\(\\hat{p}\\) is small when \\(\\hat{p}\\) is low and large when \\(\\hat{p}\\) is high.\nNo test has the most power for every value of \\(p\\). This agrees with Module 27: for two-sided alternatives there is usually no uniformly most powerful test."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#the-wald-test-depends-on-the-scale",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#the-wald-test-depends-on-the-scale",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "The Wald test depends on the scale",
+    "text": "The Wald test depends on the scale\nWe could also test the infection rate on the log odds scale: \\(H_0: \\ln\\dfrac{p}{1-p} = \\ln\\dfrac{0.05}{0.95}\\) is the same hypothesis. From Module 21, the estimated variance of the log odds is \\(\\dfrac{1}{n\\hat{p}(1-\\hat{p})}\\).\n\nlog_odds &lt;- function(p) log(p / (1 - p))\nwald_log_odds &lt;- (log_odds(9 / 80) - log_odds(0.05))^2 * 80 * (9 / 80) * (71 / 80)\n\ntibble(scale = c(\"probability\", \"log odds\"),\n       wald = c(wald_stat(9, 80, 0.05), wald_log_odds)) |&gt;\n  mutate(p_value = 1 - pchisq(wald, df = 1))\n\n# A tibble: 2 × 3\n  scale        wald p_value\n  &lt;chr&gt;       &lt;dbl&gt;   &lt;dbl&gt;\n1 probability  3.13  0.0769\n2 log odds     6.17  0.0130\n\n\n\nThe p-value changes from 0.077 to 0.013, although the data and the hypothesis are the same.\n\n\nThe likelihood ratio and score statistics do not change if we use another scale. The likelihood ratio compares the heights of the likelihood at two points, and the height is the same whether we write \\(p\\) or the log odds on the horizontal axis (invariance, Module 09)."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#when-the-estimate-is-far-from-h_0",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#when-the-estimate-is-far-from-h_0",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "When the estimate is far from \\(H_0\\)",
+    "text": "When the estimate is far from \\(H_0\\)\nWe test \\(H_0: p = 0.5\\) with 20 patients, on the log odds scale that logistic regression uses.\n\n\nCode\ntibble(p_hat = seq(0.5, 0.98, by = 0.002)) |&gt;\n  mutate(Wald = log(p_hat / (1 - p_hat))^2 * 20 * p_hat * (1 - p_hat),\n         Score = (p_hat - 0.5)^2 / (0.25 / 20),\n         `Likelihood ratio` = 40 * (p_hat * log(p_hat / 0.5) + (1 - p_hat) * log((1 - p_hat) / 0.5))) |&gt;\n  pivot_longer(-p_hat, names_to = \"test\", values_to = \"statistic\") |&gt;\n  ggplot(aes(x = p_hat, y = statistic, color = test)) +\n  geom_line(linewidth = 1.6) +\n  geom_hline(yintercept = 3.84, linetype = \"dashed\") +\n  scale_color_manual(values = c(\"#D0101A\", \"darkorange\", \"#0A7A1F\")) +\n  labs(x = expression(\"Observed proportion \"*hat(p)), y = \"Statistic\", color = NULL)\n\n\n\n\n\n\n\n\n\nAs \\(\\hat{p}\\) moves away from 0.5, we have more evidence against \\(H_0\\), and the score and likelihood ratio statistics increase. The Wald statistic increases at first and then decreases, because the standard error of the log odds grows faster than the estimate. This is called the Hauck-Donner effect.\n\nIn a logistic regression, a very large estimate with a very large standard error and a p-value near 1 is a typical sign of this problem. We should then use the likelihood ratio test."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#which-test-does-r-report",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#which-test-does-r-report",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Which test does R report?",
+    "text": "Which test does R report?\n\n\n\n\n\n\n\nR output\nTest\n\n\n\n\nsummary() of a glm() model: column z value\nWald, on the scale of the coefficients\n\n\nanova(model, test = \"LRT\") for a glm() model\nlikelihood ratio\n\n\nconfint() for a glm() model\nlikelihood ratio, inverted (Module 30)\n\n\nprop.test(..., correct = FALSE)\nscore\n\n\nLog-rank test for survival data (survdiff())\nscore, from the Cox model\n\n\nsummary() of an lm() model: column t value\nsame form as Wald, with an exact \\(t\\) distribution\n\n\n\n\nWhich one should we use? In large samples it makes little difference. In small samples, or with few events, the score and likelihood ratio tests are usually more reliable than the Wald test. If the expected counts are very small, we can use an exact test or simulate the distribution under \\(H_0\\)."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#activity-three-tests-in-one-analysis",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#activity-three-tests-in-one-analysis",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "Activity: three tests in one analysis",
+    "text": "Activity: three tests in one analysis\n\nIn an intensive care unit, 6 of 40 patients with light sedation and 15 of 40 patients with deep sedation developed delirium. The class R file fits a logistic regression to these data, as you will do in BSTA 513, and prints the output of three functions.\n\nGroup A: the Wald test. The log odds ratio has standard error \\(\\sqrt{\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c} + \\frac{1}{d}}\\), where \\(a, b, c, d\\) are the four counts.\nGroup B: the likelihood ratio test. Under \\(H_0\\) both groups have the same probability. What is its MLE?\nGroup C: the score test. This is the squared two-proportion \\(z\\) statistic with the pooled proportion in the standard error.\n\n\nCalculate your statistic from the four counts. Find it in the R output, and label the line.\nIn a second unit the counts are 0 of 40 and 6 of 40. Before you run the code, predict what will happen to your statistic. Then check.\nWhich p-value would you report for the second unit? Explain your choice to the other groups.\n\n17 minutes: 11 to work, 6 to report."
+  },
+  {
+    "objectID": "lessons/29_Three_Tests/29_Three_Tests.html#references",
+    "href": "lessons/29_Three_Tests/29_Three_Tests.html#references",
+    "title": "Module 29: Wald, Score and Likelihood Ratio Tests",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 7.4 and 9.5.\nCasella G, Berger RL. Statistical Inference, 2nd ed. Duxbury; 2002. Section 10.3.2 (Wald and score tests; optional)."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#today",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#today",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nConstruct a confidence interval from a family of tests, and explain why its coverage is \\(1 - \\alpha\\).\nUse a confidence interval to carry out a test, and choose the correct bound for a one-sided test.\nDefine, calculate and interpret a p-value function.\nExplain why a very small effect can be statistically significant in a large study.\nWrite a conclusion that considers the estimate, its interval and the smallest important difference.\n\nReading: Devore 9.6, up to “Bootstrap Hypothesis Testing”.\nR code for this module: code_30_Duality_Significance.qmd"
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#warm-up",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#warm-up",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 19\nWhat does the 95% in a 95% confidence interval refer to?\n\nTo the method: in repeated samples, 95% of the intervals contain the true parameter.\n\n\n\n\n2. From Module 25\nWhat is the size of a test of \\(H_0: \\theta = \\theta_0\\)?\n\nThe probability that we reject \\(H_0\\) when the true value is \\(\\theta_0\\)."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#example-two-cholesterol-studies",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#example-two-cholesterol-studies",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Example: two cholesterol studies",
+    "text": "Example: two cholesterol studies\nTwo studies measure the mean reduction in LDL cholesterol after a new treatment (simulated results). Cardiologists consider a mean reduction of at least 5 mg/dL to be important.\n\n\n\n\n\n\n\n\n\n\n\nPatients\nMean reduction\nStandard error\np-value for \\(H_0: \\mu = 0\\)\n\n\n\n\nDrug A\n2,500\n1.2 mg/dL\n0.5\n0.016\n\n\nDrug B\n25\n9.0 mg/dL\n5.0\n0.072\n\n\n\n\nA newspaper reports that “Drug A works and Drug B does not”.\n\n\nDiscuss with a neighbor: do you agree? Which drug would you study further, and what else would you like to know?"
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#from-tests-to-an-interval",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#from-tests-to-an-interval",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "From tests to an interval",
+    "text": "From tests to an interval\nIn the blood pressure study of Module 26 we had \\(\\bar{x} = 5\\) mmHg with \\(n = 25\\) and \\(\\sigma = 12\\), so the standard error is 2.4. We tested one null value, \\(\\mu_0 = 0\\). We can also test other values:\n\ntibble(mu_0 = c(0, 0.2, 0.4, 5, 9.6, 9.8)) |&gt;\n  mutate(z = (5 - mu_0) / 2.4,\n         p_value = 2 * (1 - pnorm(abs(z))),\n         reject = p_value &lt;= 0.05)\n\n# A tibble: 6 × 4\n   mu_0     z p_value reject\n  &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt; &lt;lgl&gt; \n1   0    2.08  0.0372 TRUE  \n2   0.2  2     0.0455 TRUE  \n3   0.4  1.92  0.0553 FALSE \n4   5    0     1      FALSE \n5   9.6 -1.92  0.0553 FALSE \n6   9.8 -2     0.0455 TRUE  \n\n\n\nWe do not reject the values between about 0.3 and 9.7. These values are compatible with the data. The 95% confidence interval from Module 19 is \\[5 \\pm 1.96 \\times 2.4 = (0.3,\\ 9.7)\\]\n\n\nThe interval contains exactly the null values that the test does not reject."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#the-duality-of-tests-and-confidence-intervals",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#the-duality-of-tests-and-confidence-intervals",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "The duality of tests and confidence intervals",
+    "text": "The duality of tests and confidence intervals\n\n\n\n\n\n\nResult: inverting a test (Devore 9.6; Casella & Berger, Theorem 9.2.2)\n\n\nFor each \\(\\theta_0\\), take a level \\(\\alpha\\) test of \\(H_0: \\theta = \\theta_0\\). Let \\[C(x) = \\{\\text{all values } \\theta_0 \\text{ that the test does not reject for the data } x\\}\\] Then \\(C(x)\\) is a \\(100(1 - \\alpha)\\%\\) confidence set for \\(\\theta\\).\nIn the other direction, if \\(C(x)\\) is a \\(100(1-\\alpha)\\%\\) confidence interval, the test that rejects \\(H_0: \\theta = \\theta_0\\) when \\(\\theta_0\\) is outside \\(C(x)\\) has level \\(\\alpha\\).\n\n\n\n\nWhy it works. Let \\(\\theta\\) be the true value. The set \\(C(X)\\) contains \\(\\theta\\) exactly when the test of the true hypothesis does not reject. Therefore \\[P_\\theta(\\theta \\in C(X)) = 1 - P_\\theta(\\text{reject } H_0: \\theta) \\ge 1 - \\alpha\\]\n\n\nThe proof does not use the Normal distribution or a large sample. If we have a test, we can construct an interval, and the interval is as reliable as the test."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#show-that-the-t-test-and-the-t-interval-agree",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#show-that-the-t-test-and-the-t-interval-agree",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Show that the \\(t\\) test and the \\(t\\) interval agree",
+    "text": "Show that the \\(t\\) test and the \\(t\\) interval agree\nStart with “we do not reject \\(H_0: \\mu = \\mu_0\\) if \\(\\left|\\dfrac{\\bar{x} - \\mu_0}{s/\\sqrt{n}}\\right| &lt; t_{\\alpha/2,\\,n-1}\\)” and solve for \\(\\mu_0\\) (Devore Exercise 9.80)."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#one-sided-tests",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#one-sided-tests",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "One-sided tests",
+    "text": "One-sided tests\nFor \\(H_a: \\mu &gt; \\mu_0\\) in the blood pressure study we reject if \\(\\dfrac{\\bar{x} - \\mu_0}{\\sigma/\\sqrt{n}} \\ge z_\\alpha\\). The values that we do not reject satisfy \\[\\mu_0 &gt; \\bar{x} - z_\\alpha\\frac{\\sigma}{\\sqrt{n}} = 5 - 1.645 \\times 2.4 = 1.05\\]\n\nThis is a one-sided interval, \\((1.05, \\infty)\\). Its limit is called a lower confidence bound.\n\n\n\n\n\n\n\n\n\n\nAlternative\nWe reject \\(H_0: \\mu = \\mu_0\\) if\nMatching interval\n\n\n\n\n\\(H_a: \\mu \\ne \\mu_0\\)\n\\(\\mu_0\\) is outside the interval\ntwo-sided interval\n\n\n\\(H_a: \\mu &gt; \\mu_0\\)\n\\(\\mu_0\\) is at or below the bound\nlower bound, \\((L, \\infty)\\)\n\n\n\\(H_a: \\mu &lt; \\mu_0\\)\n\\(\\mu_0\\) is at or above the bound\nupper bound, \\((-\\infty, U)\\)\n\n\n\n\n\n\n\n\n\n\n\nUse the same level and the same number of sides\n\n\nA one-sided test at level 0.05 matches a one-sided 95% bound, or one end of a two-sided 90% interval. If we compare a one-sided test with a two-sided 95% interval, they can disagree."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#the-p-value-function",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#the-p-value-function",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "The p-value function",
+    "text": "The p-value function\n\n\n\n\n\n\nDefinition: p-value function\n\n\nThe p-value function gives, for each null value \\(\\theta_0\\), the p-value of the test of \\(H_0: \\theta = \\theta_0\\) with the observed data.\n\n\n\n\n\nCode\ntibble(mu_0 = seq(-4, 14, by = 0.05)) |&gt;\n  mutate(p_value = 2 * (1 - pnorm(abs(5 - mu_0) / 2.4))) |&gt;\n  ggplot(aes(x = mu_0, y = p_value)) +\n  geom_line(linewidth = 1.6, color = \"#1626C9\") +\n  annotate(\"segment\", x = 5 - 1.96 * 2.4, xend = 5 + 1.96 * 2.4, y = 0.05, yend = 0.05, color = \"#D0101A\", linewidth = 2) +\n  annotate(\"text\", x = 10.1, y = 0.1, label = \"95% interval\", color = \"#D0101A\", size = 7, hjust = 0) +\n  annotate(\"point\", x = 0, y = 2 * (1 - pnorm(5 / 2.4)), size = 5) +\n  annotate(\"text\", x = -4, y = 0.2, label = \"p-value for no effect: 0.037\", size = 7, hjust = 0) +\n  scale_x_continuous(breaks = seq(-4, 14, by = 2)) +\n  labs(x = expression(\"Null value \"*mu[0]*\" (mmHg)\"), y = \"p-value\")"
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#reading-a-p-value-function",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#reading-a-p-value-function",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Reading a p-value function",
+    "text": "Reading a p-value function\n\nThe function has its maximum, 1, at the estimate (5 mmHg). The estimate is the value that agrees best with the data.\n\n\n\nThe values with a p-value above 0.05 form the 95% interval. At a height of 0.10 we can read the 90% interval, and at 0.01 the 99% interval.\n\n\n\n\nA narrow curve means a precise estimate. With four times as many patients the curve would be half as wide.\n\n\n\n\nThe usual p-value is only one point on this curve. In the blood pressure study, “no effect” has a p-value of 0.037, and a reduction of 10 mmHg has the same p-value. The data give the same amount of evidence against these two values.\n\n\n\nA report with the estimate and its interval describes the main part of this curve. A report with only the p-value describes one point."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#every-test-has-its-own-interval",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#every-test-has-its-own-interval",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Every test has its own interval",
+    "text": "Every test has its own interval\nFor the 9 infections in 80 patients (Module 29), we can invert each of the three tests and also the exact test:\n\n\nCode\nlrt_minus_cutoff &lt;- function(p) 2 * (dbinom(9, 80, 9 / 80, log = TRUE) - dbinom(9, 80, p, log = TRUE)) - 3.84\ntribble(~test,              ~interval,                  ~lower,                                          ~upper,\n        \"Wald\",             \"Wald (Module 21)\",         9 / 80 - 1.96 * sqrt(9 / 80 * 71 / 80 / 80),     9 / 80 + 1.96 * sqrt(9 / 80 * 71 / 80 / 80),\n        \"score\",            \"score, or Wilson (Module 22)\", prop.test(9, 80, correct = FALSE)$conf.int[1], prop.test(9, 80, correct = FALSE)$conf.int[2],\n        \"likelihood ratio\", \"likelihood interval\",      uniroot(lrt_minus_cutoff, c(0.001, 9 / 80))$root, uniroot(lrt_minus_cutoff, c(9 / 80, 0.5))$root,\n        \"exact binomial\",   \"exact, or Clopper-Pearson\", binom.test(9, 80)$conf.int[1],                binom.test(9, 80)$conf.int[2]) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\n\ntest\ninterval\nlower\nupper\n\n\n\n\nWald\nWald (Module 21)\n0.043\n0.182\n\n\nscore\nscore, or Wilson (Module 22)\n0.060\n0.200\n\n\nlikelihood ratio\nlikelihood interval\n0.056\n0.194\n\n\nexact binomial\nexact, or Clopper-Pearson\n0.053\n0.203\n\n\n\n\n\n\nThe target rate of 0.05 is inside the Wald interval and outside the other three. The Wald test was also the only one that did not reject \\(H_0: p = 0.05\\).\n\n\n\n\n\n\n\n\nA test and an interval can disagree if they come from different methods\n\n\nFor a proportion, many analysts report the score test with the Wald interval. Here the p-value is 0.010, but the interval contains 0.05 (see also Devore 9.6). We should report a test and an interval that match."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#the-likelihood-interval",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#the-likelihood-interval",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "The likelihood interval",
+    "text": "The likelihood interval\nIf we invert the likelihood ratio test, the interval contains the values of \\(\\theta\\) with \\(2[\\ell(\\hat\\theta) - \\ell(\\theta)] \\le 3.84\\). For the readmission data of Module 28, with the mean \\(\\mu = 1/\\lambda\\):\n\n\nCode\nlrt_mean &lt;- function(mu) 2 * 20 * (47.35 / mu - 1 - log(47.35 / mu))\nlower &lt;- uniroot(\\(m) lrt_mean(m) - 3.84, c(10, 47.35))$root\nupper &lt;- uniroot(\\(m) lrt_mean(m) - 3.84, c(47.35, 200))$root\ntibble(mu = seq(26, 95, by = 0.1)) |&gt;\n  ggplot(aes(x = mu, y = lrt_mean(mu))) +\n  geom_line(linewidth = 1.6, color = \"#1626C9\") +\n  geom_hline(yintercept = 3.84, linetype = \"dashed\") +\n  annotate(\"segment\", x = lower, xend = upper, y = 3.84, yend = 3.84, color = \"#D0101A\", linewidth = 2) +\n  annotate(\"text\", x = 56, y = 4.5, label = paste0(\"95% interval: \", round(lower, 1), \" to \", round(upper, 1), \" days\"), color = \"#D0101A\", size = 7) +\n  labs(x = expression(\"Mean time to readmission \"*mu*\" (days)\"), y = expression(\"2[\"*l(hat(mu)) - l(mu)*\"]\"))\n\n\n\n\n\n\n\n\n\n\nThe interval is not symmetric around the estimate of 47.35 days. It is close to the exact interval from the chi-squared pivot, 31.9 to 77.5 days (Module 19). The Wald interval on the scale of the mean is 26.6 to 68.1 days. R uses this method when we call confint() for a glm() model."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#small-effects-in-large-studies",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#small-effects-in-large-studies",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Small effects in large studies",
+    "text": "Small effects in large studies\nSuppose that a program reduces blood pressure by only 0.5 mmHg on average (\\(\\sigma = 12\\)). A change of this size has no importance for a single patient.\n\n\nCode\ntibble(n = c(25, 400, 1600, 6400, 25600)) |&gt;\n  mutate(se = 12 / sqrt(n),\n         p_value_if_xbar_is_0.5 = 2 * (1 - pnorm(0.5 / se)),\n         power = 1 - pnorm(1.96 - 0.5 / se) + pnorm(-1.96 - 0.5 / se)) |&gt;\n  knitr::kable(digits = 4)\n\n\n\n\n\nn\nse\np_value_if_xbar_is_0.5\npower\n\n\n\n\n25\n2.400\n0.8350\n0.0550\n\n\n400\n0.600\n0.4047\n0.1326\n\n\n1600\n0.300\n0.0956\n0.3848\n\n\n6400\n0.150\n0.0009\n0.9152\n\n\n25600\n0.075\n0.0000\n1.0000\n\n\n\n\n\n\nWith 6,400 patients we would reject \\(H_0: \\mu = 0\\) in more than 90% of studies. This is correct, because the mean reduction is not zero. We also need to ask whether the effect is large enough to be useful.\n\n\n\n\n\n\n\n\nStatistical and practical significance (Devore 9.6)\n\n\nA small p-value can come from a large effect, from a large sample, or from both. We can’t tell which from the p-value alone."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#the-smallest-important-difference",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#the-smallest-important-difference",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "The smallest important difference",
+    "text": "The smallest important difference\n\n\n\n\n\n\nDefinition: minimal clinically important difference (MCID)\n\n\nThe smallest effect that patients or clinicians would consider important. It comes from clinical knowledge, and we should choose it before we see the data.\n\n\n\n\n\nCode\ntribble(~result, ~estimate, ~lower, ~upper,\n        \"1. Important effect\", 8, 6, 10,\n        \"2. Effect, may be important\", 5, 1.5, 8.5,\n        \"3. Effect, too small to be important\", 1.5, 0.5, 2.5,\n        \"4. No important effect\", 0.3, -1.5, 2.1,\n        \"5. Not enough information\", 4, -4, 12) |&gt;\n  ggplot(aes(x = estimate, y = fct_rev(result))) +\n  geom_vline(xintercept = 0, linewidth = 1) +\n  geom_vline(xintercept = 5, linetype = \"dashed\", color = \"#D0101A\", linewidth = 1) +\n  geom_errorbar(aes(xmin = lower, xmax = upper), width = 0.25, linewidth = 1.4, color = \"#1626C9\") +\n  geom_point(size = 5, color = \"#1626C9\") +\n  scale_x_continuous(breaks = c(-5, 0, 5, 10), labels = c(\"-5\", \"0\", \"MCID\", \"10\")) +\n  labs(x = \"Effect with 95% interval\", y = NULL)\n\n\n\n\n\n\n\n\n\nResults 1, 2 and 3 are statistically significant, and results 4 and 5 are not. The significance test does not separate 1 from 3, or 4 from 5. We need the interval and the MCID for this."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#back-to-the-two-cholesterol-studies",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#back-to-the-two-cholesterol-studies",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Back to the two cholesterol studies",
+    "text": "Back to the two cholesterol studies\n\n\n\n\nEstimate\n95% interval\np-value\n\n\n\n\nDrug A\n1.2 mg/dL\n0.2 to 2.2\n0.016\n\n\nDrug B\n9.0 mg/dL\n\\(-0.8\\) to 18.8\n0.072\n\n\n\nThe smallest important reduction is 5 mg/dL.\n\n\nDrug A reduces LDL cholesterol, but the whole interval is below 5 mg/dL. The study gives good evidence that the mean reduction is too small to be important.\n\n\n\n\nDrug B may have a large effect or no effect. The interval contains 0, and it also contains reductions of 15 mg/dL. The study was too small to answer the question, and a larger study would be reasonable.\n\n\n\nThe newspaper compared the two p-values with 0.05 and came to the opposite conclusion about which drug is more promising."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#testing-against-the-important-difference",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#testing-against-the-important-difference",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Testing against the important difference",
+    "text": "Testing against the important difference\nIf we want to show that an effect is large enough, we can put the important difference \\(\\delta\\) in the null hypothesis: \\[H_0: \\mu \\le \\delta \\qquad\\text{and}\\qquad H_a: \\mu &gt; \\delta\\]\n\nBy duality we reject this \\(H_0\\) at level 0.05 when the lower 95% confidence bound is above \\(\\delta\\). This is a much stronger requirement than \\(\\mu &gt; 0\\).\n\n\nIn the same way, we can show that an effect is smaller than \\(\\delta\\) if the upper bound is below \\(\\delta\\). Non-inferiority trials use this idea: we want to show that a new treatment is not worse than the standard treatment by more than a margin \\(\\delta\\).\n\n\nA large p-value for \\(H_0: \\mu = 0\\) can’t be used for this purpose. In result 5 on the earlier slide the p-value is large, but important effects are still possible."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#activity-write-the-conclusion",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#activity-write-the-conclusion",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Activity: write the conclusion",
+    "text": "Activity: write the conclusion\n\nEach group has a study result and a sentence from a press release.\n\nGroup A: a sleep app. 4,000 users, mean gain of 3 minutes of sleep per night, SD of the changes 40 minutes. An important gain is 15 minutes. “The app is proven to improve sleep (p &lt; 0.00001).”\nGroup B: a new antibiotic. None of 60 patients had a serious allergic reaction. A risk above 1% would be a concern. “The antibiotic does not cause serious allergic reactions.”\nGroup C: pain after surgery. 18 patients, mean reduction of 14 points on a 0-100 scale, SD 30. An important reduction is 10 points. “The treatment has no effect on pain (p = 0.06).”\n\n\nFind the 95% interval (group B: a one-sided 95% upper bound). For group B, which values of \\(p\\) would a level 0.05 test of \\(H_0: p = p_0\\) against \\(H_a: p &lt; p_0\\) not reject after 0 events?\nSketch the p-value function, and mark the null value and the important difference.\nRewrite the press release in two sentences that a patient can understand.\n\n17 minutes: 11 to work, 6 to report. Read your two sentences to the class."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#references",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#references",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Section 9.6.\nCasella G, Berger RL. Statistical Inference, 2nd ed. Duxbury; 2002. Theorem 9.2.2 (inverting a test; optional)."
+  },
+  {
+    "objectID": "lessons/30_Duality_Significance/30_Duality_Significance.html#exit-ticket",
+    "href": "lessons/30_Duality_Significance/30_Duality_Significance.html#exit-ticket",
+    "title": "Module 30: Tests and Intervals; Statistical and Practical Significance",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/GZNtaD3bg3\nDue 7 days after class"
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#today",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#today",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDescribe \\(\\bar{X} - \\bar{Y}\\) as an estimator, with its bias, variance and distribution.\nExplain the pooled and the Welch \\(t\\) tests as two different models for the variances.\nPredict when the pooled test has the wrong size.\nDerive the variance of a mean paired difference, and explain when pairing increases the power.\nChoose the analysis that matches the design of the study.\n\nReading: Devore 10.1-10.4. In BSTA 511 you learned how to carry out these tests. Here we look at the models behind them.\nR code for this module: code_31_Two_Sample_Paired.qmd"
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#warm-up",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#warm-up",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 02\nWhat is \\(\\text{Var}(X - Y)\\) when \\(X\\) and \\(Y\\) are correlated?\n\n\\(\\text{Var}(X) + \\text{Var}(Y) - 2\\,\\text{Cov}(X, Y)\\), where \\(\\text{Cov}(X, Y) = \\rho\\,\\sigma_X\\sigma_Y\\).\n\n\n\n\n2. From Module 20\nWhat three things do we need for a statistic to have exactly a \\(t\\) distribution?\n\nA standard Normal numerator, a chi-squared variable divided by its degrees of freedom under the square root, and independence of the two."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#example-two-designs-for-a-blood-pressure-trial",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#example-two-designs-for-a-blood-pressure-trial",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Example: two designs for a blood pressure trial",
+    "text": "Example: two designs for a blood pressure trial\nWe want to compare a new blood pressure medication with the standard one. There are two possible designs:\n\nParallel groups: 40 patients are randomly assigned to one of the two medications, 20 to each.\nCrossover: 20 patients take both medications, in random order, with a break between them.\n\n\nBoth designs give 20 measurements on each medication, and in both we estimate the effect with the difference of the two sample means.\n\n\nWrite down your guess: which design gives the more precise estimate? Is there a situation in which your answer would change?\n\n\nWe need the variance of the difference in both designs. We begin with two independent groups."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#the-difference-in-means-as-an-estimator",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#the-difference-in-means-as-an-estimator",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "The difference in means as an estimator",
+    "text": "The difference in means as an estimator\n\\(X_1, \\dots, X_m\\) have mean \\(\\mu_1\\) and variance \\(\\sigma_1^2\\), and \\(Y_1, \\dots, Y_n\\) have mean \\(\\mu_2\\) and variance \\(\\sigma_2^2\\). All observations are independent.\n\n\nBias: \\(E(\\bar{X} - \\bar{Y}) = \\mu_1 - \\mu_2\\), so the estimator is unbiased.\nVariance: the two means are independent, so the covariance is 0 and \\[\\text{Var}(\\bar{X} - \\bar{Y}) = \\frac{\\sigma_1^2}{m} + \\frac{\\sigma_2^2}{n}\\]\nDistribution: Normal if the data are Normal, and approximately Normal for large \\(m\\) and \\(n\\) (central limit theorem).\n\n\n\n\n\n\n\n\n\nThe variances add\n\n\nWe subtract the means, but we add the variances. The error in \\(\\bar{X}\\) and the error in \\(\\bar{Y}\\) both contribute to the error in the difference.\n\n\n\n\n\nIf we knew \\(\\sigma_1\\) and \\(\\sigma_2\\), we could use a \\(z\\) test (Devore 10.1). In practice we estimate them, and there are two common ways to do it."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#how-should-we-divide-the-patients",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#how-should-we-divide-the-patients",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "How should we divide the patients?",
+    "text": "How should we divide the patients?\nSuppose that we can enroll 100 patients and \\(\\sigma_1 = \\sigma_2 = \\sigma\\). The standard error is \\(\\sigma\\sqrt{\\frac{1}{m} + \\frac{1}{100 - m}}\\).\n\n\nCode\ntibble(m = 5:95) |&gt;\n  mutate(relative = sqrt(1 / m + 1 / (100 - m)) / sqrt(1 / 50 + 1 / 50)) |&gt;\n  ggplot(aes(x = m, y = relative)) +\n  geom_line(linewidth = 1.6, color = \"#1626C9\") +\n  annotate(\"point\", x = c(50, 67, 80, 90), y = sqrt(1 / c(50, 67, 80, 90) + 1 / c(50, 33, 20, 10)) / 0.2, size = 5) +\n  annotate(\"text\", x = c(50, 67, 80, 89), y = sqrt(1 / c(50, 67, 80, 90) + 1 / c(50, 33, 20, 10)) / 0.2 + 0.13, label = c(\"50:50\", \"67:33\", \"80:20\", \"90:10\"), size = 7) +\n  labs(x = \"Patients in group 1 (of 100)\", y = \"Standard error,\\nrelative to 50:50\")\n\n\n\n\n\n\n\n\n\nEqual groups give the smallest standard error. A 2:1 allocation increases it by only 6%, which can be acceptable if we want more safety data on the new treatment. With 90:10 the standard error is 67% larger, because the small group dominates the variance."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#two-models-for-the-variances",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#two-models-for-the-variances",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Two models for the variances",
+    "text": "Two models for the variances\n\n\n\n\n\n\n\n\n\nPooled \\(t\\) test\nWelch \\(t\\) test\n\n\n\n\nModel\nNormal, \\(\\sigma_1 = \\sigma_2 = \\sigma\\)\nNormal, \\(\\sigma_1\\) and \\(\\sigma_2\\) can differ\n\n\nFree parameters\n3: \\(\\mu_1, \\mu_2, \\sigma\\)\n4: \\(\\mu_1, \\mu_2, \\sigma_1, \\sigma_2\\)\n\n\nSquared standard error\n\\(S_p^2\\left(\\dfrac{1}{m} + \\dfrac{1}{n}\\right)\\)\n\\(\\dfrac{S_1^2}{m} + \\dfrac{S_2^2}{n}\\)\n\n\nDistribution under \\(H_0\\)\nexactly \\(t\\) with \\(m + n - 2\\) df\napproximately \\(t\\), df calculated from the data\n\n\nIn R\nt.test(..., var.equal = TRUE)\nt.test(), the default\n\n\n\n\nThe pooled variance is a weighted average of the two sample variances: \\[S_p^2 = \\frac{(m-1)S_1^2 + (n-1)S_2^2}{m + n - 2}\\]\n\n\nThe tests use the same numerator, \\(\\bar{X} - \\bar{Y}\\). They differ in how they estimate its standard error."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#why-the-pooled-statistic-has-exactly-a-t-distribution",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#why-the-pooled-statistic-has-exactly-a-t-distribution",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Why the pooled statistic has exactly a \\(t\\) distribution",
+    "text": "Why the pooled statistic has exactly a \\(t\\) distribution\nIf \\(\\sigma_1 = \\sigma_2 = \\sigma\\), we have everything we need from Module 20:\n\n\\(Z = \\dfrac{(\\bar{X} - \\bar{Y}) - (\\mu_1 - \\mu_2)}{\\sigma\\sqrt{1/m + 1/n}}\\) is standard Normal.\n\n\n\n\\(\\dfrac{(m-1)S_1^2}{\\sigma^2} \\sim \\chi^2_{m-1}\\) and \\(\\dfrac{(n-1)S_2^2}{\\sigma^2} \\sim \\chi^2_{n-1}\\) are independent, so their sum \\(\\dfrac{(m + n - 2)S_p^2}{\\sigma^2}\\) is \\(\\chi^2_{m+n-2}\\).\n\n\n\n\nFor Normal data the sample variances are independent of the sample means.\n\n\n\nSo \\(\\dfrac{(\\bar{X} - \\bar{Y}) - (\\mu_1 - \\mu_2)}{S_p\\sqrt{1/m + 1/n}}\\) has exactly a \\(t_{m+n-2}\\) distribution, for any sample size (Devore Exercises 10.39 and 10.40). It is also the likelihood ratio test for this model.\n\n\nStep 2 needs the same \\(\\sigma\\) in both groups. When \\(\\sigma_1 \\ne \\sigma_2\\), the unknown \\(\\sigma\\) does not cancel, and the argument fails."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#the-pooled-t-test-is-a-regression",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#the-pooled-t-test-is-a-regression",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "The pooled \\(t\\) test is a regression",
+    "text": "The pooled \\(t\\) test is a regression\nIn BSTA 512 you fit linear models. Let \\(x_i = 1\\) in the treatment group and \\(x_i = 0\\) in the control group. The slope of the least squares line is then the difference of the two means, and the model assumes one variance \\(\\sigma^2\\) for all errors.\n\nset.seed(551)\ntrial &lt;- tibble(treatment = rep(c(0, 1), each = 20)) |&gt;\n  mutate(sbp = 140 - 6 * treatment + rnorm(40, mean = 0, sd = 12))\n\nt.test(sbp ~ treatment, data = trial, var.equal = TRUE)$statistic\n\n       t \n2.476135 \n\nsummary(lm(sbp ~ treatment, data = trial))$coefficients\n\n            Estimate Std. Error   t value     Pr(&gt;|t|)\n(Intercept) 143.1251   2.903091 49.300947 4.696460e-36\ntreatment   -10.1660   4.105591 -2.476135 1.785061e-02\n\n\n\nThe \\(t\\) statistics have the same absolute value. (The sign is different because t.test() calculates group 0 minus group 1.) The equal variance assumption of the pooled test is the “E” in the LINE assumptions of regression."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#welchs-approximation",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#welchs-approximation",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Welch’s approximation",
+    "text": "Welch’s approximation\nIf \\(\\sigma_1 \\ne \\sigma_2\\), there is no exact \\(t\\) distribution. Welch approximated the estimated variance by a multiple of a chi-squared variable: \\[\\frac{S_1^2}{m} + \\frac{S_2^2}{n} \\approx \\left(\\frac{\\sigma_1^2}{m} + \\frac{\\sigma_2^2}{n}\\right)\\frac{W}{\\nu}, \\qquad W \\sim \\chi^2_\\nu\\]\n\nThe means of the two sides are equal. He chose \\(\\nu\\) so that the variances are equal too, which is the same idea as the method of moments (Module 06).\n\n\n\n\n\n\n\n\nResult: Welch’s degrees of freedom (Devore 10.2)\n\n\n\\[\\nu = \\frac{\\left(\\dfrac{s_1^2}{m} + \\dfrac{s_2^2}{n}\\right)^2}{\\dfrac{(s_1^2/m)^2}{m-1} + \\dfrac{(s_2^2/n)^2}{n-1}}\\]\n\n\n\n\n\n\\(\\nu\\) is between \\(\\min(m - 1, n - 1)\\) and \\(m + n - 2\\). It is usually not a whole number."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#what-if-the-variances-are-different",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#what-if-the-variances-are-different",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "What if the variances are different?",
+    "text": "What if the variances are different?\nSuppose there are 45 patients in group 1 and 15 in group 2, with \\(\\sigma_1 = 10\\) and \\(\\sigma_2 = 25\\).\n\nThe true variance of \\(\\bar{X} - \\bar{Y}\\) is \\(\\dfrac{10^2}{45} + \\dfrac{25^2}{15} = 43.9\\).\n\n\nThe pooled test estimates \\(\\sigma^2\\) with a weighted average, and group 1 has most of the weight: \\[E(S_p^2) = \\frac{44 \\times 10^2 + 14 \\times 25^2}{58} = 226.7, \\qquad 226.7\\left(\\frac{1}{45} + \\frac{1}{15}\\right) = 20.2\\]\n\n\nThe pooled standard error is about \\(\\sqrt{20.2} = 4.5\\), and the true one is \\(\\sqrt{43.9} = 6.6\\). The \\(t\\) statistic is too large, and we reject a true \\(H_0\\) too often.\n\n\nIf the larger group has the larger variance, the error is in the other direction: the pooled standard error is too large, and we lose power. With equal group sizes, \\(\\dfrac{1}{m} = \\dfrac{1}{n}\\) and the two estimates of the variance are equal."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#simulation-the-size-of-the-two-tests",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#simulation-the-size-of-the-two-tests",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Simulation: the size of the two tests",
+    "text": "Simulation: the size of the two tests\n\n\nCode: simulate 5,000 studies with equal means for each design\nset.seed(551)\nsimulate_p &lt;- function(m, n, sd_1, sd_2, equal) {\n  x &lt;- rnorm(m, mean = 0, sd = sd_1)\n  y &lt;- rnorm(n, mean = 0, sd = sd_2)\n  t.test(x, y, var.equal = equal)$p.value\n}\nreject_rate &lt;- function(m, n, sd_1, sd_2, equal) {\n  p_values &lt;- map_dbl(1:5000, \\(i) simulate_p(m, n, sd_1, sd_2, equal))\n  mean(p_values &lt;= 0.05)\n}\ntribble(~design,                            ~pooled,                               ~welch,\n        \"45 and 15 patients, SD 10 and 10\", reject_rate(45, 15, 10, 10, TRUE),     reject_rate(45, 15, 10, 10, FALSE),\n        \"30 and 30 patients, SD 10 and 25\", reject_rate(30, 30, 10, 25, TRUE),     reject_rate(30, 30, 10, 25, FALSE),\n        \"45 and 15 patients, SD 10 and 25\", reject_rate(45, 15, 10, 25, TRUE),     reject_rate(45, 15, 10, 25, FALSE),\n        \"45 and 15 patients, SD 25 and 10\", reject_rate(45, 15, 25, 10, TRUE),     reject_rate(45, 15, 25, 10, FALSE)) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\n\ndesign\npooled\nwelch\n\n\n\n\n45 and 15 patients, SD 10 and 10\n0.053\n0.050\n\n\n30 and 30 patients, SD 10 and 25\n0.053\n0.049\n\n\n45 and 15 patients, SD 10 and 25\n0.185\n0.049\n\n\n45 and 15 patients, SD 25 and 10\n0.003\n0.050\n\n\n\n\n\n\nWhen the small group has the larger SD, the pooled test rejects a true \\(H_0\\) in almost 20% of the studies. The Welch test has a size close to 0.05 in all four rows."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#which-test-should-we-use",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#which-test-should-we-use",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Which test should we use?",
+    "text": "Which test should we use?\n\nWe recommend the Welch test as the default. If the variances are equal, it loses very little power, and if they are not, it protects the size of the test. Devore also recommends it in most situations.\n\n\n\nWe should not choose the test after a preliminary test of \\(\\sigma_1 = \\sigma_2\\). The \\(F\\) test for variances is sensitive to non-Normal data, and in small samples it has little power to find a difference in the variances.\n\n\n\n\nEqual group sizes help. If we plan a study with equal groups, the pooled test is much less affected by different variances.\n\n\n\n\n\n\n\n\n\nDifferent variances can be a result\n\n\nIf a treatment works well for some patients and not for others, the outcome varies more in the treatment group. This may be as interesting as the difference in the means, so plot the data before the test."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#derive-the-variance-for-paired-data",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#derive-the-variance-for-paired-data",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Derive the variance for paired data",
+    "text": "Derive the variance for paired data\n\\(D_i = X_i - Y_i\\) for the same patient, with \\(\\text{Corr}(X_i, Y_i) = \\rho\\). Find \\(\\text{Var}(\\bar{D})\\). (Assume that different patients are independent.)"
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#pairing-changes-the-variance",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#pairing-changes-the-variance",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Pairing changes the variance",
+    "text": "Pairing changes the variance\n\n\n\n\n\n\nResult: variance of a mean paired difference (Devore 10.3)\n\n\n\\[\\text{Var}(\\bar{D}) = \\frac{\\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2}{n} \\qquad\\text{and, if } \\sigma_1 = \\sigma_2 = \\sigma, \\qquad \\text{Var}(\\bar{D}) = \\frac{2\\sigma^2(1 - \\rho)}{n}\\]\n\n\n\n\n\nCode\ntibble(rho = seq(-0.5, 1, by = 0.01)) |&gt;\n  ggplot(aes(x = rho, y = 1 - rho)) +\n  geom_hline(yintercept = 1, linetype = \"dashed\") +\n  geom_line(linewidth = 1.6, color = \"#1626C9\") +\n  annotate(\"point\", x = c(0, 0.5, 0.9), y = c(1, 0.5, 0.1), size = 5) +\n  annotate(\"text\", x = 0.56, y = 1.12, label = \"two independent groups of n\", size = 7, hjust = 0) +\n  labs(x = expression(\"Correlation within a pair, \"*rho), y = \"Variance, relative\\nto two groups\")\n\n\n\n\n\n\n\n\n\nFor two independent groups of \\(n\\) patients the variance is \\(2\\sigma^2/n\\). With \\(\\rho = 0.5\\) the paired design has half of this variance. We compare each patient with themselves, so the differences between patients cancel."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#simulation-paired-and-unpaired-analyses",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#simulation-paired-and-unpaired-analyses",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Simulation: paired and unpaired analyses",
+    "text": "Simulation: paired and unpaired analyses\n20 patients take both medications, the true difference is 6 mmHg, and \\(\\sigma = 12\\). We analyze the same data with the paired test and, incorrectly, with the two-sample test.\n\n\nCode: simulate 5,000 crossover studies for each correlation\nset.seed(551)\nsimulate_pairs &lt;- function(rho, effect, paired) {\n  x &lt;- rnorm(20)\n  y &lt;- rho * x + sqrt(1 - rho^2) * rnorm(20)      # correlation rho with x\n  t.test(12 * x + effect, 12 * y, paired = paired)$p.value\n}\nreject_pairs &lt;- function(rho, effect, paired) {\n  mean(map_dbl(1:5000, \\(i) simulate_pairs(rho, effect, paired)) &lt;= 0.05)\n}\ntibble(rho = c(0, 0.5, 0.9)) |&gt;\n  mutate(power_paired = map_dbl(rho, \\(r) reject_pairs(r, effect = 6, paired = TRUE)),\n         power_two_sample = map_dbl(rho, \\(r) reject_pairs(r, effect = 6, paired = FALSE)),\n         size_paired = map_dbl(rho, \\(r) reject_pairs(r, effect = 0, paired = TRUE)),\n         size_two_sample = map_dbl(rho, \\(r) reject_pairs(r, effect = 0, paired = FALSE))) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\n\nrho\npower_paired\npower_two_sample\nsize_paired\nsize_two_sample\n\n\n\n\n0.0\n0.324\n0.334\n0.049\n0.047\n\n\n0.5\n0.575\n0.283\n0.048\n0.006\n\n\n0.9\n0.998\n0.170\n0.046\n0.000\n\n\n\n\n\n\n\nThe paired analysis has a size near 0.05 for every correlation, and its power increases with \\(\\rho\\).\nThe two-sample analysis ignores the correlation. For \\(\\rho &gt; 0\\) its standard error is too large, so it almost never rejects a true \\(H_0\\), and it has less power."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#the-design-determines-the-analysis",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#the-design-determines-the-analysis",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "The design determines the analysis",
+    "text": "The design determines the analysis\n\nAfter the data are collected, we can’t choose between the two tests. If the observations are paired, we use the paired test. If they are not, there is nothing that connects \\(X_1\\) with \\(Y_1\\), and a paired test has no meaning.\n\n\n\nWhen we plan a study we do have a choice. A crossover needs fewer patients if \\(\\rho\\) is large. It also has disadvantages: the effect of the first treatment can continue into the second period (carryover), patients can drop out between the periods, and it can’t be used when a treatment cures the disease.\n\n\n\n\nWe can also pair different people, for example patients with the same age and disease stage. This helps only if the matching variables are related to the outcome.\n\n\n\nFor the example at the beginning: the crossover is more precise if \\(\\rho &gt; 0\\), which is typical for two measurements of the same person."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#two-proportions",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#two-proportions",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Two proportions",
+    "text": "Two proportions\nFor \\(\\hat{p}_1 - \\hat{p}_2\\) from two independent groups, \\(\\text{Var}(\\hat{p}_1 - \\hat{p}_2) = \\dfrac{p_1(1-p_1)}{m} + \\dfrac{p_2(1-p_2)}{n}\\) (Devore 10.4).\n\n\n\n\n\n\n\n\n\n\nWe estimate the variance with\nType of method\n\n\n\n\nConfidence interval\n\\(\\hat{p}_1\\) and \\(\\hat{p}_2\\) separately\nWald\n\n\nTest of \\(H_0: p_1 = p_2\\)\nthe pooled proportion \\(\\hat{p} = \\dfrac{x + y}{m + n}\\)\nscore\n\n\n\n\n\nUnder \\(H_0\\) the two groups have the same \\(p\\), and the pooled proportion is its MLE. For a proportion the variance is a function of \\(p\\), so if the proportions are equal, the variances are equal too. For this reason we do not have the choice between pooled and Welch here.\n\n\nThe interval and the test use different standard errors, so they can disagree, as we saw in Module 30."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#activity-when-does-pairing-hurt",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#activity-when-does-pairing-hurt",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "Activity: when does pairing hurt?",
+    "text": "Activity: when does pairing hurt?\n\nPairing does not always increase the power. Each group studies one design with the simulation in the class R file (\\(\\sigma = 12\\)).\n\nGroup A: few pairs, no correlation. 5 pairs with \\(\\rho = 0\\), compared with two independent groups of 5. The true difference is 18.\nGroup B: competition. Two mice share each cage and compete for food, so when one gains more weight, the other gains less: \\(\\rho = -0.4\\). Compare 15 pairs with two independent groups of 15. The true difference is 12.\nGroup C: matching with a weak variable. We have 40 patients in each group. If we match them on eye color, we find a partner for only 28, and the correlation is \\(\\rho = 0.15\\). Compare 28 pairs with two independent groups of 40. The true difference is 8.\n\n\nBefore you simulate, calculate the standard error of the estimated difference in both designs, and the degrees of freedom. Which design do you expect to have more power?\nComplete the code, and compare the result with your prediction.\nDescribe a real study in which this problem could occur.\n\n17 minutes: 11 to work, 6 to report."
+  },
+  {
+    "objectID": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#references",
+    "href": "lessons/31_Two_Sample_Paired/31_Two_Sample_Paired.html#references",
+    "title": "Module 31: Two-Sample and Paired Inference",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 10.1-10.4."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#today",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#today",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nCarry out a permutation test for a small study by listing all assignments.\nExplain why a permutation test has the correct size without a Normal model or a large sample.\nUse random permutations and calculate the p-value in R.\nState the null hypothesis of a permutation test, and recognize when it is not the one we want.\nCarry out a bootstrap test, and explain why we shift the data first.\n\nReading: Devore 10.6, and “Bootstrap Hypothesis Testing” at the end of 9.6. Optional: Chihara & Hesterberg 3.3.\nR code for this module: code_32_Permutation_Bootstrap.qmd"
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#warm-up",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#warm-up",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 24\nHow do we draw one bootstrap resample from two independent groups?\n\nWe draw with replacement from each group separately, and keep the original group sizes.\n\n\n\n\n2. From Module 26\nWhat is a p-value?\n\nThe probability, calculated under \\(H_0\\), of a statistic at least as far from \\(H_0\\) as the one we observed."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#example-a-very-small-randomized-trial",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#example-a-very-small-randomized-trial",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Example: a very small randomized trial",
+    "text": "Example: a very small randomized trial\nSix patients have the same operation. We randomly choose three of them for a new physical therapy program. The outcome is the number of days until they can walk without help.\n\n\n\n\nDays\nMean\n\n\n\n\nNew program\n3, 4, 6\n4.33\n\n\nUsual care\n5, 8, 10\n7.67\n\n\n\nThe difference is \\(-3.33\\) days.\n\nA \\(t\\) test needs a Normal distribution or a large sample. With three patients in each group we can’t check the first, and we don’t have the second.\n\n\nSuppose that the program has no effect at all. Then each patient would have had the same number of days in either group, and the difference comes only from the random assignment. How many different assignments were possible?"
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#all-20-possible-assignments",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#all-20-possible-assignments",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "All 20 possible assignments",
+    "text": "All 20 possible assignments\nThere are \\(\\binom{6}{3} = 20\\) ways to choose three patients for the new program, and in this trial each had the same probability.\n\n\nCode\ndays &lt;- c(3, 4, 6, 5, 8, 10)\nall_assignments &lt;- as_tibble(t(combn(6, 3)), .name_repair = \\(x) paste0(\"patient_\", 1:3)) |&gt;\n  mutate(difference = pmap_dbl(list(patient_1, patient_2, patient_3),\n                               \\(a, b, c) mean(days[c(a, b, c)]) - mean(days[-c(a, b, c)])))\nall_assignments |&gt;\n  mutate(extreme = difference &lt;= -3.33) |&gt;\n  ggplot(aes(x = round(difference, 2), fill = extreme)) +\n  geom_dotplot(binwidth = 0.25, stackdir = \"up\", stackgroups = TRUE, method = \"histodot\") +\n  scale_fill_manual(values = c(\"grey70\", \"#D0101A\"), guide = \"none\") +\n  scale_y_continuous(breaks = NULL) +\n  labs(x = \"Difference in mean days, new program minus usual care\", y = NULL)\n\n\n\n\n\n\n\n\n\n\nOnly 2 of the 20 assignments give a difference of \\(-3.33\\) or lower: the one we observed, and the one with the three smallest values. The one-sided p-value is \\(2/20 = 0.10\\). For a two-sided test we also count the differences of 3.33 or higher, and the p-value is \\(4/20 = 0.20\\).\n\n\nWe calculated this p-value by counting. We did not use a \\(t\\) table, a variance or a model for the days."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#the-permutation-test",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#the-permutation-test",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "The permutation test",
+    "text": "The permutation test\n\n\n\n\n\n\nDefinition: permutation test (Devore 10.6)\n\n\n\nChoose a statistic \\(T\\) that compares the groups, for example the difference in means.\nCalculate \\(T\\) for the observed data.\nCalculate \\(T\\) for every way of assigning the group labels to the observed values.\nThe p-value is the proportion of these values that are at least as extreme as the observed \\(T\\).\n\n\n\n\n\nWhat we assume under \\(H_0\\). The group labels have no relationship with the outcomes. Any other assignment of the labels to the same values would have been equally likely.\n\n\n\n\n\n\n\n\nDefinition: exchangeable observations\n\n\nObservations are exchangeable if their joint distribution does not change when we put them in a different order. For example, iid observations are exchangeable.\n\n\n\n\n\nThe permutation test needs exchangeable observations when \\(H_0\\) is true."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#why-the-test-has-the-correct-size",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#why-the-test-has-the-correct-size",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Why the test has the correct size",
+    "text": "Why the test has the correct size\nLet there be \\(K\\) possible assignments, and look only at the set of observed values, without the labels.\n\nStep 1. If \\(H_0\\) is true, each of the \\(K\\) assignments has the same probability, \\(1/K\\).\n\n\nStep 2. We calculate \\(T\\) for each assignment and sort the \\(K\\) values. The observed \\(T\\) is equally likely to be in each position of this list.\n\n\nStep 3. The p-value is at most \\(\\alpha\\) only if the observed \\(T\\) is among the most extreme \\(\\alpha K\\) values. There are at most \\(\\alpha K\\) such positions, so \\[P(\\text{p-value} \\le \\alpha) \\le \\frac{\\alpha K}{K} = \\alpha\\]\n\n\nThis is true for every set of observed values, so it is also true overall. We did not use a Normal distribution, equal variances or a large sample. A test with this property is called exact.\n\n\nIn Module 26 the p-value was uniform on (0, 1) when \\(H_0\\) was true. Here it can take only the values \\(1/K, 2/K, \\dots, 1\\), and it is uniform on these values if there are no ties."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#two-reasons-why-the-labels-can-be-exchanged",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#two-reasons-why-the-labels-can-be-exchanged",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Two reasons why the labels can be exchanged",
+    "text": "Two reasons why the labels can be exchanged\n1. Random assignment. In a randomized trial, we assigned the labels ourselves with known probabilities. If the treatment has no effect on any patient, every assignment was equally likely. We don’t need to assume that the patients are a random sample from a population.\n\n2. Random samples from the same distribution. In an observational study we did not assign the labels. We have to assume that both samples come from the same distribution when \\(H_0\\) is true.\n\n\n\n\n\n\n\n\nA permutation test does not correct for confounding\n\n\nSuppose that we compare patients who chose physical therapy with patients who did not, and the first group is younger. The permutation test can give a small p-value although the therapy has no effect. The test only tells us that the groups differ."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#how-small-can-the-p-value-be",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#how-small-can-the-p-value-be",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "How small can the p-value be?",
+    "text": "How small can the p-value be?\nWith \\(K\\) assignments the smallest one-sided p-value is \\(1/K\\).\n\ntibble(per_group = c(3, 4, 5, 8, 12)) |&gt;\n  mutate(assignments = choose(2 * per_group, per_group),\n         smallest_p = 1 / assignments) |&gt;\n  knitr::kable(digits = c(0, 0, 7), format.args = list(big.mark = \",\", scientific = FALSE))\n\n\n\n\nper_group\nassignments\nsmallest_p\n\n\n\n\n3\n20\n0.0500000\n\n\n4\n70\n0.0142857\n\n\n5\n252\n0.0039683\n\n\n8\n12,870\n0.0000777\n\n\n12\n2,704,156\n0.0000004\n\n\n\n\n\n\nWith three patients in each group, even the most extreme result has a one-sided p-value of 0.05 and a two-sided p-value of 0.10. A trial of this size can’t reach \\(p \\le 0.05\\) in a two-sided test, no matter how large the effect is. We should know this before the trial begins.\n\n\nWith 12 patients in each group there are 2.7 million assignments. We could calculate all of them, but usually we take a random sample of the assignments."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#random-permutations-in-r",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#random-permutations-in-r",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Random permutations in R",
+    "text": "Random permutations in R\n24 patients are randomly assigned to usual care or to early walking after surgery. The outcome is the length of stay in days.\n\nusual &lt;- c(3, 4, 4, 5, 6, 6, 7, 8, 9, 12, 15, 23)\nearly &lt;- c(2, 3, 3, 3, 4, 4, 5, 5, 6, 7, 8, 11)\nobserved &lt;- mean(usual) - mean(early)\nobserved\n\n[1] 3.416667\n\n\n\n\nset.seed(551)\nstay &lt;- c(usual, early)\npermutations &lt;- tibble(permutation = 1:9999) |&gt;\n  mutate(shuffled = map(permutation, \\(i) sample(stay)),\n         difference = map_dbl(shuffled, \\(s) mean(s[1:12]) - mean(s[13:24])))\n\nsample(stay) puts the 24 values in a random order without replacement. The first 12 become the “usual care” group.\n\n\n\nextreme &lt;- sum(abs(permutations$difference) &gt;= abs(observed))\n(extreme + 1) / (9999 + 1)\n\n[1] 0.0763\n\n\n\n\nWe add 1 to the numerator and to the denominator because the observed assignment is also one of the possible assignments (Chihara & Hesterberg 3.3). With this correction the p-value is never 0, and the test keeps its size."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#the-permutation-distribution",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#the-permutation-distribution",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "The permutation distribution",
+    "text": "The permutation distribution\n\n\nCode\npermutations |&gt;\n  mutate(extreme = abs(difference) &gt;= abs(observed)) |&gt;\n  ggplot(aes(x = difference, fill = extreme)) +\n  geom_histogram(binwidth = 0.25, color = \"white\") +\n  geom_vline(xintercept = c(-observed, observed), linetype = \"dashed\", linewidth = 1) +\n  scale_fill_manual(values = c(\"steelblue\", \"#D0101A\"), guide = \"none\") +\n  labs(x = \"Difference in mean length of stay after shuffling (days)\", y = \"Permutations\")\n\n\n\n\n\n\n\n\n\nThe histogram is centered at 0, because shuffling removes any relationship between the group and the length of stay. The observed difference is 3.42 days (dashed lines at plus and minus this value).\n\nThe Welch \\(t\\) test gives a p-value of 0.079, which is similar. The permutation test does not depend on a Normal approximation, so we don’t have to discuss whether 12 patients are enough for these skewed data."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#we-can-choose-the-statistic",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#we-can-choose-the-statistic",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "We can choose the statistic",
+    "text": "We can choose the statistic\nThe argument for the correct size does not depend on \\(T\\). We can use a median, a ratio of variances or any other statistic that we can calculate.\n\nobserved_median &lt;- median(usual) - median(early)\npermutations &lt;- permutations |&gt;\n  mutate(median_difference = map_dbl(shuffled, \\(s) median(s[1:12]) - median(s[13:24])))\n\nextreme &lt;- sum(abs(permutations$median_difference) &gt;= abs(observed_median))\nc(difference = observed_median, p_value = (extreme + 1) / (9999 + 1))\n\ndifference    p_value \n     2.000      0.263 \n\n\n\nThe choice of the statistic does affect the power. The difference in means is a good choice for Normal data with a shift in the mean. With outliers, a median or a rank statistic often has more power (Module 33).\n\n\nWe have to choose the statistic before we see the results. If we try several and report the smallest p-value, the size is no longer 0.05."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#which-null-hypothesis-do-we-test",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#which-null-hypothesis-do-we-test",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Which null hypothesis do we test?",
+    "text": "Which null hypothesis do we test?\nThe permutation test has \\(H_0\\): the two distributions are identical. This is a stronger statement than \\(\\mu_1 = \\mu_2\\).\n\n\nCode: size of three tests when the means are equal but the SDs are not\nset.seed(551)\nmean_difference &lt;- \\(x) mean(x[1:45]) - mean(x[46:60])\nwelch_t &lt;- \\(x) mean_difference(x) / sqrt(var(x[1:45]) / 45 + var(x[46:60]) / 15)\npermutation_p &lt;- function(x, statistic) {\n  shuffled &lt;- map_dbl(1:399, \\(i) statistic(sample(x)))\n  (sum(abs(shuffled) &gt;= abs(statistic(x))) + 1) / 400\n}\nstudies &lt;- tibble(study = 1:1500) |&gt;\n  mutate(x = map(study, \\(i) c(rnorm(45, sd = 10), rnorm(15, sd = 25))),\n         permute_means = map_dbl(x, \\(x) permutation_p(x, mean_difference)),\n         permute_welch_t = map_dbl(x, \\(x) permutation_p(x, welch_t)),\n         welch_test = map_dbl(x, \\(x) t.test(x[1:45], x[46:60])$p.value))\nstudies |&gt;\n  summarise(permute_means = mean(permute_means &lt;= 0.05),\n            permute_welch_t = mean(permute_welch_t &lt;= 0.05),\n            welch_test = mean(welch_test &lt;= 0.05)) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\n\npermute_means\npermute_welch_t\nwelch_test\n\n\n\n\n0.195\n0.074\n0.065\n\n\n\n\n\nThese are studies with equal means, 45 patients with an SD of 10, and 15 patients with an SD of 25.\n\nThe permutation test of the difference in means rejects in almost 20% of the studies. The distributions are not identical, so this is not an error of the test. It is a problem only if we interpret the result as a difference in the means. The cause is the same as for the pooled \\(t\\) test in Module 31.\n\n\nIf we want to compare means and the variances may differ, we can permute the Welch \\(t\\) statistic instead. Its size is much closer to 0.05."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#the-bootstrap-test",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#the-bootstrap-test",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "The bootstrap test",
+    "text": "The bootstrap test\nSometimes we want to test \\(H_0: \\mu_1 = \\mu_2\\) and allow the distributions to differ in other ways. The bootstrap can do this, but we have to resample from data in which \\(H_0\\) is true.\n\n\nShift each group so that both have the same mean, for example the overall mean \\(\\bar{z}\\): \\[x_i^{\\text{shifted}} = x_i - \\bar{x} + \\bar{z} \\qquad\\qquad y_i^{\\text{shifted}} = y_i - \\bar{y} + \\bar{z}\\]\n\n\n\n\nDraw a resample with replacement from each shifted group separately, and calculate the difference in means.\nRepeat many times. The p-value is the proportion of these differences that are at least as extreme as the observed one.\n\n\n\nEach group keeps its own variance and shape. Only the means are changed. Devore 9.6 uses the same idea for one sample."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#why-we-have-to-shift-the-data",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#why-we-have-to-shift-the-data",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Why we have to shift the data",
+    "text": "Why we have to shift the data\n\n\nCode\nset.seed(551)\noverall &lt;- mean(stay)\ntibble(resample = 1:9999) |&gt;\n  mutate(`Original groups` = map_dbl(resample, \\(i) mean(sample(usual, replace = TRUE)) - mean(sample(early, replace = TRUE))),\n         `Shifted groups` = map_dbl(resample, \\(i) mean(sample(usual - mean(usual) + overall, replace = TRUE)) -\n                                      mean(sample(early - mean(early) + overall, replace = TRUE)))) |&gt;\n  pivot_longer(-resample, names_to = \"data\", values_to = \"difference\") |&gt;\n  ggplot(aes(x = difference)) +\n  geom_histogram(binwidth = 0.25, fill = \"steelblue\", color = \"white\") +\n  geom_vline(xintercept = observed, color = \"#D0101A\", linewidth = 1.4) +\n  facet_wrap(~ data) +\n  labs(x = \"Difference in resampled means (days); red line: observed difference\", y = \"Resamples\")\n\n\n\n\n\n\n\n\n\nIf we resample from the original groups, the distribution is centered at the observed difference. We use it for a confidence interval (Module 24). About half of the values are larger than the observed one, for any data set, so it can’t give a p-value.\n\nAfter the shift, the distribution is centered at 0 and describes what we expect when \\(\\mu_1 = \\mu_2\\)."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#the-bootstrap-test-for-the-length-of-stay",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#the-bootstrap-test-for-the-length-of-stay",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "The bootstrap test for the length of stay",
+    "text": "The bootstrap test for the length of stay\n\nset.seed(551)\nusual_shifted &lt;- usual - mean(usual) + mean(stay)\nearly_shifted &lt;- early - mean(early) + mean(stay)\n\nboot &lt;- tibble(resample = 1:9999) |&gt;\n  mutate(usual_mean = map_dbl(resample, \\(i) mean(sample(usual_shifted, replace = TRUE))),\n         early_mean = map_dbl(resample, \\(i) mean(sample(early_shifted, replace = TRUE))),\n         difference = usual_mean - early_mean)\n\n(sum(abs(boot$difference) &gt;= abs(observed)) + 1) / (9999 + 1)\n\n[1] 0.0543\n\n\n\n\n\n\n\n\n\n\n\n\nPermutation test\nBootstrap test\n\n\n\n\n\\(H_0\\)\nthe distributions are identical\n\\(\\mu_1 = \\mu_2\\)\n\n\nResampling\nwithout replacement, all values together\nwith replacement, in each shifted group\n\n\nSize\nexact\napproximate, needs moderate samples\n\n\nConfidence interval\nnot directly\nfrom the unshifted resamples\n\n\n\n\n\nThe bootstrap p-value is smaller here. With 12 patients in each group the bootstrap underestimates the standard error a little (Module 23), so we should trust the permutation test more for this randomized trial."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#activity-what-can-we-shuffle",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#activity-what-can-we-shuffle",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Activity: what can we shuffle?",
+    "text": "Activity: what can we shuffle?\n\nEach group has a randomized study. The permutation has to repeat the way in which the treatment was assigned.\n\nGroup A: pain after surgery. 16 patients are randomly assigned to a nerve block or to usual care. There is an outlier, so we compare the medians.\nGroup B: reminders in clinics. 8 clinics are randomly assigned to send reminders or not, and 5 patients in each clinic have their blood pressure measured.\nGroup C: a crossover study. 10 patients take both drugs in random order, and we have two pain scores for each patient.\n\n\nWhat was randomly assigned: patients, clinics, or something else? How many assignments were possible?\nWhich values can we exchange if the treatment has no effect? Describe one permutation.\nComplete the code and find the p-value. Groups B and C: also shuffle all the values as if the patients were independent. What changes?\n\n17 minutes: 11 to work, 6 to report."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#references",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#references",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 9.6 and 10.6.\nChihara LM, Hesterberg TC. Mathematical Statistics with Resampling and R. Wiley. Section 3.3 (permutation tests; optional)."
+  },
+  {
+    "objectID": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#exit-ticket",
+    "href": "lessons/32_Permutation_Bootstrap/32_Permutation_Bootstrap.html#exit-ticket",
+    "title": "Module 32: Permutation and Bootstrap Tests",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/Fgn2nHwebA\nDue 7 days after class"
+  },
+  {
+    "objectID": "homework/HW_08.html",
+    "href": "homework/HW_08.html",
+    "title": "Homework 8",
+    "section": "",
+    "text": "Due 03/11 at 11pm"
+  },
+  {
+    "objectID": "homework/HW_08.html#directions",
+    "href": "homework/HW_08.html#directions",
+    "title": "Homework 8",
+    "section": "Directions",
+    "text": "Directions\nPlease turn in this homework on Brightspace: HW 8 submission. Submit a pdf, or an html file rendered from a qmd. Please include the source qmd too. You can type your work or submit photos of handwritten work in a single file.\nShow your work. Homework is graded on completion, so a clear attempt with a wrong answer still counts.\nThis homework covers Modules 29-32: the Wald, score and likelihood ratio tests, tests and confidence intervals, two-sample and paired inference, and permutation and bootstrap tests. For simulations, use set.seed(551). Load the tidyverse with library(tidyverse).\nThe qmd for this page is on GitHub."
+  },
+  {
+    "objectID": "homework/HW_08.html#questions",
+    "href": "homework/HW_08.html#questions",
+    "title": "Homework 8",
+    "section": "Questions",
+    "text": "Questions\n\nProblem 1: Time to relapse (Module 29)\nThe time to relapse (in weeks) of patients after treatment for alcohol use disorder is modeled as Exponential with rate \\(\\lambda\\), so \\(E(X) = 1/\\lambda\\) and the information in one observation is \\(I(\\lambda) = 1/\\lambda^2\\). With the standard program the mean is 15 weeks. A new program has these results for \\(n = 10\\) patients:\n\nrelapse &lt;- c(2, 31, 9, 54, 16, 3, 72, 24, 11, 38)\n\nPart a. Derive the Wald, score and likelihood ratio statistics for \\(H_0: \\lambda = \\lambda_0\\). Write each one as a function of \\(n\\) and \\(r = \\lambda_0\\bar{x}\\). Show that the Wald and the score statistics are equal in this model.\nPart b. Now use the mean \\(\\mu = 1/\\lambda\\) as the parameter, with \\(\\hat\\mu = \\bar{x}\\) and \\(I(\\mu) = 1/\\mu^2\\). Derive the Wald statistic for \\(H_0: \\mu = \\mu_0\\). For the relapse data and a mean of 15 weeks, calculate the two Wald statistics (for \\(\\lambda\\) and for \\(\\mu\\)) and the likelihood ratio statistic, with their p-values. What do you conclude about reporting only a Wald test?\nPart c. Before you simulate, write down which of the three tests from part b you expect to have a size furthest from 0.05 with 10 patients. Then complete the code and compare the result with your prediction. What changes with 100 patients?\n\nset.seed(551)\n# replace each NA with your formula from parts a and b\nexpand_grid(patients = c(10, 100), study = 1:5000) |&gt;\n  mutate(xbar = map_dbl(patients, \\(k) mean(rexp(k, rate = 1 / 15))),\n         r = xbar / 15,\n         wald_rate = NA,\n         wald_mean = NA,\n         lrt = NA) |&gt;\n  group_by(patients) |&gt;\n  summarise(wald_rate = mean(wald_rate &gt;= 3.84),\n            wald_mean = mean(wald_mean &gt;= 3.84),\n            lrt = mean(lrt &gt;= 3.84))\n\n\n\nProblem 2: Drug concentration (Module 30)\nThe blood concentration of a drug (mg/L) is measured in 12 patients who take the standard dose. We assume that the values are Normal. The mean concentration should be between 2 and 4 mg/L.\n\nconcentration &lt;- c(1.9, 2.8, 3.3, 2.1, 4.9, 3.0, 4.2, 2.5, 1.7, 3.6, 4.4, 2.9)\n\nPart a. Calculate a 95% \\(t\\) interval for the mean \\(\\mu\\). Without any further calculation, decide which of the hypotheses \\(H_0: \\mu = 2\\), \\(H_0: \\mu = 2.5\\), \\(H_0: \\mu = 3.5\\) and \\(H_0: \\mu = 4\\) a two-sided \\(t\\) test rejects at level 0.05. Explain your reasoning.\nPart b. The pharmacist tests \\(H_0: \\mu \\le 2.5\\) against \\(H_a: \\mu &gt; 2.5\\) at level 0.05. Carry out this test. Your interval in part a contains 2.5. Explain why this is not a contradiction, and calculate the confidence bound that matches the test.\nPart c. Plot the p-value function for the two-sided \\(t\\) test. Read the 95% and the 80% interval from your graph, and check them with t.test(). Then write two or three sentences for the clinical team. Can they conclude that the mean concentration is in the desired range? Can they conclude this for each patient?\n\n# replace NA with the two-sided p-value of the t test for each null value\ntibble(mu_0 = seq(1.5, 5, by = 0.01)) |&gt;\n  mutate(p_value = NA) |&gt;\n  ggplot(aes(x = mu_0, y = p_value)) +\n  geom_line()\n\n\n\nProblem 3: Insulin resistance (Module 31)\nHOMA-IR is a measure of insulin resistance, and lower values are better. Ten adults with prediabetes have it measured before and after a 12-week diet program. The values are in the same order in both rows.\n\nbefore &lt;- c(4.1, 5.6, 3.7, 6.9, 3.5, 5.2, 6.1, 7.4, 4.0, 4.6)\nafter  &lt;- c(3.4, 5.1, 3.9, 5.8, 2.9, 4.9, 4.8, 6.6, 3.8, 3.7)\n\nPart a. Calculate the two sample standard deviations, the correlation, and the standard deviation of the differences. Show with your numbers that \\(s_D^2 = s_1^2 + s_2^2 - 2rs_1s_2\\).\nPart b. Find a 95% confidence interval for the mean change with the correct analysis. Then calculate the Welch interval, as if the two rows came from different people. Compare the two standard errors, and use part a to explain the difference. Why is the Welch analysis not valid for these data?\nPart c. A colleague suggests a study with two independent groups instead: one group is measured before the program, and a different group after it. How many people would you need in each group to obtain the same standard error as the paired study? Use your sample variances. Then name one important question that neither of these two designs can answer, and suggest a design that can.\n\n\nProblem 4: Platelets in patients with sepsis (Module 32)\nA hospital records the platelet count (\\(10^9\\)/L) at admission for 8 patients with septic shock and 10 patients with sepsis but no shock. Platelet counts are often skewed.\n\nshock    &lt;- c(48, 62, 75, 81, 94, 118, 126, 240)\nno_shock &lt;- c(88, 109, 131, 152, 160, 187, 215, 236, 298, 342)\n\nPart a. State the null hypothesis of a permutation test for these data. The patients were not randomly assigned to have septic shock. What do we have to assume so that we can exchange the labels? How many different ways are there to choose 8 of the 18 patients?\nPart b. Use the difference in means and 5,000 random permutations to calculate a two-sided p-value.\n\nset.seed(551)\nplatelets &lt;- c(shock, no_shock)\nobserved &lt;- mean(shock) - mean(no_shock)\n\n# replace each NA\npermutations &lt;- tibble(permutation = 1:5000) |&gt;\n  mutate(shuffled = map(permutation, \\(i) NA),\n         difference = map_dbl(shuffled, \\(s) NA))\n\nPart c. Carry out a bootstrap test of \\(H_0: \\mu_1 = \\mu_2\\) with 5,000 resamples. Explain why you have to shift the data first. Compare the null hypotheses and the p-values of the two tests, and write a short conclusion for the hospital. Can we say that septic shock causes low platelet counts?"
   }
 ]
