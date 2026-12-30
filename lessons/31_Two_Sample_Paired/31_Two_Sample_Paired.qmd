@@ -124,6 +124,7 @@ Suppose that we can enroll 100 patients and $\sigma_1 = \sigma_2 = \sigma$. The 
 
 ```{r}
 #| label: plot-allocation
+#| fig-alt: "Standard error of a difference in means for 100 patients, relative to equal groups, plotted against the size of group 1. The curve is lowest at 50:50 and flat near it. It is about 1.06 at 67:33, 1.25 at 80:20 and 1.67 at 90:10."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.4
@@ -302,6 +303,7 @@ $$\text{Var}(\bar{D}) = \frac{\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2}{n
 
 ```{r}
 #| label: plot-pairing
+#| fig-alt: "Variance of the mean difference in a paired design, relative to two independent groups, plotted against the correlation within a pair. It is a decreasing straight line: 1.5 at a correlation of -0.5, 1 at 0, 0.5 at 0.5 and 0.1 at 0.9."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.9

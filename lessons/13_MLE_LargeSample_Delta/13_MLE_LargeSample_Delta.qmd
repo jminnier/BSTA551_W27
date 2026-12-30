@@ -174,6 +174,7 @@ exp_sims <- map(c(5, 20, 100), \(m) sim_mle(\(k) rexp(k, rate = lambda), \(x) 1 
 
 ```{r}
 #| label: plot-exp-normal
+#| fig-alt: "Histograms of the estimated rate for samples of 5, 20 and 100, each with the Normal curve from the theorem in red. With 5 observations the histogram is right-skewed and does not follow the curve well. With 20 the agreement is better, and with 100 it is close."
 #| code-fold: true
 #| fig-width: 13
 #| fig-height: 4.3
@@ -255,6 +256,7 @@ $\frac{d}{d\theta}\, f(g(\theta)) = f'(g(\theta))\, g'(\theta)$, e.g. $\frac{d}{
 
 ```{r}
 #| label: plot-tangent
+#| fig-alt: "Curve of the 12-month survival estimate as a function of the estimated rate, with a dashed tangent line at the true rate. The curve and the line are close together near the true rate and separate farther away. Ticks along both axes show 300 simulated estimates of the rate and the survival estimates they give."
 #| code-fold: true
 #| fig-width: 13
 #| fig-height: 6

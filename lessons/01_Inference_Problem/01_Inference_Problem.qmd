@@ -232,6 +232,7 @@ Days between ambulance calls to a small town, modeled as Exponential$(\lambda)$.
 
 ```{r}
 #| label: plot-exp-family
+#| fig-alt: "Exponential densities with rates 0.2, 0.7 and 2.5 per day. The curve for 2.5 starts highest and is near zero after 2 days, and the curve for 0.2 is low and almost flat out to 8 days. Red ticks on the axis mark the 8 observed gaps, from about 0.2 to 3.6 days, with six of them below 2 days."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 4.2
@@ -260,6 +261,7 @@ A hospital's length of stay has mean 5 days and standard deviation 5 days. The h
 
 ```{r}
 #| label: plot-two-models
+#| fig-alt: "Two densities for length of stay, both with mean 5 and SD 5 days. The Normal curve is symmetric around 5 and extends below zero. The Exponential curve starts at its highest point at zero and decreases, with a longer right tail. A dashed line marks 14 days. Beyond about 15 days the Exponential curve is above the Normal curve."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 3.3
@@ -288,6 +290,7 @@ The two models have the same mean and SD, but the Exponential predicts about 70%
 
 ```{r}
 #| label: plot-location-scale
+#| fig-alt: "Four panels. Top left: three Normal curves with the same shape, centered at 0, 3 and 6. Top right: three Normal curves centered at 0 that become lower and wider as the scale increases. Bottom left: three Exponential curves with the same shape, starting at 0, 3 and 6. Bottom right: three Exponential curves that start at 0 and become lower and more spread out as the scale increases."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 5.6
@@ -374,6 +377,8 @@ Homework 1 (due `r library(here); source(here('class_dates.R')); format(hw1, '%a
 -   Problem 1: for two studies, identify the population, the parameter and a plausible family, and discuss whether the iid assumption is reasonable.
 
 Homework 0 is due first, on `r format(hw0, '%a %b %d')`.
+
+Optional practice: the location-scale problem at the end of Homework 1.
 
 ## References
 

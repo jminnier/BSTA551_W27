@@ -108,6 +108,7 @@ With two parameters the log-likelihood is a surface. The contour lines join valu
 
 ```{r}
 #| label: plot-normal-surface
+#| fig-alt: "Contour plot of a Normal log-likelihood, with the mean on the horizontal axis and the standard deviation on the vertical axis. The contours are ovals around a maximum at a mean of about 107 and a standard deviation of about 13.5. Dashed lines through the maximum show the two directions."
 #| code-fold: true
 #| fig-width: 12
 #| fig-height: 5
@@ -216,6 +217,7 @@ Months from discharge to readmission for 20 heart failure patients, modeled as E
 
 ```{r}
 #| label: plot-invariance
+#| fig-alt: "The same log-likelihood drawn against the rate and against the mean. Both curves have the same maximum height. It is at a rate of 0.072 per month on the left and at a mean of 13.9 months on the right. Green points at a rate of 0.05 and a mean of 20 also have the same height."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 4.6
@@ -347,6 +349,7 @@ So the largest likelihood is at the smallest value of $\theta$ that is possible 
 
 ```{r}
 #| label: plot-uniform-lik
+#| fig-alt: "Likelihood of the upper limit of a Uniform distribution. It is zero for values below the largest observation, 4.2. At 4.2 it jumps to its maximum, and then it decreases. Ticks on the axis mark the five observations."
 #| code-fold: true
 #| fig-width: 12
 #| fig-height: 4.6

@@ -322,7 +322,7 @@ Jessica Minnier
 </details>
 
 </div>
-<img data-src="19_Coverage_Pivots_files/figure-revealjs/plot-intervals-1.png" style="width:100.0%" class="r-stretch"><div class="cell">
+<img data-src="19_Coverage_Pivots_files/figure-revealjs/plot-intervals-1.png" style="width:100.0%" alt="100 simulated 95% confidence intervals, one for each trial of 25 patients, with a horizontal line at the true mean reduction of 8 mmHg. Most intervals cross the line. Six do not, and they are in red." class="r-stretch"><div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>trials <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">trials =</span> <span class="fu">n</span>(), <span class="at">coverage =</span> <span class="fu">mean</span>(covers))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 2
@@ -538,7 +538,7 @@ Jessica Minnier
 </details>
 
 </div>
-<img data-src="19_Coverage_Pivots_files/figure-revealjs/plot-pivot-1.png" style="width:100.0%" class="r-stretch"><p>On the left, the distribution of the total waiting time for eight patients changes with <span class="math inline">\(\lambda\)</span>. On the right, the three curves of <span class="math inline">\(2\lambda\sum X_i\)</span> are the same, apart from simulation error. This is the <span class="math inline">\(\chi^2_{16}\)</span> distribution, which has mean 16.</p>
+<img data-src="19_Coverage_Pivots_files/figure-revealjs/plot-pivot-1.png" style="width:100.0%" alt="Two panels of densities for rates of 0.02, 0.05 and 0.2. On the left, the total time has a very different distribution for each rate. On the right, after multiplying the total by twice the rate, the three densities are the same." class="r-stretch"><p>On the left, the distribution of the total waiting time for eight patients changes with <span class="math inline">\(\lambda\)</span>. On the right, the three curves of <span class="math inline">\(2\lambda\sum X_i\)</span> are the same, apart from simulation error. This is the <span class="math inline">\(\chi^2_{16}\)</span> distribution, which has mean 16.</p>
 </section>
 <section id="solving-for-lambda" class="slide level2">
 <h2>Solving for <span class="math inline">\(\lambda\)</span></h2>

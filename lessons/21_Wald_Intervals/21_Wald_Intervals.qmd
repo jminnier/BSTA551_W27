@@ -249,6 +249,7 @@ Both limits are positive. The estimate is multiplied and divided by the same num
 
 ```{r}
 #| label: plot-quadratic
+#| fig-alt: "Two panels, each with a log-likelihood and the Normal approximation to it. For the rate, the log-likelihood is not symmetric and the approximation is poor away from the maximum. For the log of the rate, the two curves are closer to each other."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.6

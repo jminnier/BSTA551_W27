@@ -102,3 +102,15 @@ pilots |>
 ```
 
 **Part c.** Compare the results with your prediction. If the variance estimate will be used to choose the sample size of the next trial, which estimator would you rather use? Explain in two or three sentences.
+
+### Optional practice: a location-scale family (Module 01)
+
+This problem is extra practice. You do not need to turn it in.
+
+The time until a lab result is available, in hours, is modeled as Uniform between $a$ and $b$.
+
+**Part a.** Write the model as $X = \theta_1 + \theta_2 Z$, where $Z$ is Uniform between 0 and 1. What are $\theta_1$ and $\theta_2$ in terms of $a$ and $b$? Show that the cdf of $X$ depends on $x$ only through $(x - \theta_1)/\theta_2$.
+
+**Part b.** Use $E(Z) = 1/2$ and $\text{Var}(Z) = 1/12$ to find the mean and the standard deviation of $X$. Is the location parameter equal to the mean?
+
+**Part c.** The lab decides to report the time in minutes, $Y = 60X$. Show that $Y$ belongs to the same family, and find its location and scale parameters.

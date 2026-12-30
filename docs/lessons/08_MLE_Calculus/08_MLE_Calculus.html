@@ -305,7 +305,7 @@ Jessica Minnier
 </details>
 
 </div>
-<img data-src="08_MLE_Calculus_files/figure-revealjs/plot-likelihood-pair-1.png" style="width:100.0%" class="r-stretch"><p>At the peak the tangent line is flat, so the score is zero. To the left of the peak the score is positive, and to the right it is negative.</p>
+<img data-src="08_MLE_Calculus_files/figure-revealjs/plot-likelihood-pair-1.png" style="width:100.0%" alt="The likelihood and the log-likelihood of p for 14 of 20 patients, side by side. The curves have different shapes and scales, and both have their maximum at 0.70." class="r-stretch"><p>At the peak the tangent line is flat, so the score is zero. To the left of the peak the score is positive, and to the right it is negative.</p>
 </section>
 <section id="how-to-find-an-mle" class="slide level2 scrollable">
 <h2>How to find an MLE</h2>
@@ -435,7 +435,7 @@ Jessica Minnier
 </details>
 
 </div>
-<img data-src="08_MLE_Calculus_files/figure-revealjs/plot-sharpness-1.png" style="width:100.0%" class="r-stretch"><p>Both studies give <span class="math inline">\(\hat{p} = 0.70\)</span>. With 200 patients, values such as <span class="math inline">\(p = 0.5\)</span> fit much worse than 0.70 does.</p>
+<img data-src="08_MLE_Calculus_files/figure-revealjs/plot-sharpness-1.png" style="width:100.0%" alt="Two log-likelihoods, both with a maximum at p equal to 0.7. The curve for 140 of 200 patients bends down much more sharply on both sides than the curve for 14 of 20 patients." class="r-stretch"><p>Both studies give <span class="math inline">\(\hat{p} = 0.70\)</span>. With 200 patients, values such as <span class="math inline">\(p = 0.5\)</span> fit much worse than 0.70 does.</p>
 <p>The second derivative at the peak measures this: <span class="math inline">\(\ell''(\hat{p}) = -\dfrac{n}{\hat{p}(1-\hat{p})}\)</span> is about <span class="math inline">\(-95\)</span> for <span class="math inline">\(n = 20\)</span> and <span class="math inline">\(-952\)</span> for <span class="math inline">\(n = 200\)</span>. In Module 11 this curvature becomes the <strong>Fisher information</strong>, which gives us standard errors.</p>
 </section>
 <section id="activity-derive-an-mle-and-check-it" class="slide level2 activity" data-background-color="#E4D422">
@@ -558,7 +558,7 @@ Optional derivation
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="08_MLE_Calculus_files/figure-revealjs/plot-exp-bias-1.png" style="width:100.0%"></p>
+<p><img data-src="08_MLE_Calculus_files/figure-revealjs/plot-exp-bias-1.png" style="width:100.0%" alt="Histograms of the estimated rate for samples of 5, 20 and 100, with the true rate of 0.04 marked. With 5 observations the histogram is wide and right-skewed, with many estimates that are much too large. With 100 it is narrow and centered close to 0.04."></p>
 </figure>
 </div>
 </div>

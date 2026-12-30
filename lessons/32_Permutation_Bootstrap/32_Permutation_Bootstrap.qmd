@@ -101,6 +101,7 @@ There are $\binom{6}{3} = 20$ ways to choose three patients for the new program,
 
 ```{r}
 #| label: plot-all-assignments
+#| fig-alt: "Dot plot of the difference in means for all 20 possible assignments, symmetric around 0. The two differences of -3.33 or lower are in red."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4
@@ -255,6 +256,7 @@ We add 1 to the numerator and to the denominator because the observed assignment
 
 ```{r}
 #| label: plot-permutation
+#| fig-alt: "Histogram of the difference in mean length of stay after shuffling the groups, centered at 0. Dashed lines mark plus and minus the observed difference of about 3.4 days, and the small areas beyond them are in red."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.6
@@ -355,6 +357,7 @@ Each group keeps its own variance and shape. Only the means are changed. Devore 
 
 ```{r}
 #| label: plot-shift
+#| fig-alt: "Two bootstrap histograms of the difference in means, with a red line at the observed difference of about 3.4 days. With the original groups the histogram is centered at the observed difference. After the groups are shifted to have the same mean, it is centered at 0, and the red line is in the right tail."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.4

@@ -137,6 +137,7 @@ Keeping the values of $\theta$ that a test does not reject is called **inverting
 
 ```{r}
 #| label: plot-invert
+#| fig-alt: "The ratio of the estimate minus p to its standard error, plotted against p, with a gray band from -1.96 to 1.96. The Wald ratio is a straight line that is inside the band from about -0.014 to 0.094. The score ratio is a curve that is inside the band from about 0.011 to 0.135."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 5.6
@@ -254,6 +255,7 @@ If the true risk is 4% and we enroll 50 patients, the Wald interval contains it 
 
 ```{r}
 #| label: plot-coverage
+#| fig-alt: "Coverage of 95% intervals for a proportion with 50 patients, plotted against the true proportion. The coverage of the Wald interval is mostly below 0.95 and drops below 0.7 near 0 and 1. The coverage of the score interval stays close to 0.95 for all proportions."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 5
@@ -343,6 +345,7 @@ $$E(X) = \mu, \qquad \text{Var}(X) = \mu + \frac{\mu^2}{k} \qquad\Rightarrow\qqu
 
 ```{r}
 #| label: plot-negbin
+#| fig-alt: "Bar charts of visits per year for three distributions with mean 2. The Poisson has variance 2. The negative binomial with k equal to 2 has variance 4 and a longer right tail. With k equal to 0.5 the variance is 10, almost half of the patients have no visits, and the tail is the longest."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.5

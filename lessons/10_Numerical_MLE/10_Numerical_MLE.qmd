@@ -174,6 +174,7 @@ We need all three checks. A code of 0 means only that the algorithm stopped norm
 
 ```{r}
 #| label: plot-path
+#| fig-alt: "Contour plot of a gamma log-likelihood with shape on the horizontal axis and rate on the vertical axis. The contours form a long, narrow ridge that slopes upward. A path of connected points starts at a shape of 8 and a rate of 4, moves to the ridge, and follows it to the maximum near a shape of 22 and a rate of 3.2."
 #| code-fold: true
 #| fig-width: 12.5
 #| fig-height: 5.4
@@ -266,6 +267,7 @@ The third start implies survival times of about 1 week, when the data are around
 
 ```{r}
 #| label: plot-gamma-fits
+#| fig-alt: "Histogram of recovery times with two fitted gamma curves, one by maximum likelihood and one by the method of moments. The two curves are almost the same."
 #| code-fold: true
 #| fig-width: 12
 #| fig-height: 4.4

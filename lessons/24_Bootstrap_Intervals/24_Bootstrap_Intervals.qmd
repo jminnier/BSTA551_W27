@@ -162,6 +162,7 @@ quantile(boot$boot_median, probs = c(0.025, 0.975))
 
 ```{r}
 #| label: plot-intervals
+#| fig-alt: "Bootstrap distributions of the mean, the trimmed mean and the median of CRP, with two 95% intervals below each one. In all three panels the percentile interval, in blue, is farther to the right than the standard error interval, in red. The difference is small for the mean and larger for the trimmed mean and the median."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 4.9
@@ -273,6 +274,7 @@ For the mean of skewed data, both the $t$ interval and the percentile interval h
 
 ```{r}
 #| label: plot-t-ratio
+#| fig-alt: "Histogram of the t ratio for the mean of skewed data, with the t density in red. The histogram is left-skewed. It extends far below the lower critical value of -2.05, and there is almost nothing above 2.05."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.3
@@ -383,6 +385,7 @@ Suppose that $X_1, \ldots, X_n$ are Uniform$(0, \theta)$, and we estimate $\thet
 
 ```{r}
 #| label: plot-maximum
+#| fig-alt: "Two histograms for the maximum of 50 observations, with the true value of 10 in red. The sampling distribution increases smoothly up to 10. The bootstrap distribution from one sample has only a few separate values, and more than half of the resamples are at the sample maximum of about 9.8, below the true value."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.5

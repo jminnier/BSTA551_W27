@@ -86,6 +86,7 @@ Four estimators of the same drop in blood pressure. The true value is 10 mmHg.
 
 ```{r}
 #| label: plot-accuracy-precision
+#| fig-alt: "Four sampling distributions in a two by two grid, with the true value at 10 mmHg. The columns have a small and a large spread. In the top row the distributions are centered at 10, and in the bottom row they are centered at 13, so they are biased by 3."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 5.6

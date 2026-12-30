@@ -132,6 +132,7 @@ The probability 0.95 is the **confidence level**, written $1 - \alpha$ in genera
 
 ```{r}
 #| label: plot-intervals
+#| fig-alt: "100 simulated 95% confidence intervals, one for each trial of 25 patients, with a horizontal line at the true mean reduction of 8 mmHg. Most intervals cross the line. Six do not, and they are in red."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 5
@@ -282,6 +283,7 @@ For a random sample from an Exponential distribution with rate $\lambda$, $\;2\l
 
 ```{r}
 #| label: plot-pivot
+#| fig-alt: "Two panels of densities for rates of 0.02, 0.05 and 0.2. On the left, the total time has a very different distribution for each rate. On the right, after multiplying the total by twice the rate, the three densities are the same."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 5

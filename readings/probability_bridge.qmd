@@ -70,6 +70,7 @@ $$\prod_{i=1}^n I(0 \le x_i \le \theta) = I\left(\max_i x_i \le \theta\right) \q
 
 ```{r}
 #| label: bridge-indicator
+#| fig-alt: "Likelihood of the upper limit of a Uniform distribution. It is zero below the largest observation, about 9.2, marked with a dashed line. There it jumps to its maximum, and then it decreases."
 #| fig-width: 6
 #| fig-height: 2.6
 x <- runif(5, 0, 10)

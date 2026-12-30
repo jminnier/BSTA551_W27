@@ -226,6 +226,7 @@ window.Quarto = {
   <li><a href="#problem-2-two-measurements-per-patient-module-02" id="toc-problem-2-two-measurements-per-patient-module-02" class="nav-link" data-scroll-target="#problem-2-two-measurements-per-patient-module-02">Problem 2: Two measurements per patient (Module 02)</a></li>
   <li><a href="#problem-3-unbiased-estimators-and-standard-errors-modules-03-04" id="toc-problem-3-unbiased-estimators-and-standard-errors-modules-03-04" class="nav-link" data-scroll-target="#problem-3-unbiased-estimators-and-standard-errors-modules-03-04">Problem 3: Unbiased estimators and standard errors (Modules 03-04)</a></li>
   <li><a href="#problem-4-two-estimators-of-a-variance-modules-03-04" id="toc-problem-4-two-estimators-of-a-variance-modules-03-04" class="nav-link" data-scroll-target="#problem-4-two-estimators-of-a-variance-modules-03-04">Problem 4: Two estimators of a variance (Modules 03-04)</a></li>
+  <li><a href="#optional-practice-a-location-scale-family-module-01" id="toc-optional-practice-a-location-scale-family-module-01" class="nav-link" data-scroll-target="#optional-practice-a-location-scale-family-module-01">Optional practice: a location-scale family (Module 01)</a></li>
   </ul></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="HW_01.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
@@ -331,6 +332,14 @@ window.Quarto = {
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># now do the same for s2_tilde</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Part c.</strong> Compare the results with your prediction. If the variance estimate will be used to choose the sample size of the next trial, which estimator would you rather use? Explain in two or three sentences.</p>
+</section>
+<section id="optional-practice-a-location-scale-family-module-01" class="level3">
+<h3 class="anchored" data-anchor-id="optional-practice-a-location-scale-family-module-01">Optional practice: a location-scale family (Module 01)</h3>
+<p>This problem is extra practice. You do not need to turn it in.</p>
+<p>The time until a lab result is available, in hours, is modeled as Uniform between <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>.</p>
+<p><strong>Part a.</strong> Write the model as <span class="math inline">\(X = \theta_1 + \theta_2 Z\)</span>, where <span class="math inline">\(Z\)</span> is Uniform between 0 and 1. What are <span class="math inline">\(\theta_1\)</span> and <span class="math inline">\(\theta_2\)</span> in terms of <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>? Show that the cdf of <span class="math inline">\(X\)</span> depends on <span class="math inline">\(x\)</span> only through <span class="math inline">\((x - \theta_1)/\theta_2\)</span>.</p>
+<p><strong>Part b.</strong> Use <span class="math inline">\(E(Z) = 1/2\)</span> and <span class="math inline">\(\text{Var}(Z) = 1/12\)</span> to find the mean and the standard deviation of <span class="math inline">\(X\)</span>. Is the location parameter equal to the mean?</p>
+<p><strong>Part c.</strong> The lab decides to report the time in minutes, <span class="math inline">\(Y = 60X\)</span>. Show that <span class="math inline">\(Y\)</span> belongs to the same family, and find its location and scale parameters.</p>
 
 
 </section>

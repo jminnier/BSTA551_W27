@@ -19,7 +19,7 @@ Names I go by: *Jessica, Dr. Minnier (pronounced "MIN-ee-ay" the François way, 
 :::
 
 ::: {.column width="30%"}
-![](images/minnier_headshot_full.jpeg){fig-align="right" width="256"}
+![](images/minnier_headshot_full.jpeg){fig-alt="Photo of Jessica Minnier" fig-align="right" width="256"}
 :::
 :::
 

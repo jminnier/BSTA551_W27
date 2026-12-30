@@ -157,6 +157,7 @@ For a proportion we need a distribution on (0, 1). The density of the Beta$(a, b
 
 ```{r}
 #| label: plot-beta
+#| fig-alt: "Three beta densities for a proportion. Beta(1, 1) is flat. Beta(2, 8) is wide, with its peak near 0.13. Beta(20, 80) is narrow, with its peak near 0.19."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.2
@@ -208,6 +209,7 @@ Suppose that the investigators choose Beta(2, 8): the mean is the standard respo
 
 ```{r}
 #| label: plot-posterior
+#| fig-alt: "Prior, likelihood and posterior for a response rate. The Beta(2, 8) prior has its peak near 0.13 and the likelihood for 7 of 20 responses has its peak at 0.35. The Beta(9, 21) posterior is between them, with its peak near 0.29, and is narrower than both."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.6

@@ -167,6 +167,7 @@ Averaging two customers leaves the mean unchanged and cuts the variance in half.
 ::: {.column width="50%"}
 ```{r}
 #| label: plot-flowers
+#| fig-alt: "Two bar charts of probability by cost. For one customer, the probabilities are 0.2 at 80 dollars, 0.3 at 100 and 0.5 at 120. For the average of two customers, they are 0.04 at 80, 0.12 at 90, 0.29 at 100, 0.30 at 110 and 0.25 at 120. A red line marks the mean, 106 dollars, in both charts."
 #| code-fold: true
 #| fig-width: 8
 #| fig-height: 5.6
@@ -258,6 +259,7 @@ Hospital length of stay, modeled as Exponential with mean 5 days. The population
 
 ```{r}
 #| label: sim-across-n
+#| fig-alt: "Histograms of the sample mean length of stay for samples of 2, 10 and 50 patients. All three are centered at 5 days. With 2 patients the histogram is wide and right-skewed. With 50 patients it is narrow and close to symmetric."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 2.7
@@ -310,6 +312,7 @@ BSTA 550 did not cover covariance, and you will also need it in BSTA 512 this te
 
 ```{r}
 #| label: plot-correlations
+#| fig-alt: "Four scatterplots of a first and second blood pressure reading, with correlations of -0.6, 0, 0.6 and 0.9. The points slope downward for -0.6, form a round cloud for 0, slope upward for 0.6, and lie close to an upward line for 0.9."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 4.6
@@ -390,6 +393,7 @@ If we use $\sigma^2/30$ we report too small a standard deviation, and our interv
 
 ```{r}
 #| label: sim-correlation
+#| fig-alt: "Variance of a sum and of a difference, plotted against the correlation. The variance of the sum increases in a straight line and the variance of the difference decreases in a straight line. The lines cross at a correlation of 0, at a variance of 288. The simulated points lie on the lines from the formula."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 5.2

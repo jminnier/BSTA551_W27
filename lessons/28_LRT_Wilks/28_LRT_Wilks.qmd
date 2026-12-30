@@ -132,6 +132,7 @@ We usually work with $-2\ln\Lambda = 2\left[\ell(\hat\theta) - \ell(\hat\theta_0
 
 ```{r}
 #| label: plot-loglik
+#| fig-alt: "Log-likelihood of a rate, with a point at the maximum, near 0.021, and a point at the null value, near 0.033. A vertical red segment marks the difference between the two heights, about 2.4."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.5
@@ -266,6 +267,7 @@ For Exponential data with $H_0$ true, we simulate 10,000 values of $-2\ln\Lambda
 
 ```{r}
 #| label: plot-qq
+#| fig-alt: "Three Q-Q plots of the likelihood ratio statistic against the chi-squared distribution with 1 degree of freedom, for samples of 3, 10 and 50. The points are close to the line in all three. The percentages above 3.84 are 5.1, 5.0 and 5.3."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.2

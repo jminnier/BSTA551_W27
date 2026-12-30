@@ -189,6 +189,7 @@ For Normal data in a large sample, $\text{Var}(\text{median}) \approx \dfrac{\pi
 
 ```{r}
 #| label: sim-mean-median
+#| fig-alt: "Histograms of the sample mean and the sample median from 10,000 simulated studies. Both are centered at the true change of -8 mmHg. The histogram of the median is lower and wider."
 #| code-fold: true
 #| fig-width: 12.5
 #| fig-height: 4.4

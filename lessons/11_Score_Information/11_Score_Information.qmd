@@ -102,6 +102,7 @@ Log-likelihoods of a Poisson rate for three studies. All three have a mean of 2 
 
 ```{r}
 #| label: plot-curvature
+#| fig-alt: "Three log-likelihoods of a rate, all with a maximum at 2. The curve for 10 patient-months is wide and flat, the curve for 50 is narrower, and the curve for 200 is the narrowest. A dashed line marks 2 units below the maximum."
 #| code-fold: true
 #| fig-width: 13
 #| fig-height: 5
@@ -144,6 +145,7 @@ A positive score means that this observation would be better explained by a larg
 
 ```{r}
 #| label: plot-score
+#| fig-alt: "Two histograms of the score from 5,000 simulated studies. At the true rate of 2 the histogram is centered at zero. At a rate of 3, which is wrong, it is centered at about -3.3 and most scores are negative."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.6
@@ -255,6 +257,7 @@ In Module 08 we found $\ell''(\hat{p}) = -\dfrac{n}{\hat{p}(1 - \hat{p})}$ at th
 
 ```{r}
 #| label: plot-info
+#| fig-alt: "Fisher information in one observation. For a Bernoulli variable the curve is U-shaped, lowest at p equal to 0.5 and very high near 0 and 1. For a Poisson variable it is very high near a rate of zero and decreases as the rate increases."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.6

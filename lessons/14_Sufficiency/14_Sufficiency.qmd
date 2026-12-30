@@ -97,6 +97,7 @@ Whenever we summarize data we lose some detail. A summary is **sufficient** if t
 
 ```{r}
 #| label: plot-same-total
+#| fig-alt: "Log-likelihoods of the mean number of events for two datasets with the same total. On the left, the two curves have the same shape, but one is about 2.6 units higher. On the right, after subtracting each maximum, the two curves are identical."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.6
@@ -238,6 +239,7 @@ The sum of the observations is not part of this expression. On the next slide we
 
 ```{r}
 #| label: plot-uniform-same-mean
+#| fig-alt: "Likelihoods of the upper limit of a Uniform distribution for two datasets with the same mean. One is zero until it jumps to its maximum at 2.9, and the other is zero until it jumps at 4.2, so the two likelihoods are different."
 #| code-fold: true
 #| fig-width: 13
 #| fig-height: 4.8

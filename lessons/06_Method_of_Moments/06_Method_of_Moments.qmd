@@ -261,6 +261,7 @@ About 2% of patients. None of the 25 patients stayed that long, so the sample pr
 
 ```{r}
 #| label: plot-recovery
+#| fig-alt: "Histogram of recovery times from 4 to 10 days, with two fitted curves. The gamma curve has its peak near 6.5 days and follows the histogram. The Exponential curve is highest at 0 days, where there are no data, and does not follow the histogram."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 5.6

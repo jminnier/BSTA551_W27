@@ -160,6 +160,7 @@ tibble(p = c(0.1, 0.2, 0.3, 0.4, 0.5)) |>
 
 ```{r}
 #| label: plot-power
+#| fig-alt: "Power function of a test of a response rate. The power is close to 0 for low rates, 0.047 at the null value of 0.2, and increases to 1 for rates above 0.6. At a rate of 0.4 the Type II error is 0.27. The null region, from 0 to 0.2, is shaded."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.4
@@ -248,6 +249,7 @@ tibble(cutoff = 7:11) |>
 
 ```{r}
 #| label: plot-n
+#| fig-alt: "Power functions for 25, 50 and 100 patients. All three are below 0.05 at the null response rate of 0.2. For higher rates the curve is steeper with more patients, so the power is higher with 100 than with 50 or 25."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.4
@@ -303,6 +305,7 @@ A program aims to change mean systolic blood pressure ($\sigma = 12$ mmHg, $n = 
 
 ```{r}
 #| label: plot-two-sided
+#| fig-alt: "Power functions of a two-sided and an upper-tailed test of a mean change. Both are 0.05 at a change of 0. For positive changes the upper-tailed test has slightly higher power. For negative changes its power is close to zero, and the power of the two-sided test increases to 1."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.4
@@ -330,6 +333,7 @@ For $H_0: p \le 0.2$ we could also use the large-sample $z$ test, and reject $H_
 
 ```{r}
 #| label: plot-size
+#| fig-alt: "Actual size of two tests for sample sizes from 10 to 150, with a dashed line at 0.05. Both follow a sawtooth pattern. The exact binomial test is always at or below 0.05. The large-sample z test is often above 0.05, and is as high as 0.10 for small samples."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.6

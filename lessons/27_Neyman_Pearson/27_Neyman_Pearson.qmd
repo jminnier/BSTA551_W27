@@ -82,6 +82,7 @@ In the blood pressure study, $X_1, \dots, X_{25}$ are Normal with $\sigma = 12$,
 
 ```{r}
 #| label: plot-three-tests
+#| fig-alt: "Power of three tests with the same size, plotted against the true mean reduction. The test based on the mean has the highest power, the test based on the median is a little lower, and the test based on the first patient stays below 0.3."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.6
@@ -170,6 +171,7 @@ With six patterns there are $2^6 = 64$ possible rejection regions. We can calcul
 
 ```{r}
 #| label: plot-all-tests
+#| fig-alt: "Scatterplot of the power and the size of all 64 possible tests. The red points, which add patterns in order of their likelihood ratio, form the upper boundary, and no other test is above it. The test that rejects for patterns 5 and 3 is labeled, with size 0.10 and power 0.54."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.2
@@ -351,6 +353,7 @@ A level $\alpha$ test is uniformly most powerful for $H_0: \theta \in \Theta_0$ 
 
 ```{r}
 #| label: plot-no-ump
+#| fig-alt: "Power of lower-tailed, two-sided and upper-tailed tests of a mean. The upper-tailed test has the highest power to the right of the null value and almost none to the left. The lower-tailed test is the mirror image. The two-sided test has good power on both sides, but on each side it is below the best one-sided test."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.5

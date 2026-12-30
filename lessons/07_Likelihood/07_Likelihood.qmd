@@ -99,6 +99,7 @@ Logistic regression, Cox models and mixed models are all fitted by maximizing a 
 
 ```{r}
 #| label: plot-prob-vs-lik
+#| fig-alt: "Two panels. Left: binomial probabilities for the number of patients relieved when p is 0.5, highest at 10, with the bar at 14 in red. Right: the likelihood of p when 14 patients are relieved, highest at p equal to 0.7, with a red point at 0.5. The red bar and the red point have the same height, about 0.04."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 3.9
@@ -298,6 +299,7 @@ slice_max(grid, loglik)
 ::: {.column width="50%"}
 ```{r}
 #| label: plot-grid
+#| fig-alt: "Log-likelihood of a rate between 0.01 and 0.4 per minute. The curve rises steeply, has its maximum of about -16.2 at a rate of about 0.106, marked with a dashed line, and then decreases slowly."
 #| code-fold: true
 #| fig-width: 8
 #| fig-height: 5
@@ -342,6 +344,7 @@ The estimate, 0.106, equals the method of moments estimate from the warm-up. The
 
 ```{r}
 #| label: plot-tangents
+#| fig-alt: "Log-likelihood of a rate with three tangent lines. Before the maximum the slope is 53, at the maximum it is 0, and after the maximum it is -27."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 5

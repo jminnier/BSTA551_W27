@@ -161,6 +161,7 @@ So any other linear unbiased estimator has a larger variance than least squares.
 
 ```{r}
 #| label: plot-three
+#| fig-alt: "Histograms of three estimators of a slope, all centered at the true value of 170 grams per week. Least squares has the smallest spread, the estimator from two halves has a larger one, and the line through the first and last infants has the largest."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.0
@@ -289,6 +290,7 @@ $S_e^2$ is unbiased for $\sigma^2$, but $S_e$ is slightly biased for $\sigma$, a
 
 ```{r}
 #| label: plot-spread
+#| fig-alt: "Scatterplot of systolic blood pressure and age with the least squares line. The points are close to the line at age 20 and spread out more and more as age increases."
 #| code-fold: true
 #| fig-width: 12
 #| fig-height: 4.6
@@ -356,6 +358,7 @@ For estimating a slope with a moderate or large sample, it is usually more impor
 
 ```{r}
 #| label: plot-activity
+#| fig-alt: "Three residual plots for the activity. In A, the residuals are positive at low and high fitted values and negative in the middle. In B, they are centered at zero and spread out more as the fitted value increases. In C, they are plotted in order of enrollment, and patients who are next to each other often have similar residuals."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 3.3

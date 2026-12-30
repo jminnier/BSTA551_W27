@@ -133,6 +133,7 @@ $$\text{SE}\left(e^{-\hat{\lambda}}\right) \approx \left|-e^{-\hat{\lambda}}\rig
 
 ```{r}
 #| label: plot-loglik
+#| fig-alt: "Likelihood ratio statistic for a rate, with its minimum of zero at the estimate, 1.6. A dashed line at 3.84 crosses the curve at about 1.15 and 2.15. The national average of 1.1 is marked with a red line, and the statistic there is about 5, above the dashed line."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.5

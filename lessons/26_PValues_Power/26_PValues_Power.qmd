@@ -125,6 +125,7 @@ Suppose that the program really does reduce blood pressure, by $\mu = 5$ mmHg on
 
 ```{r}
 #| label: plot-repeat
+#| fig-alt: "The p-values of 20 repeated studies, with a dashed line at 0.05. Sixteen are below the line. Four are above it, at about 0.06, 0.11, 0.25 and 0.61."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.4
@@ -150,6 +151,7 @@ Now suppose that the program has no effect, so $\mu = 0$. **Before we look at th
 
 ```{r}
 #| label: plot-null
+#| fig-alt: "Histogram of 10,000 p-values when the null hypothesis is true. All the bars have about the same height, so the distribution is close to uniform from 0 to 1."
 #| fig-width: 14
 #| fig-height: 3.4
 #| out-width: "88%"
@@ -201,6 +203,7 @@ With $u = \alpha$ we get $P(\text{p-value} \le \alpha) = \alpha$. A test that re
 
 ```{r}
 #| label: plot-alternative
+#| fig-alt: "Histograms of p-values for true effects of 0, 2.5, 5 and 10 mmHg. With no effect the histogram is flat and 5% are below 0.05. As the effect increases, more p-values are close to 0, and the test rejects in 28%, 67% and 99% of the studies."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4
@@ -232,6 +235,7 @@ This is the power function from Module 25 for a test of level $u$.
 
 ```{r}
 #| label: plot-cdf
+#| fig-alt: "Cumulative distribution functions of the p-value for true effects of 0, 2.5, 5 and 10 mmHg. With no effect it is a diagonal line. With larger effects the curves rise more steeply near 0. A dashed line at 0.05 crosses each curve at the power of the test."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.1
@@ -353,6 +357,7 @@ Suppose the true reduction is 3 mmHg ($\sigma = 12$). We simulate 5,000 studies 
 
 ```{r}
 #| label: plot-exaggeration
+#| fig-alt: "Histograms of the estimated reduction for studies of 15, 50 and 200 patients, with significant results in red and a dashed line at the true value. With 15 patients, the significant estimates are all at least twice the true value. With 200 patients, most estimates are significant and they are close to the true value."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4

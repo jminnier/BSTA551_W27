@@ -226,6 +226,7 @@ window.Quarto = {
   <li><a href="#problem-2-the-probability-of-exactly-one-infection-module-15" id="toc-problem-2-the-probability-of-exactly-one-infection-module-15" class="nav-link" data-scroll-target="#problem-2-the-probability-of-exactly-one-infection-module-15">Problem 2: The probability of exactly one infection (Module 15)</a></li>
   <li><a href="#problem-3-a-line-through-the-origin-module-17-devore-exercise-12.28" id="toc-problem-3-a-line-through-the-origin-module-17-devore-exercise-12.28" class="nav-link" data-scroll-target="#problem-3-a-line-through-the-origin-module-17-devore-exercise-12.28">Problem 3: A line through the origin (Module 17; Devore Exercise 12.28)</a></li>
   <li><a href="#problem-4-planning-a-dose-study-modules-17-18" id="toc-problem-4-planning-a-dose-study-modules-17-18" class="nav-link" data-scroll-target="#problem-4-planning-a-dose-study-modules-17-18">Problem 4: Planning a dose study (Modules 17-18)</a></li>
+  <li><a href="#optional-practice-a-complete-statistic-module-15" id="toc-optional-practice-a-complete-statistic-module-15" class="nav-link" data-scroll-target="#optional-practice-a-complete-statistic-module-15">Optional practice: a complete statistic (Module 15)</a></li>
   </ul></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="HW_05.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
@@ -351,6 +352,14 @@ window.Quarto = {
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>studies <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2000</span>, \(i) <span class="fu">one_study</span>()) <span class="sc">|&gt;</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</section>
+<section id="optional-practice-a-complete-statistic-module-15" class="level3">
+<h3 class="anchored" data-anchor-id="optional-practice-a-complete-statistic-module-15">Optional practice: a complete statistic (Module 15)</h3>
+<p>This problem is extra practice. You do not need to turn it in.</p>
+<p>A patient has two clinic appointments. Let <span class="math inline">\(X_1\)</span> and <span class="math inline">\(X_2\)</span> be 1 if the patient attends and 0 if not, modeled as independent Bernoulli<span class="math inline">\((p)\)</span> with <span class="math inline">\(0 &lt; p &lt; 1\)</span>. Let <span class="math inline">\(T = X_1 + X_2\)</span>.</p>
+<p><strong>Part a.</strong> Write <span class="math inline">\(E[g(T)]\)</span> in terms of <span class="math inline">\(p\)</span> and the three values <span class="math inline">\(g(0)\)</span>, <span class="math inline">\(g(1)\)</span> and <span class="math inline">\(g(2)\)</span>. Show that if <span class="math inline">\(E[g(T)] = 0\)</span> for every <span class="math inline">\(p\)</span>, then all three values are 0, so <span class="math inline">\(T\)</span> is complete. (<em>Hint: a quadratic function of <span class="math inline">\(p\)</span> that is 0 for every <span class="math inline">\(p\)</span> has all of its coefficients equal to 0.</em>)</p>
+<p><strong>Part b.</strong> The pair <span class="math inline">\((X_1, X_2)\)</span> is also sufficient, but it is not complete. Find a function of the pair that has mean 0 for every <span class="math inline">\(p\)</span> and is not always 0.</p>
+<p><strong>Part c.</strong> The clinic wants to estimate <span class="math inline">\(p^2\)</span>, the probability that a patient attends both appointments. Find an unbiased estimator of <span class="math inline">\(p^2\)</span> that is a function of <span class="math inline">\(T\)</span>. Which result from Module 15 tells us that no unbiased estimator has a smaller variance?</p>
 
 
 </section>

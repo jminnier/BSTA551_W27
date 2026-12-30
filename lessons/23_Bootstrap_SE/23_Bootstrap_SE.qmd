@@ -89,6 +89,7 @@ c(mean = mean(crp), trimmed_mean = mean(crp, trim = 0.1), median = median(crp))
 
 ```{r}
 #| label: plot-crp
+#| fig-alt: "Histogram of CRP in 30 patients. It is strongly right-skewed: 24 of the patients have values below 15 mg/L, and the highest value is close to 70."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 2.7
@@ -172,6 +173,7 @@ This is why we can use $\hat{F}$ in place of $F$. The approximation can be poor 
 
 ```{r}
 #| label: plot-ecdf
+#| fig-alt: "Empirical distribution functions of CRP compared with the population curve. With 30 patients the step function follows the curve roughly and is above it for low values. With 300 patients the two are almost the same."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 5.4
@@ -313,6 +315,7 @@ For the mean there is no practical reason to use the bootstrap standard error. W
 
 ```{r}
 #| label: plot-three
+#| fig-alt: "Bootstrap distributions of the mean, the trimmed mean and the median of CRP, with a red line at each original estimate. The mean is centered near 13 and the trimmed mean near 9.5, both with smooth shapes. The median is near 6.5 and has separate peaks and gaps, because it can take only a few values."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 3.5
@@ -345,6 +348,7 @@ The median has the smallest standard error for these skewed data. Its bootstrap 
 
 ```{r}
 #| label: plot-resamples
+#| fig-alt: "Bootstrap standard error of the median, calculated many times with 50, 200, 1,000 and 5,000 resamples. The results vary from about 1.1 to 2.1 with 50 resamples, and they are all close to 1.9 with 5,000."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 4.2
@@ -394,6 +398,7 @@ studies <- tibble(study = 1:500) |>
 
 ```{r}
 #| label: plot-accuracy
+#| fig-alt: "Boxplots of the bootstrap standard error in 500 simulated studies, with a red diamond at the true standard error. For the trimmed mean and the median the diamond is close to the center of the box. For the mean it is near the top of the box, so the bootstrap standard error is too small in most studies."
 #| code-fold: true
 #| fig-width: 14
 #| fig-height: 3.7

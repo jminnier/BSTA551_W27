@@ -130,6 +130,7 @@ If $Z_1, \ldots, Z_m$ are independent $N(0, 1)$ variables, then $Z_1^2 + \cdots 
 
 ```{r}
 #| label: plot-chisq
+#| fig-alt: "Chi-squared densities with 2, 4, 9 and 16 degrees of freedom. With 2 the curve decreases from 0.5. As the degrees of freedom increase, the peak moves to the right and the curve becomes lower, wider and more symmetric."
 #| code-fold: true
 #| fig-width: 13
 #| fig-height: 3.3
@@ -168,6 +169,7 @@ With $n = 10$, the standard deviation of $S^2$ is $\sigma^2\sqrt{2/9} = 0.47\,\s
 
 ```{r}
 #| label: plot-independent
+#| fig-alt: "Two scatterplots of the sample standard deviation and the sample mean. For Normal data the points form a cloud with no pattern. For Exponential data they slope upward, so samples with a larger mean also have a larger standard deviation."
 #| code-fold: true
 #| fig-width: 13
 #| fig-height: 3.6
@@ -201,6 +203,7 @@ If $Z \sim N(0, 1)$ and $Y \sim \chi^2_\nu$ are independent, then $T = \dfrac{Z}
 
 ```{r}
 #| label: plot-t
+#| fig-alt: "Densities of the t distribution with 2 and 9 degrees of freedom and of the standard Normal distribution. All are symmetric around 0. The curve with 2 degrees of freedom is the lowest in the middle and has the heaviest tails, and the curve with 9 is close to the Normal."
 #| code-fold: true
 #| fig-width: 13
 #| fig-height: 3.2
@@ -400,6 +403,7 @@ With Exponential data and $n = 50$, the coverage of the "95%" interval for $\sig
 
 ```{r}
 #| label: plot-activity
+#| fig-alt: "Histograms of the three variables for the activity. A, hospital cost, is right-skewed. B, a biomarker, is symmetric with a few values far from the center. C, hours of home care, has a very tall bar at zero for 70% of the patients and a long right tail."
 #| code-fold: true
 #| fig-width: 15
 #| fig-height: 2.7

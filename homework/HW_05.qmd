@@ -126,3 +126,15 @@ set.seed(551)
 studies <- map(1:2000, \(i) one_study()) |>
   list_rbind()
 ```
+
+### Optional practice: a complete statistic (Module 15)
+
+This problem is extra practice. You do not need to turn it in.
+
+A patient has two clinic appointments. Let $X_1$ and $X_2$ be 1 if the patient attends and 0 if not, modeled as independent Bernoulli$(p)$ with $0 < p < 1$. Let $T = X_1 + X_2$.
+
+**Part a.** Write $E[g(T)]$ in terms of $p$ and the three values $g(0)$, $g(1)$ and $g(2)$. Show that if $E[g(T)] = 0$ for every $p$, then all three values are 0, so $T$ is complete. (*Hint: a quadratic function of $p$ that is 0 for every $p$ has all of its coefficients equal to 0.*)
+
+**Part b.** The pair $(X_1, X_2)$ is also sufficient, but it is not complete. Find a function of the pair that has mean 0 for every $p$ and is not always 0.
+
+**Part c.** The clinic wants to estimate $p^2$, the probability that a patient attends both appointments. Find an unbiased estimator of $p^2$ that is a function of $T$. Which result from Module 15 tells us that no unbiased estimator has a smaller variance?
