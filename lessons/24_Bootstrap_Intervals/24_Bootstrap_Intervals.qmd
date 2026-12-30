@@ -1,0 +1,506 @@
+---
+title: "Module 24: Bootstrap Intervals, and When the Bootstrap Fails"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w7d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 24 - Bootstrap Intervals
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Calculate two kinds of bootstrap confidence interval: from the bootstrap standard error, and from percentiles.
+2.  Explain when the two intervals differ, and which one to report.
+3.  Describe the idea of the studentized bootstrap for skewed data.
+4.  Use a simulation to check the coverage of a bootstrap interval.
+5.  Recognize situations in which the bootstrap does not work, and explain why.
+
+**Reading:** Devore 8.5, from "Bootstrap Interval Estimation". Chihara and Hesterberg Sections 5.3 and 7.5 (optional).
+
+**R code for this module:** <a href="code_24_Bootstrap_Intervals.qmd" download>code_24_Bootstrap_Intervals.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 23**
+
+In one sentence, what is the bootstrap standard error of the median?
+
+::: fragment
+The standard deviation of the medians of many resamples, where each resample has $n$ observations drawn with replacement from our data.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 19**
+
+What does it mean that a method has 95% coverage?
+
+::: fragment
+In repeated studies, 95% of the intervals that the method produces contain the true value of the parameter.
+:::
+:::
+::::
+
+## Example: intervals for the CRP data
+
+We continue with CRP (mg/L) in 30 patients. In Module 23 we found bootstrap standard errors for three summaries of a skewed distribution.
+
+```{r}
+#| label: crp-data
+set.seed(30)
+crp <- round(rlnorm(30, meanlog = 2.4, sdlog = 1), 1)
+
+set.seed(551)
+boot <- tibble(resample = 1:5000) |>
+  mutate(x = map(resample, \(i) sample(crp, replace = TRUE)),
+         boot_mean = map_dbl(x, mean),
+         boot_trimmed = map_dbl(x, \(v) mean(v, trim = 0.1)),
+         boot_median = map_dbl(x, median))
+```
+
+. . .
+
+For a paper we would like a 95% confidence interval for each of them.
+
+. . .
+
+-   For the **mean** we have the $t$ interval from Module 20. The data are strongly skewed and $n = 30$, so its coverage is in doubt.
+-   For the **median** and the **trimmed mean** we have no interval yet.
+
+## An interval from the bootstrap standard error
+
+The first method replaces the standard error in a familiar interval.
+
+::: callout-important
+## Definition: bootstrap standard error interval (Devore 8.5)
+
+$$\hat\theta \pm t_{\alpha/2,\,n-1}\cdot s_{boot}$$
+
+$\hat\theta$ is the estimate from the original sample, and $s_{boot}$ is the bootstrap standard error.
+:::
+
+. . .
+
+This interval is appropriate when the bootstrap distribution is approximately Normal and its bias is small. These are the same conditions as for a Wald interval: the estimate is approximately Normal, and we have a good estimate of its standard error.
+
+. . .
+
+```{r}
+#| label: se-interval
+median(crp) + c(-1, 1) * qt(0.975, df = 29) * sd(boot$boot_median)
+```
+
+. . .
+
+::: callout-warning
+## One name for two methods
+
+Devore calls this the "bootstrap $t$ interval". In Chihara and Hesterberg, and in most software and papers, "bootstrap $t$" is the name of a different method, which we see later today. In this course we say "bootstrap standard error interval" for this one.
+:::
+
+## The percentile interval
+
+If the bootstrap distribution is skewed, a symmetric interval around $\hat\theta$ does not describe it well. We can use the percentiles of the bootstrap distribution instead.
+
+::: callout-important
+## Definition: bootstrap percentile interval (Devore 8.5)
+
+The limits of the 95% percentile interval are the 2.5th and the 97.5th percentiles of the bootstrap distribution.
+
+For confidence level $100(1-\alpha)\%$ we use the $\alpha/2$ and $1 - \alpha/2$ quantiles.
+:::
+
+. . .
+
+```{r}
+#| label: percentile-interval
+quantile(boot$boot_median, probs = c(0.025, 0.975))
+```
+
+. . .
+
+-   The interval contains the middle 95% of the resampled estimates, and it can be asymmetric around $\hat\theta$.
+-   The limits are always possible values of the statistic. A percentile interval for a proportion can't go below 0.
+-   The percentiles are in the tails, so we need more resamples than for a standard error. We use 5,000.
+
+## The two intervals for the CRP data {.nostretch}
+
+```{r}
+#| label: plot-intervals
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.9
+#| out-width: "96%"
+long <- boot |>
+  select(Mean = boot_mean, `Trimmed mean` = boot_trimmed, Median = boot_median) |>
+  pivot_longer(everything(), names_to = "statistic", values_to = "value") |>
+  mutate(statistic = factor(statistic, levels = c("Mean", "Trimmed mean", "Median")))
+intervals <- long |>
+  group_by(statistic) |>
+  summarise(se = sd(value), low = quantile(value, 0.025), high = quantile(value, 0.975)) |>
+  mutate(estimate = c(mean(crp), mean(crp, trim = 0.1), median(crp)),
+         se_low = estimate - qt(0.975, 29) * se, se_high = estimate + qt(0.975, 29) * se)
+ggplot(long, aes(x = value)) +
+  geom_histogram(binwidth = 0.5, fill = "grey75") +
+  geom_segment(data = intervals, aes(x = se_low, xend = se_high, y = -40, yend = -40), color = "#D0101A", linewidth = 3) +
+  geom_segment(data = intervals, aes(x = low, xend = high, y = -90, yend = -90), color = "#1626C9", linewidth = 3) +
+  geom_point(data = intervals, aes(x = estimate, y = -65), size = 4) +
+  facet_wrap(~ statistic) +
+  labs(x = "Statistic in the resample (mg/L)", y = "Resamples") +
+  theme(strip.text = element_text(size = 20))
+```
+
+Below each histogram, the point is the estimate from the original sample, the red line is the bootstrap standard error interval, and the blue line is the percentile interval.
+
+## Comparing the two intervals
+
+```{r}
+#| label: table-intervals
+#| code-fold: true
+intervals |>
+  transmute(Statistic = fct_recode(statistic, Trimmed = "Trimmed mean"), Estimate = estimate,
+            `Standard error interval (red)` = str_glue("{format(round(se_low, 1), nsmall = 1)} to {format(round(se_high, 1), nsmall = 1)}"),
+            `Percentile interval (blue)` = str_glue("{format(round(low, 1), nsmall = 1)} to {format(round(high, 1), nsmall = 1)}")) |>
+  knitr::kable(digits = 1, align = "lccc")
+```
+
+. . .
+
+-   For the mean and the trimmed mean, the percentile interval is shifted slightly to the right, because the bootstrap distributions are skewed.
+-   For the median the difference is larger. We would report the percentile interval here, because the bootstrap distribution is far from Normal.
+
+. . .
+
+::: callout-note
+## A check that is only possible with simulated data
+
+The population that we used has a mean of $e^{2.9} = 18.2$ and a median of $e^{2.4} = 11.0$. Both percentile intervals contain the true value, but only just. In this sample there are fewer high values than we would expect.
+:::
+
+## The percentile interval and a change of scale
+
+Suppose that we analyze $\log(\theta)$ instead of $\theta$. Percentiles keep their order under an increasing function, so
+$$\text{the 2.5th percentile of } \log(\hat\theta^*) = \log(\text{the 2.5th percentile of } \hat\theta^*)$$
+
+. . .
+
+We get the same percentile interval on both scales. The standard error interval depends on the scale:
+
+```{r}
+#| label: scale
+mean_se <- mean(crp) + c(-1, 1) * qt(0.975, 29) * sd(boot$boot_mean)
+log_se <- exp(log(mean(crp)) + c(-1, 1) * qt(0.975, 29) * sd(log(boot$boot_mean)))
+percentile <- quantile(boot$boot_mean, c(0.025, 0.975))
+percentile_log <- exp(quantile(log(boot$boot_mean), c(0.025, 0.975)))
+
+rbind(mean_se, log_se, percentile, percentile_log)
+```
+
+. . .
+
+In Module 21 we calculated Wald intervals for odds ratios on the log scale, because the estimate is closer to Normal there. With the percentile interval we don't have to choose a scale.
+
+## Emergency department visits from Module 22
+
+The number of visits for 100 patients was overdispersed, and the Poisson interval was too narrow.
+
+```{r}
+#| label: ed-intervals
+#| code-fold: true
+#| code-summary: "Code for the four intervals"
+set.seed(551)
+ed_visits <- rnbinom(100, size = 0.8, mu = 2)
+ed_mean <- mean(ed_visits)
+set.seed(551)
+ed_boot <- map_dbl(1:5000, \(i) mean(sample(ed_visits, replace = TRUE)))
+limits <- function(estimate, critical, se) estimate + c(-1, 1) * critical * se
+rbind(`Wald, Poisson model` = limits(ed_mean, 1.96, sqrt(ed_mean / 100)),
+      `t interval` = limits(ed_mean, qt(0.975, 99), sd(ed_visits) / 10),
+      `Bootstrap standard error` = limits(ed_mean, qt(0.975, 99), sd(ed_boot)),
+      `Bootstrap percentile` = quantile(ed_boot, c(0.025, 0.975))) |>
+  as_tibble(rownames = "Method", .name_repair = \(x) c("Lower", "Upper")) |>
+  mutate(Width = Upper - Lower) |>
+  knitr::kable(digits = 2)
+```
+
+. . .
+
+-   The last three methods agree, and their intervals are about twice as wide as the Poisson interval. None of them uses the Poisson model.
+-   The percentile interval is shifted slightly to the right, because the counts are skewed.
+
+. . .
+
+With 100 patients and a mean, the $t$ interval is enough. The bootstrap is more useful for statistics without a formula, for example the ratio of two means, a median, or a difference between two percentiles.
+
+## Skewed data: where do the intervals miss? {.nostretch}
+
+For the mean of skewed data, both the $t$ interval and the percentile interval have a problem. The estimate and its standard error are related: samples without any high values have a small mean **and** a small standard deviation.
+
+```{r}
+#| label: plot-t-ratio
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.3
+#| out-width: "88%"
+set.seed(551)
+ratios <- tibble(study = 1:20000) |>
+  mutate(x = map(study, \(i) rlnorm(30, meanlog = 2.4, sdlog = 1)),
+         ratio = map_dbl(x, \(v) (mean(v) - exp(2.9)) / (sd(v) / sqrt(30))))
+ggplot(ratios, aes(x = ratio)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.2, fill = "grey75") +
+  stat_function(fun = \(q) dt(q, df = 29), color = "#D0101A", linewidth = 1.3) +
+  geom_vline(xintercept = c(-1, 1) * qt(0.975, 29), linetype = "dashed") +
+  coord_cartesian(xlim = c(-7, 4)) +
+  labs(x = expression((bar(X) - mu) / (S / sqrt(n))), y = "Density")
+```
+
+The histogram has the ratio from 20,000 simulated studies of 30 patients, and the red curve is the $t$ distribution with 29 degrees of freedom. The ratio is below $-2.05$ in `r round(100 * mean(ratios$ratio < -qt(0.975, 29)))`% of the studies and above 2.05 in `r round(100 * mean(ratios$ratio > qt(0.975, 29)), 1)`%, instead of 2.5% on each side. In almost all of the studies where the interval misses, it is **too low**.
+
+## The studentized bootstrap
+
+If the ratio does not have a $t$ distribution, we can estimate its distribution with the bootstrap. For each resample we calculate $\;t^* = \dfrac{\bar{x}^* - \bar{x}}{s^*/\sqrt{n}}$.
+
+. . .
+
+::: callout-important
+## Result: studentized bootstrap interval, also called bootstrap $t$ (Chihara and Hesterberg 7.5)
+
+With the 2.5th and 97.5th percentiles of $t^*$, called $t^*_{0.025}$ and $t^*_{0.975}$, an approximate 95% interval for $\mu$ is
+$$\left(\bar{x} - t^*_{0.975}\frac{s}{\sqrt{n}},\;\; \bar{x} - t^*_{0.025}\frac{s}{\sqrt{n}}\right)$$
+:::
+
+```{r}
+#| label: boot-t
+t_star <- map_dbl(boot$x, \(v) (mean(v) - mean(crp)) / (sd(v) / sqrt(30)))
+mean(crp) - quantile(t_star, c(0.975, 0.025)) * sd(crp) / sqrt(30)
+```
+
+. . .
+
+The upper percentile of $t^*$ gives the lower limit, as for the pivots in Module 19. The interval extends further to the right than the $t$ interval, which is `r paste(round(t.test(crp)$conf.int, 1), collapse = " to ")`. The [2026 slides on bootstrap intervals](https://jessicaminnier.com/BSTA551_W26/lessons/10_Bootstrap_CI/10_Bootstrap_CI.html) have more detail, and also describe the BCa interval (optional).
+
+## Simulation: coverage for a skewed variable {.nostretch}
+
+We draw 1,000 studies from the CRP population, whose true mean is $e^{2.9} = 18.2$, and calculate each interval.
+
+```{r}
+#| label: sim-coverage
+#| code-fold: true
+#| code-summary: "Code: one_study() calculates the four intervals for one simulated study"
+one_study <- function(patients) {
+  x <- rlnorm(patients, meanlog = 2.4, sdlog = 1)
+  resamples <- matrix(sample(x, patients * 1000, replace = TRUE), nrow = patients)
+  means <- colMeans(resamples)
+  sds <- sqrt((colMeans(resamples^2) - means^2) * patients / (patients - 1))
+  se <- sd(x) / sqrt(patients)
+  crit <- qt(0.975, patients - 1)
+  q_mean <- quantile(means, c(0.025, 0.975))
+  q_t <- quantile((means - mean(x)) / (sds / sqrt(patients)), c(0.025, 0.975), na.rm = TRUE)
+  tibble(method = c("t interval", "Bootstrap SE", "Percentile", "Studentized"),
+         lower = mean(x) - c(crit * se, crit * sd(means), mean(x) - q_mean[[1]], q_t[[2]] * se),
+         upper = mean(x) + c(crit * se, crit * sd(means), q_mean[[2]] - mean(x), -q_t[[1]] * se))
+}
+```
+
+```{r}
+#| label: run-coverage
+#| code-fold: true
+set.seed(551)
+coverage <- expand_grid(patients = c(15, 30, 100), study = 1:1000) |>
+  mutate(result = map(patients, one_study)) |>
+  unnest(result) |>
+  group_by(patients, method = fct_inorder(method)) |>
+  summarise(covers = mean(lower <= exp(2.9) & exp(2.9) <= upper), .groups = "drop")
+
+coverage |>
+  pivot_wider(names_from = patients, values_from = covers, names_prefix = "n = ") |>
+  knitr::kable(digits = 2)
+```
+
+-   With small samples of very skewed data, none of the intervals reaches 95%. The studentized interval is the closest.
+-   The percentile interval has about the same coverage as the $t$ interval for the mean, so the bootstrap does not remove the need for a larger sample.
+-   For all four methods the coverage improves as $n$ increases.
+
+## When the sample is very small
+
+For Normal data the $t$ interval is exact. We can compare it with the percentile interval for the mean when there are only 5 patients.
+
+. . .
+
+The bootstrap means have a standard deviation of $\hat\sigma/\sqrt{n} = \sqrt{\frac{n-1}{n}}\,\frac{s}{\sqrt{n}}$, so the percentile interval is roughly
+$$\bar{x} \pm 1.96\,\sqrt{\frac{n-1}{n}}\cdot\frac{s}{\sqrt{n}}$$
+
+| $n$ | Multiplier of $s/\sqrt{n}$, $t$ interval | Multiplier, percentile interval | Coverage, percentile interval |
+|:---:|:-------------------:|:-------------------:|:-------------------:|
+| 5 | `r round(qt(0.975, 4), 2)` | `r round(1.96 * sqrt(4/5), 2)` | 83% |
+| 10 | `r round(qt(0.975, 9), 2)` | `r round(1.96 * sqrt(9/10), 2)` | 90% |
+| 20 | `r round(qt(0.975, 19), 2)` | `r round(1.96 * sqrt(19/20), 2)` | 93% |
+
+(The coverage is from a simulation with 3,000 studies for each $n$.)
+
+. . .
+
+The percentile interval is too short for two reasons. It uses the variance with $n$ in the denominator, and it does not allow for the uncertainty in $s$, which the $t$ critical value does. The bootstrap is often recommended for small samples, but with fewer than about 20 patients it needs as much caution as any other large-sample method.
+
+## The bootstrap fails for the maximum {.nostretch}
+
+Suppose that $X_1, \ldots, X_n$ are Uniform$(0, \theta)$, and we estimate $\theta$ with the largest observation, as in Module 09.
+
+```{r}
+#| label: plot-maximum
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 3.5
+#| out-width: "88%"
+set.seed(551)
+uniform_sample <- runif(50, 0, 10)
+bind_rows(tibble(world = "Sampling distribution of the maximum",
+                 maximum = map_dbl(1:5000, \(i) max(runif(50, 0, 10)))),
+          tibble(world = "Bootstrap distribution from one sample",
+                 maximum = map_dbl(1:5000, \(i) max(sample(uniform_sample, replace = TRUE))))) |>
+  mutate(world = fct_inorder(world)) |>
+  ggplot(aes(x = maximum)) +
+  geom_histogram(binwidth = 0.05, boundary = 10, fill = "steelblue") +
+  geom_vline(xintercept = 10, color = "#D0101A", linewidth = 1.2) +
+  facet_wrap(~ world, scales = "free_y") +
+  coord_cartesian(xlim = c(8.8, 10.05)) +
+  labs(x = "Maximum of 50 observations (red line: true value, 10)", y = "Count") +
+  theme(strip.text = element_text(size = 18))
+```
+
+The maximum of a resample is equal to the maximum of the original sample unless that patient is not drawn at all:
+$$P(\text{max}^* = \text{max}) = 1 - \left(1 - \frac{1}{n}\right)^n \;\approx\; 1 - e^{-1} = 0.63$$
+
+. . .
+
+The resampled maximum can never be above the observed one, and $\theta$ always is. So the percentile interval has a coverage of **zero**, and a larger sample does not help.
+
+## Why the maximum is different
+
+The bootstrap works well when the statistic depends on **many** observations, and each of them has a small effect. The mean, a trimmed mean, a correlation or a regression slope are of this kind, and they are also approximately Normal in large samples.
+
+. . .
+
+It can fail in three situations:
+
+1.  **The statistic depends on a few observations in the tail,** such as the maximum. The sample has too little information about that part of the population.
+2.  **The sample is small or misses an important part of the population.** A value that is not in the sample is never in a resample. If none of our patients is older than 80, the same is true for all of the resamples.
+3.  **The observations are not independent.** In Module 22, patients in the same clinic had similar outcomes. If we resample single patients, we ignore the clinics, and the standard error is too small.
+
+. . .
+
+::: callout-tip
+## Clustered data
+
+We can resample whole clinics with replacement and keep all the patients of each selected clinic. This copies the way in which the data were collected. It needs a reasonable number of clinics, because the clinics are now the units that we resample.
+:::
+
+## Activity: would you trust this interval? {.activity background-color="#E4D422"}
+
+::: act-box
+Each group has a statistic, a true distribution, and a sample size. The class R file has a function that estimates the coverage of the 95% **percentile** interval.
+
+-   **Group A:** the **95th percentile** of a skewed biomarker, to set an upper reference limit. 20 patients.
+-   **Group B:** the **proportion** of patients with a rare side effect. The true risk is 3%. 40 patients.
+-   **Group C:** the **standard deviation** of a lab measurement with a Normal distribution. 15 patients.
+
+1.  **Before you run any code,** predict whether the coverage will be close to 95%. Give a reason.
+2.  Run the simulation. When the interval misses, is it too low or too high?
+3.  Look at the bootstrap distribution for one sample. What do the resamples leave out?
+4.  Find a sample size for which you would trust the interval.
+
+**17 minutes:** 11 to work, 6 to report. Each group shows its coverage and gives its advice to an investigator.
+:::
+
+## Which interval should we report?
+
+| Situation | A reasonable choice |
+|:-----------------------------------------|:-------------------------------------------------------|
+| Mean, moderate $n$, no strong skewness | $t$ interval |
+| Statistic without a formula, bootstrap distribution close to Normal | bootstrap standard error interval |
+| Statistic without a formula, skewed bootstrap distribution | percentile interval, or BCa if software offers it |
+| Mean of skewed data | studentized bootstrap, or a transformation |
+| Proportion with few events | score interval (Module 22) |
+| Maximum or minimum | an interval from the model, for example from a pivot |
+| Clustered data | resample clusters, or use a mixed model |
+
+. . .
+
+In a paper we state the type of bootstrap interval, the number of resamples, and what was resampled. For example: "We calculated 95% percentile intervals from 5,000 bootstrap samples of patients."
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   The **bootstrap standard error interval** is $\hat\theta \pm t\cdot s_{boot}$. It is appropriate when the bootstrap distribution is close to Normal.
+-   The **percentile interval** uses the 2.5th and 97.5th percentiles of the bootstrap distribution. It can be asymmetric, and it does not depend on the scale of the analysis.
+-   For the mean of skewed data in small samples, all of these intervals have coverage below 95%. The studentized bootstrap comes closest.
+-   The bootstrap fails for the maximum, and it is unreliable when the sample is small, when events are rare, or when the resampling ignores clusters.
+
+**Next:** Module 25 starts hypothesis testing, with tests as decision rules.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 7 (due `r library(here); source(here('class_dates.R')); format(hw7, '%a %b %d')`) uses this module for:
+
+-   Bootstrap confidence intervals for the same statistic as in Module 23. You choose between the intervals and explain your choice.
+
+Homework 7 covers Modules 23 to 28, so there is time to come back to this.
+
+Optional practice: Devore Exercises 8.63 and 8.64 (weekly study hours, the mean and the median).
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 8.5.
+-   Chihara LM, Hesterberg TC. *Mathematical Statistics with Resampling and R*. Wiley. Sections 5.3, 5.8 and 7.5 (optional).
+:::
+
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_12_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 12" height="640px"}
+
+[https://forms.cloud.microsoft/r/SaXw491fEN](https://forms.cloud.microsoft/r/SaXw491fEN){target="_blank"}
+
+Due 7 days after class
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.pdf
+```

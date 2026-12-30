@@ -71,6 +71,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -291,7 +320,17 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="quiz-3-modules-15-22" class="level2">
 <h2 class="anchored" data-anchor-id="quiz-3-modules-15-22">Quiz 3 (modules 15-22)</h2>
-<p>Details will be posted here before the quiz opens.</p>
+<p>Quiz 3 has 12 questions: 7 multiple choice and 5 short calculations. The topics are:</p>
+<ul>
+<li>exponential families, and the Rao-Blackwell theorem, including the reason for each step of its proof</li>
+<li>choosing between estimators with the mean squared error</li>
+<li>least squares estimates and their standard errors, and the Gauss-Markov theorem</li>
+<li>pivots, coverage, and the interpretation of a confidence interval</li>
+<li>the <span class="math inline">\(t\)</span> distribution</li>
+<li>Wald intervals from the Fisher information, on the original scale and on the log scale</li>
+<li>intervals for counts when the Poisson model is wrong</li>
+</ul>
+<p>You don’t need to run R. A calculator is enough.</p>
 
 
 </section>

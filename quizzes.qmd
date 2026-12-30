@@ -76,4 +76,14 @@ You don't need to run R, but some questions ask about `optim()` output. A calcul
 
 ## Quiz 3 (modules 15-22)
 
-Details will be posted here before the quiz opens.
+Quiz 3 has 12 questions: 7 multiple choice and 5 short calculations. The topics are:
+
+- exponential families, and the Rao-Blackwell theorem, including the reason for each step of its proof
+- choosing between estimators with the mean squared error
+- least squares estimates and their standard errors, and the Gauss-Markov theorem
+- pivots, coverage, and the interpretation of a confidence interval
+- the $t$ distribution
+- Wald intervals from the Fisher information, on the original scale and on the log scale
+- intervals for counts when the Poisson model is wrong
+
+You don't need to run R. A calculator is enough.

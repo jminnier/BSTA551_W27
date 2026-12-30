@@ -1,0 +1,190 @@
+---
+title: "Module 24: Bootstrap Intervals, and When the Bootstrap Fails"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Two intervals for the CRP data
+
+These are the same data and the same resamples as in Module 23.
+
+**Reading the code:** `map()` draws one resample for each row, and `map_dbl()` calculates one number from each resample.
+
+```{r}
+#| label: crp-data
+set.seed(30)
+crp <- round(rlnorm(30, meanlog = 2.4, sdlog = 1), 1)
+sort(crp)
+c(mean = mean(crp), trimmed_mean = mean(crp, trim = 0.1), median = median(crp))
+```
+
+```{r}
+#| label: boot-crp
+set.seed(551)
+boot <- tibble(resample = 1:5000) |>
+  mutate(x = map(resample, \(i) sample(crp, replace = TRUE)),
+         boot_mean = map_dbl(x, mean),
+         boot_trimmed = map_dbl(x, \(v) mean(v, trim = 0.1)),
+         boot_median = map_dbl(x, median))
+```
+
+**Reading the code:** `quantile()` with `c(0.025, 0.975)` returns the 2.5th and 97.5th percentiles. `qt(0.975, df = 29)` is the critical value of the $t$ distribution.
+
+```{r}
+#| label: intervals
+# bootstrap standard error interval for the median
+median(crp) + c(-1, 1) * qt(0.975, df = 29) * sd(boot$boot_median)
+
+# percentile interval for the median
+quantile(boot$boot_median, c(0.025, 0.975))
+```
+
+**Try it:** calculate both intervals for the mean and for the trimmed mean. For which of the three statistics are the two intervals most different?
+
+## Emergency department visits
+
+```{r}
+#| label: ed-intervals
+set.seed(551)
+ed_visits <- rnbinom(100, size = 0.8, mu = 2)
+
+set.seed(551)
+ed_boot <- tibble(resample = 1:5000) |>
+  mutate(boot_mean = map_dbl(resample, \(i) mean(sample(ed_visits, replace = TRUE))))
+
+mean(ed_visits) + c(-1, 1) * 1.96 * sqrt(mean(ed_visits) / 100)    # Wald, Poisson model
+t.test(ed_visits)$conf.int                                         # t interval
+quantile(ed_boot$boot_mean, c(0.025, 0.975))                       # percentile
+```
+
+**Try it:** find a percentile interval for the proportion of patients with no visits. (The statistic is `mean(x == 0)`.)
+
+## The studentized bootstrap
+
+**Reading the code:** for each resample `v` we calculate the $t$ ratio, with the original mean in place of $\mu$. The 97.5th percentile gives the lower limit, so we write `c(0.975, 0.025)` in this order.
+
+```{r}
+#| label: boot-t
+t_star <- map_dbl(boot$x, \(v) (mean(v) - mean(crp)) / (sd(v) / sqrt(30)))
+quantile(t_star, c(0.025, 0.975))
+
+mean(crp) - quantile(t_star, c(0.975, 0.025)) * sd(crp) / sqrt(30)
+t.test(crp)$conf.int
+```
+
+## Coverage of the percentile interval
+
+**Reading the code:** `percentile_coverage()` simulates many studies. `draw_sample` is a function that simulates one study with `n` patients, `statistic` is the function that we bootstrap, and `truth` is the true value. For each study we draw 400 resamples, find the percentile interval, and check whether it contains the truth. `too_low` is the proportion of studies in which the whole interval is below the truth.
+
+```{r}
+#| label: coverage-function
+percentile_coverage <- function(draw_sample, statistic, truth, patients, studies = 500) {
+  tibble(study = 1:studies) |>
+    mutate(x = map(study, \(i) draw_sample(patients)),
+           estimates = map(x, \(v) map_dbl(1:400, \(i) statistic(sample(v, replace = TRUE)))),
+           lower = map_dbl(estimates, \(e) quantile(e, 0.025)),
+           upper = map_dbl(estimates, \(e) quantile(e, 0.975))) |>
+    summarise(patients = patients,
+              coverage = mean(lower <= truth & truth <= upper),
+              too_low = mean(upper < truth),
+              too_high = mean(lower > truth))
+}
+```
+
+First we use it for the mean CRP. The true mean of the population is $e^{2.9}$.
+
+```{r}
+#| label: coverage-mean
+draw_crp <- function(n) rlnorm(n, meanlog = 2.4, sdlog = 1)
+
+set.seed(551)
+percentile_coverage(draw_crp, mean, truth = exp(2.9), patients = 30)
+```
+
+**Try it:** use the median, whose true value is `exp(2.4)`. Then use Normal data with only 5 patients: `draw_sample = \(n) rnorm(n)`, `mean`, `truth = 0`.
+
+## The maximum of a Uniform sample
+
+```{r}
+#| label: maximum
+set.seed(551)
+uniform_sample <- runif(50, 0, 10)
+boot_max <- map_dbl(1:5000, \(i) max(sample(uniform_sample, replace = TRUE)))
+
+max(uniform_sample)
+mean(boot_max == max(uniform_sample))    # how often the maximum of the resample is the same
+1 - (1 - 1 / 50)^50                      # the formula from the slides
+quantile(boot_max, c(0.025, 0.975))      # the true value is 10
+```
+
+**Try it:** use 500 patients instead of 50.
+
+## Activity: would you trust this interval?
+
+Write down your prediction before you run the code. With 500 studies the coverage has a simulation error of about 0.01 to 0.02.
+
+### Group A: an upper reference limit
+
+The biomarker has the same skewed distribution as CRP. The statistic is the 95th percentile. This simulation takes a few seconds, and more with a large sample.
+
+```{r}
+#| label: group-a
+percentile_95 <- function(x) quantile(x, 0.95)
+
+set.seed(551)
+percentile_coverage(draw_crp, percentile_95, truth = qlnorm(0.95, 2.4, 1), patients = 20)
+
+# the bootstrap distribution for one study
+set.seed(551)
+one_study <- draw_crp(20)
+hist(map_dbl(1:2000, \(i) percentile_95(sample(one_study, replace = TRUE))))
+qlnorm(0.95, 2.4, 1)      # the true value
+```
+
+### Group B: a rare side effect
+
+Each patient has the side effect (1) with probability 0.03.
+
+```{r}
+#| label: group-b
+draw_events <- function(n) rbinom(n, size = 1, prob = 0.03)
+
+set.seed(551)
+percentile_coverage(draw_events, mean, truth = 0.03, patients = 40, studies = 2000)
+
+# how many events does each of 20 studies have?
+map_dbl(1:20, \(i) sum(draw_events(40)))
+```
+
+### Group C: the standard deviation of a lab measurement
+
+Sodium (mmol/L) is Normal with mean 140 and standard deviation 10 in this population.
+
+```{r}
+#| label: group-c
+draw_sodium <- function(n) rnorm(n, mean = 140, sd = 10)
+
+set.seed(551)
+percentile_coverage(draw_sodium, sd, truth = 10, patients = 15, studies = 1000)
+
+# the bootstrap distribution for one study
+set.seed(551)
+one_study <- draw_sodium(15)
+sd(one_study)
+hist(map_dbl(1:2000, \(i) sd(sample(one_study, replace = TRUE))))
+```

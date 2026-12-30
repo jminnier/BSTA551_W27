@@ -207,7 +207,7 @@
     "href": "quizzes.html#quiz-3-modules-15-22",
     "title": "Quiz Info",
     "section": "Quiz 3 (modules 15-22)",
-    "text": "Quiz 3 (modules 15-22)\nDetails will be posted here before the quiz opens."
+    "text": "Quiz 3 (modules 15-22)\nQuiz 3 has 12 questions: 7 multiple choice and 5 short calculations. The topics are:\n\nexponential families, and the Rao-Blackwell theorem, including the reason for each step of its proof\nchoosing between estimators with the mean squared error\nleast squares estimates and their standard errors, and the Gauss-Markov theorem\npivots, coverage, and the interpretation of a confidence interval\nthe \\(t\\) distribution\nWald intervals from the Fisher information, on the original scale and on the log scale\nintervals for counts when the Poisson model is wrong\n\nYou don’t need to run R. A calculator is enough."
   },
   {
     "objectID": "lessons/18_Gauss_Markov/18_Gauss_Markov.html#today",
@@ -3225,5 +3225,271 @@
     "title": "Module 20: Chi-Squared and t from Normal Samples; the t Interval",
     "section": "Simulation: coverage with the \\(t\\) critical value",
     "text": "Simulation: coverage with the \\(t\\) critical value\nThese are the same simulated Normal studies as before. We add the interval with the \\(t\\) critical value.\n\nnormal_studies |&gt;\n  mutate(t_covers = abs(xbar - 1.2) &lt; qt(0.975, df = size - 1) * s / sqrt(size)) |&gt;\n  group_by(size) |&gt;\n  summarise(z_with_s = mean(covers), t = mean(t_covers))\n\n# A tibble: 4 × 3\n   size z_with_s     t\n  &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;\n1     5    0.871 0.945\n2    10    0.92  0.953\n3    30    0.934 0.947\n4   100    0.945 0.949\n\n\nThe \\(t\\) interval has the correct coverage for every sample size, apart from simulation error. This agrees with Gosset’s theorem, which is exact for Normal data and does not need a large sample.\n\nWhat do you expect? In practice we don’t know that the data are Normal. Think of a variable from your own work that is clearly not Normal. Would you trust a \\(t\\) interval for its mean with 10 patients? With 100?"
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#today",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#today",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDefine the empirical distribution of a sample, and use it as an estimate of the population distribution.\nUse the plug-in principle to estimate a parameter.\nExplain why we resample with replacement, and what one resample represents.\nCalculate a bootstrap standard error in R for any statistic.\nExplain which properties of an estimator the bootstrap can estimate, and which it can’t.\n\nReading: Devore 8.5, up to “Bootstrap Interval Estimation”. Chihara and Hesterberg Sections 5.1 and 5.2 have more detail (optional).\nR code for this module: code_23_Bootstrap_SE.qmd"
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#warm-up",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#warm-up",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 04\nWhat is the standard error of an estimator? How did we find it for \\(\\bar{X}\\)?\n\nThe standard deviation of its sampling distribution. For \\(\\bar{X}\\) we used the rules for variances: \\(\\sigma/\\sqrt{n}\\), estimated by \\(s/\\sqrt{n}\\).\n\n\n\n\n2. From Module 22\nWhy was the Poisson standard error wrong for the emergency department visits?\n\nIt used the variance of the model, \\(\\lambda\\), but the true variance of the counts was much larger than the mean."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#example-c-reactive-protein-in-30-patients",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#example-c-reactive-protein-in-30-patients",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "Example: C-reactive protein in 30 patients",
+    "text": "Example: C-reactive protein in 30 patients\nC-reactive protein (CRP, mg/L) is a marker of inflammation. We have simulated measurements for 30 patients.\n\nset.seed(30)\ncrp &lt;- round(rlnorm(30, meanlog = 2.4, sdlog = 1), 1)\nc(mean = mean(crp), trimmed_mean = mean(crp, trim = 0.1), median = median(crp))\n\n        mean trimmed_mean       median \n     13.0100       9.4875       6.5000 \n\n\n\n\nCode\nggplot(tibble(crp), aes(x = crp)) +\n  geom_histogram(binwidth = 5, boundary = 0, fill = \"steelblue\", color = \"white\") +\n  labs(x = \"CRP (mg/L)\", y = \"Patients\")\n\n\n\n\n\n\n\n\n\nThe 10% trimmed mean leaves out the 3 lowest and the 3 highest values. Many papers report the median or a trimmed mean for skewed data, because a few very high values have a large effect on the mean.\n\nWe need a standard error for the estimate that we report. Guess which of the three has the smallest one."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#a-formula-for-each-standard-error",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#a-formula-for-each-standard-error",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "A formula for each standard error?",
+    "text": "A formula for each standard error?\n\n\n\n\n\n\n\n\nEstimator\nStandard error\nWhat we need to know\n\n\n\n\nMean\n\\(\\sigma/\\sqrt{n}\\)\n\\(\\sigma\\), which we estimate with \\(s\\)\n\n\nMedian\nabout \\(1\\big/\\big(2f(m)\\sqrt{n}\\big)\\) if \\(n\\) is large\nthe density \\(f\\) at the true median \\(m\\), which is hard to estimate from 30 patients\n\n\nTrimmed mean\nno simple formula\n\n\n\n\n\nIn Modules 11 to 13 we found standard errors from the Fisher information. For that we need a parametric model, and in Module 22 we saw what can happen when the model is wrong.\n\n\nIf we knew the population distribution, we could find any of these standard errors by simulation, as we have done since Module 02: draw many samples of 30 patients, calculate the estimate in each one, and take the standard deviation. The difficulty is that we have only one sample.\n\n\nThe bootstrap (Bradley Efron, 1979) uses the same simulation. It draws the samples from an estimate of the population distribution."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-plug-in-principle",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-plug-in-principle",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "The plug-in principle",
+    "text": "The plug-in principle\n\n\n\n\n\n\nDefinition: plug-in principle (Chihara and Hesterberg 5.2)\n\n\nTo estimate a quantity that describes the population, calculate the same quantity for the sample.\n\n\n\n\nWe have used this idea many times:\n\nThe population mean \\(\\mu\\) is estimated by the sample mean \\(\\bar{x}\\).\nThe standard error \\(\\sigma/\\sqrt{n}\\) is estimated by \\(s/\\sqrt{n}\\).\nThe information \\(I(\\theta)\\) is estimated by \\(I(\\hat\\theta)\\) in a Wald interval.\n\n\n\nThe standard error of an estimator depends on the statistic, on \\(n\\), and on the whole population distribution, which we call \\(F\\). The bootstrap plugs in an estimate of all of \\(F\\) instead of an estimate of one number such as \\(\\sigma\\).\n\n\nWe therefore need an estimate of a whole distribution that doesn’t assume a parametric model."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-empirical-distribution",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-empirical-distribution",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "The empirical distribution",
+    "text": "The empirical distribution\n\n\n\n\n\n\nDefinition: empirical distribution\n\n\nThe empirical distribution of a sample \\(x_1, \\ldots, x_n\\) is the discrete distribution with probability \\(\\dfrac{1}{n}\\) on each observation. Its cumulative distribution function is \\[\\hat{F}(x) = \\frac{\\text{number of observations} \\le x}{n} = \\frac{1}{n}\\sum_{i=1}^n \\mathbf{1}(x_i \\le x)\\]\n\n\n\n\nFor each fixed \\(x\\), the terms \\(\\mathbf{1}(X_i \\le x)\\) are Bernoulli variables with success probability \\(P(X_i \\le x) = F(x)\\). So \\(\\hat{F}(x)\\) is a sample proportion:\n\nIt is unbiased, \\(E[\\hat{F}(x)] = F(x)\\), and its variance is \\(F(x)[1 - F(x)]/n\\).\nBy the law of large numbers (Module 05), \\(\\hat{F}(x)\\) converges to \\(F(x)\\) as \\(n\\) increases.\n\n\n\nThis is why we can use \\(\\hat{F}\\) in place of \\(F\\). The approximation can be poor when \\(n\\) is small."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-empirical-distribution-approaches-the-population",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-empirical-distribution-approaches-the-population",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "The empirical distribution approaches the population",
+    "text": "The empirical distribution approaches the population\n\n\nCode\nset.seed(551)\nbind_rows(tibble(size = \"n = 30 (the CRP data)\", x = crp),\n          tibble(size = \"n = 300 (new simulated patients)\", x = rlnorm(300, meanlog = 2.4, sdlog = 1))) |&gt;\n  mutate(size = fct_inorder(size)) |&gt;\n  ggplot(aes(x = x)) +\n  stat_function(fun = \\(q) plnorm(q, 2.4, 1), color = \"#D0101A\", linewidth = 1.2) +\n  stat_ecdf(color = \"#1626C9\", linewidth = 1.2) +\n  facet_wrap(~ size) +\n  coord_cartesian(xlim = c(0, 100)) +\n  labs(x = \"CRP (mg/L)\", y = \"Cumulative probability\") +\n  theme(strip.text = element_text(size = 20))\n\n\n\n\n\n\n\n\n\nThe red curve is the distribution that was used to simulate the data, a lognormal distribution. The blue step function is \\(\\hat{F}\\), and it goes up by \\(1/n\\) at each observation. With 30 patients \\(\\hat{F}\\) follows the true curve only roughly. This sample has more low values than we would expect. With 300 patients the two curves are almost the same."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#mean-and-variance-of-the-empirical-distribution",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#mean-and-variance-of-the-empirical-distribution",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "Mean and variance of the empirical distribution",
+    "text": "Mean and variance of the empirical distribution\nLet \\(X^*\\) be one random draw from \\(\\hat{F}\\). It is equal to each \\(x_i\\) with probability \\(1/n\\), so we can use the definitions from probability for a discrete variable.\n\n\\[E(X^*) = \\sum_{i=1}^n x_i\\cdot\\frac{1}{n} = \\bar{x}\\]\n\n\n\\[\\text{Var}(X^*) = \\sum_{i=1}^n (x_i - \\bar{x})^2\\cdot\\frac{1}{n} = \\hat\\sigma^2\\]\n\n\nThis is the sample variance with \\(n\\) in the denominator instead of \\(n - 1\\): \\(\\;\\hat\\sigma^2 = \\dfrac{n-1}{n}s^2\\). We saw in Module 03 that it is biased, and slightly too small. We will come back to this in Module 24.\n\n\n\n\n\n\n\n\nNotation\n\n\nA star marks everything that comes from \\(\\hat{F}\\) instead of the population: \\(X^*\\) is a resampled observation, and \\(\\bar{X}^*\\) is the mean of a resample."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#what-is-one-resample",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#what-is-one-resample",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "What is one resample?",
+    "text": "What is one resample?\nTo draw one value from \\(\\hat{F}\\), we choose one of the 30 patients at random. For a sample of size \\(n = 30\\) we make 30 independent draws. A patient who was chosen can be chosen again, so this is sampling with replacement.\n\nset.seed(551)\nresample &lt;- sample(crp, size = 30, replace = TRUE)\nsort(resample)\n\n [1]  1.8  1.8  2.4  2.4  2.7  3.0  3.2  3.7  4.0  4.4  5.2  5.7  6.5  7.8  7.8\n[16]  7.8  9.4 10.4 12.3 14.5 23.4 24.5 24.5 26.6 26.6 26.6 39.4 39.4 48.9 48.9\n\nc(original_mean = mean(crp), resample_mean = mean(resample))\n\noriginal_mean resample_mean \n     13.01000      14.85333 \n\n\n\n\nOn average a resample of this size includes about 64% of the patients. Some are included twice or more.\nIf we sampled without replacement we would get the same 30 values each time, and the mean would never change.\nWe keep the size at \\(n = 30\\), because we want the standard error for a study of 30 patients."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-real-world-and-the-bootstrap-world",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-real-world-and-the-bootstrap-world",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "The real world and the bootstrap world",
+    "text": "The real world and the bootstrap world\n\n\n\n\n\n\n\n\n\nReal world\nBootstrap world\n\n\n\n\nPopulation\n\\(F\\), unknown\n\\(\\hat{F}\\), the empirical distribution of our sample\n\n\nParameter\n\\(\\theta\\), unknown\n\\(\\hat\\theta\\), the estimate from our sample (known)\n\n\nSample\n\\(X_1, \\ldots, X_n\\) from \\(F\\)\n\\(X_1^*, \\ldots, X_n^*\\) from \\(\\hat{F}\\)\n\n\nEstimate\n\\(\\hat\\theta\\)\n\\(\\hat\\theta^*\\)\n\n\nHow many samples\none\nas many as we like\n\n\nStandard error\nSD of \\(\\hat\\theta\\) over repeated studies\nSD of \\(\\hat\\theta^*\\) over resamples\n\n\n\n\nWe can’t calculate the last row of the “real world” column from the data. We can calculate it in the bootstrap world, and we use the result as our estimate.\n\n\nIn the bootstrap world, \\(\\hat\\theta^*\\) varies around \\(\\hat\\theta\\) in about the same way as \\(\\hat\\theta\\) varies around \\(\\theta\\) in repeated studies. This is an approximation, and it depends on how close \\(\\hat{F}\\) is to \\(F\\)."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-bootstrap-standard-error",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-bootstrap-standard-error",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "The bootstrap standard error",
+    "text": "The bootstrap standard error\n\n\n\n\n\n\nDefinition: bootstrap standard error (Devore 8.5)\n\n\n\nDraw a random sample of size \\(n\\) with replacement from \\(x_1, \\ldots, x_n\\).\nCalculate the statistic for this resample, and call it \\(\\hat\\theta_1^*\\).\nRepeat steps 1 and 2 many times to get \\(\\hat\\theta_1^*, \\hat\\theta_2^*, \\ldots, \\hat\\theta_B^*\\).\n\nThe bootstrap standard error is the standard deviation of these values: \\[s_{boot} = \\sqrt{\\frac{1}{B-1}\\sum_{b=1}^{B}\\left(\\hat\\theta_b^* - \\bar{\\theta}^*\\right)^2}, \\qquad \\bar\\theta^* = \\frac{1}{B}\\sum_{b=1}^B\\hat\\theta_b^*\\]\n\n\n\n\nThe distribution of \\(\\hat\\theta^*\\) is called the bootstrap distribution. The steps are the same for the mean, the median, a correlation or a regression coefficient, and only the statistic in step 2 changes."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-bootstrap-in-r",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#the-bootstrap-in-r",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "The bootstrap in R",
+    "text": "The bootstrap in R\n\nset.seed(551)\nboot &lt;- tibble(resample = 1:5000) |&gt;\n  mutate(x = map(resample, \\(i) sample(crp, replace = TRUE)),\n         boot_mean = map_dbl(x, mean),\n         boot_trimmed = map_dbl(x, \\(v) mean(v, trim = 0.1)),\n         boot_median = map_dbl(x, median))\n\nboot |&gt;\n  summarise(se_mean = sd(boot_mean),\n            se_trimmed = sd(boot_trimmed),\n            se_median = sd(boot_median))\n\n# A tibble: 1 × 3\n  se_mean se_trimmed se_median\n    &lt;dbl&gt;      &lt;dbl&gt;     &lt;dbl&gt;\n1    2.73       2.36      1.82\n\n\nEach row is one resample of 30 patients. The column x holds the 30 values, and we use the same resamples for all three statistics."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#checking-the-bootstrap-with-a-formula-we-know",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#checking-the-bootstrap-with-a-formula-we-know",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "Checking the bootstrap with a formula we know",
+    "text": "Checking the bootstrap with a formula we know\nFor the mean we don’t need a simulation. \\(\\bar{X}^*\\) is the mean of \\(n\\) independent draws from \\(\\hat{F}\\), and each draw has variance \\(\\hat\\sigma^2\\), so \\[\\text{SD}(\\bar{X}^*) = \\frac{\\hat\\sigma}{\\sqrt{n}} = \\sqrt{\\frac{n-1}{n}}\\cdot\\frac{s}{\\sqrt{n}}\\]\n\nn &lt;- length(crp)\nc(usual_formula = sd(crp) / sqrt(n),\n  exact_bootstrap = sqrt((n - 1) / n) * sd(crp) / sqrt(n),\n  simulated_bootstrap = sd(boot$boot_mean))\n\n      usual_formula     exact_bootstrap simulated_bootstrap \n           2.802890            2.755779            2.734594 \n\n\n\nThe bootstrap gives nearly the same answer as \\(s/\\sqrt{n}\\), and we didn’t use the formula. The small difference between the first two numbers is the factor \\(\\sqrt{29/30} = 0.983\\). The difference between the last two is there because we used 5,000 resamples and not all the possible ones.\n\n\nFor the mean there is no practical reason to use the bootstrap standard error. We checked it here so that we can trust the method for the trimmed mean and the median."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#three-bootstrap-distributions",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#three-bootstrap-distributions",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "Three bootstrap distributions",
+    "text": "Three bootstrap distributions\n\n\nCode\nestimates &lt;- tibble(statistic = c(\"Mean\", \"Trimmed mean\", \"Median\"),\n                    estimate = c(mean(crp), mean(crp, trim = 0.1), median(crp))) |&gt;\n  mutate(statistic = fct_inorder(statistic))\nboot |&gt;\n  select(Mean = boot_mean, `Trimmed mean` = boot_trimmed, Median = boot_median) |&gt;\n  pivot_longer(everything(), names_to = \"statistic\", values_to = \"value\") |&gt;\n  mutate(statistic = factor(statistic, levels = levels(estimates$statistic))) |&gt;\n  ggplot(aes(x = value)) +\n  geom_histogram(binwidth = 0.5, fill = \"steelblue\") +\n  geom_vline(data = estimates, aes(xintercept = estimate), color = \"#D0101A\", linewidth = 1.3) +\n  facet_wrap(~ statistic) +\n  labs(x = \"Statistic in the resample (mg/L)\", y = \"Resamples\") +\n  theme(strip.text = element_text(size = 20))\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nRed lines: estimates from the original sample\nMean\nTrimmed mean\nMedian\n\n\n\n\nEstimate\n13.0\n9.5\n6.5\n\n\nBootstrap standard error\n2.73\n2.36\n1.82\n\n\n\n\nThe median has the smallest standard error for these skewed data. Its bootstrap distribution is uneven, because the median of a resample is always one of the original values or the average of two of them."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#how-many-resamples",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#how-many-resamples",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "How many resamples?",
+    "text": "How many resamples?\n\n\nCode\nset.seed(551)\nexpand_grid(B = c(50, 200, 1000, 5000), attempt = 1:25) |&gt;\n  mutate(se = map_dbl(B, \\(b) sd(map_dbl(1:b, \\(i) median(sample(crp, replace = TRUE)))))) |&gt;\n  ggplot(aes(x = factor(B), y = se)) +\n  geom_jitter(width = 0.12, height = 0, size = 3, alpha = 0.6, color = \"#1626C9\") +\n  labs(x = \"Number of resamples, B\", y = \"Bootstrap SE of the median\")\n\n\n\n\n\n\n\n\n\nEach point is a bootstrap standard error of the median, always from the same 30 patients. The variation between the points is simulation error, and we can make it as small as we like by increasing \\(B\\). In this course we use at least 2,000 resamples for a standard error.\n\nThere is a second source of error. \\(\\hat{F}\\) comes from only 30 patients, and with another 30 patients we would get a different standard error. More resamples do not reduce this error, because they contain no new information about the population. For that we need more patients."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#simulation-how-accurate-is-the-bootstrap-standard-error",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#simulation-how-accurate-is-the-bootstrap-standard-error",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "Simulation: how accurate is the bootstrap standard error?",
+    "text": "Simulation: how accurate is the bootstrap standard error?\nWe know the population for these simulated data. We draw 500 studies of 30 patients from it, calculate the bootstrap standard error in each study, and compare it with the true standard error.\n\n\nCode for the 500 studies\nboot_se &lt;- function(x, statistic) {\n  sd(map_dbl(1:300, \\(i) statistic(sample(x, replace = TRUE))))\n}\ntrimmed &lt;- function(x) mean(x, trim = 0.1)\n\nset.seed(551)\ntruth &lt;- tibble(study = 1:20000) |&gt;\n  mutate(x = map(study, \\(i) rlnorm(30, meanlog = 2.4, sdlog = 1))) |&gt;\n  summarise(Mean = sd(map_dbl(x, mean)), Trimmed = sd(map_dbl(x, trimmed)), Median = sd(map_dbl(x, median))) |&gt;\n  pivot_longer(everything(), names_to = \"statistic\", values_to = \"true_se\")\n\nstudies &lt;- tibble(study = 1:500) |&gt;\n  mutate(x = map(study, \\(i) rlnorm(30, meanlog = 2.4, sdlog = 1)),\n         Mean = map_dbl(x, \\(v) boot_se(v, mean)),\n         Trimmed = map_dbl(x, \\(v) boot_se(v, trimmed)),\n         Median = map_dbl(x, \\(v) boot_se(v, median))) |&gt;\n  select(-x) |&gt;\n  pivot_longer(-study, names_to = \"statistic\", values_to = \"se\") |&gt;\n  mutate(statistic = factor(statistic, levels = c(\"Mean\", \"Trimmed\", \"Median\")))\n\n\n\n\nCode\nggplot(studies, aes(x = statistic, y = se)) +\n  geom_boxplot(fill = \"grey90\", width = 0.5, outlier.alpha = 0.4) +\n  geom_point(data = truth, aes(y = true_se), color = \"#D0101A\", size = 6, shape = 18) +\n  coord_cartesian(ylim = c(0, 12)) +\n  labs(x = NULL, y = \"Bootstrap SE in each study\")\n\n\n\n\n\n\n\n\n\nThe red diamonds are the true standard errors. For the trimmed mean and the median the bootstrap is about right on average, although it varies between studies. For the mean it is too small in most studies, because many samples include few of the rare, very high CRP values. Our own sample is an example: its bootstrap standard error is 2.7, and the true value is 4.4. The formula \\(s/\\sqrt{n}\\) has the same problem."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#what-the-bootstrap-can-and-cant-estimate",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#what-the-bootstrap-can-and-cant-estimate",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "What the bootstrap can and can’t estimate",
+    "text": "What the bootstrap can and can’t estimate\n\n\n\n\n\n\n\nThe bootstrap distribution approximates\nIt does not\n\n\n\n\nthe spread of the sampling distribution (standard error)\nfind the true value of \\(\\theta\\): it is centered near \\(\\hat\\theta\\)\n\n\nits shape, for example skewness\nimprove the estimate \\(\\hat\\theta\\)\n\n\nthe bias of \\(\\hat\\theta\\), from \\(\\bar\\theta^* - \\hat\\theta\\)\nadd information beyond the original \\(n\\) patients\n\n\n\n\nFor the trimmed mean, the average of the resamples is 9.9 and the estimate is 9.5, so the estimated bias is 0.4. This is small compared with the standard error of 2.4.\n\n\n\n\n\n\n\n\nThe resampling should copy the study\n\n\nDrawing single observations with replacement assumes that the sample is iid. If patients come from two treatment groups, or if several measurements come from the same patient, a resample has to be drawn in the same way as the original data."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#activity-what-should-one-resample-look-like",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#activity-what-should-one-resample-look-like",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "Activity: what should one resample look like?",
+    "text": "Activity: what should one resample look like?\n\nEach group has a small data set in the class R file, and a statistic without a simple formula for its standard error.\n\nGroup A: hours of sleep and HbA1c in 20 patients with diabetes. The statistic is the correlation.\nGroup B: length of stay for 15 patients on one unit and 40 on another. The statistic is the difference in medians.\nGroup C: waiting times of 40 patients in a clinic. The statistic is the 90th percentile.\n\n\nWhat is the parameter, and what is the plug-in estimate?\nBefore you write any code, describe in words how to draw one resample. What has to stay together, and what has to stay fixed?\nComplete the code and find the bootstrap standard error with 2,000 resamples.\nMake a histogram of the bootstrap distribution. Is there anything about it that worries you?\nNow try the “other” resampling scheme in the R file (Group C: the mean instead of the 90th percentile). What changes, and why?\n\n17 minutes: 11 to work, 6 to report. Each group explains how it drew a resample, and shows its histogram."
+  },
+  {
+    "objectID": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#references",
+    "href": "lessons/23_Bootstrap_SE/23_Bootstrap_SE.html#references",
+    "title": "Module 23: The Bootstrap and Standard Errors",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Section 8.5.\nChihara LM, Hesterberg TC. Mathematical Statistics with Resampling and R. Wiley. Sections 5.1, 5.2, 5.6 and 5.8 (optional).\nCasella G, Berger RL. Statistical Inference, 2nd ed. Duxbury; 2002. Section 10.1.4 (bootstrap standard errors) and Example 10.2.3 (standard error of the median; optional)."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#today",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#today",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nCalculate two kinds of bootstrap confidence interval: from the bootstrap standard error, and from percentiles.\nExplain when the two intervals differ, and which one to report.\nDescribe the idea of the studentized bootstrap for skewed data.\nUse a simulation to check the coverage of a bootstrap interval.\nRecognize situations in which the bootstrap does not work, and explain why.\n\nReading: Devore 8.5, from “Bootstrap Interval Estimation”. Chihara and Hesterberg Sections 5.3 and 7.5 (optional).\nR code for this module: code_24_Bootstrap_Intervals.qmd"
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#warm-up",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#warm-up",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 23\nIn one sentence, what is the bootstrap standard error of the median?\n\nThe standard deviation of the medians of many resamples, where each resample has \\(n\\) observations drawn with replacement from our data.\n\n\n\n\n2. From Module 19\nWhat does it mean that a method has 95% coverage?\n\nIn repeated studies, 95% of the intervals that the method produces contain the true value of the parameter."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#example-intervals-for-the-crp-data",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#example-intervals-for-the-crp-data",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Example: intervals for the CRP data",
+    "text": "Example: intervals for the CRP data\nWe continue with CRP (mg/L) in 30 patients. In Module 23 we found bootstrap standard errors for three summaries of a skewed distribution.\n\nset.seed(30)\ncrp &lt;- round(rlnorm(30, meanlog = 2.4, sdlog = 1), 1)\n\nset.seed(551)\nboot &lt;- tibble(resample = 1:5000) |&gt;\n  mutate(x = map(resample, \\(i) sample(crp, replace = TRUE)),\n         boot_mean = map_dbl(x, mean),\n         boot_trimmed = map_dbl(x, \\(v) mean(v, trim = 0.1)),\n         boot_median = map_dbl(x, median))\n\n\nFor a paper we would like a 95% confidence interval for each of them.\n\n\n\nFor the mean we have the \\(t\\) interval from Module 20. The data are strongly skewed and \\(n = 30\\), so its coverage is in doubt.\nFor the median and the trimmed mean we have no interval yet."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#an-interval-from-the-bootstrap-standard-error",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#an-interval-from-the-bootstrap-standard-error",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "An interval from the bootstrap standard error",
+    "text": "An interval from the bootstrap standard error\nThe first method replaces the standard error in a familiar interval.\n\n\n\n\n\n\nDefinition: bootstrap standard error interval (Devore 8.5)\n\n\n\\[\\hat\\theta \\pm t_{\\alpha/2,\\,n-1}\\cdot s_{boot}\\]\n\\(\\hat\\theta\\) is the estimate from the original sample, and \\(s_{boot}\\) is the bootstrap standard error.\n\n\n\n\nThis interval is appropriate when the bootstrap distribution is approximately Normal and its bias is small. These are the same conditions as for a Wald interval: the estimate is approximately Normal, and we have a good estimate of its standard error.\n\n\n\nmedian(crp) + c(-1, 1) * qt(0.975, df = 29) * sd(boot$boot_median)\n\n[1]  2.767525 10.232475\n\n\n\n\n\n\n\n\n\n\nOne name for two methods\n\n\nDevore calls this the “bootstrap \\(t\\) interval”. In Chihara and Hesterberg, and in most software and papers, “bootstrap \\(t\\)” is the name of a different method, which we see later today. In this course we say “bootstrap standard error interval” for this one."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-percentile-interval",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-percentile-interval",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "The percentile interval",
+    "text": "The percentile interval\nIf the bootstrap distribution is skewed, a symmetric interval around \\(\\hat\\theta\\) does not describe it well. We can use the percentiles of the bootstrap distribution instead.\n\n\n\n\n\n\nDefinition: bootstrap percentile interval (Devore 8.5)\n\n\nThe limits of the 95% percentile interval are the 2.5th and the 97.5th percentiles of the bootstrap distribution.\nFor confidence level \\(100(1-\\alpha)\\%\\) we use the \\(\\alpha/2\\) and \\(1 - \\alpha/2\\) quantiles.\n\n\n\n\n\nquantile(boot$boot_median, probs = c(0.025, 0.975))\n\n 2.5% 97.5% \n 4.80 11.55 \n\n\n\n\n\nThe interval contains the middle 95% of the resampled estimates, and it can be asymmetric around \\(\\hat\\theta\\).\nThe limits are always possible values of the statistic. A percentile interval for a proportion can’t go below 0.\nThe percentiles are in the tails, so we need more resamples than for a standard error. We use 5,000."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-two-intervals-for-the-crp-data",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-two-intervals-for-the-crp-data",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "The two intervals for the CRP data",
+    "text": "The two intervals for the CRP data\n\n\nCode\nlong &lt;- boot |&gt;\n  select(Mean = boot_mean, `Trimmed mean` = boot_trimmed, Median = boot_median) |&gt;\n  pivot_longer(everything(), names_to = \"statistic\", values_to = \"value\") |&gt;\n  mutate(statistic = factor(statistic, levels = c(\"Mean\", \"Trimmed mean\", \"Median\")))\nintervals &lt;- long |&gt;\n  group_by(statistic) |&gt;\n  summarise(se = sd(value), low = quantile(value, 0.025), high = quantile(value, 0.975)) |&gt;\n  mutate(estimate = c(mean(crp), mean(crp, trim = 0.1), median(crp)),\n         se_low = estimate - qt(0.975, 29) * se, se_high = estimate + qt(0.975, 29) * se)\nggplot(long, aes(x = value)) +\n  geom_histogram(binwidth = 0.5, fill = \"grey75\") +\n  geom_segment(data = intervals, aes(x = se_low, xend = se_high, y = -40, yend = -40), color = \"#D0101A\", linewidth = 3) +\n  geom_segment(data = intervals, aes(x = low, xend = high, y = -90, yend = -90), color = \"#1626C9\", linewidth = 3) +\n  geom_point(data = intervals, aes(x = estimate, y = -65), size = 4) +\n  facet_wrap(~ statistic) +\n  labs(x = \"Statistic in the resample (mg/L)\", y = \"Resamples\") +\n  theme(strip.text = element_text(size = 20))\n\n\n\n\n\n\n\n\n\nBelow each histogram, the point is the estimate from the original sample, the red line is the bootstrap standard error interval, and the blue line is the percentile interval."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-percentile-interval-and-a-change-of-scale",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-percentile-interval-and-a-change-of-scale",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "The percentile interval and a change of scale",
+    "text": "The percentile interval and a change of scale\nSuppose that we analyze \\(\\log(\\theta)\\) instead of \\(\\theta\\). Percentiles keep their order under an increasing function, so \\[\\text{the 2.5th percentile of } \\log(\\hat\\theta^*) = \\log(\\text{the 2.5th percentile of } \\hat\\theta^*)\\]\n\nWe get the same percentile interval on both scales. The standard error interval depends on the scale:\n\nmean_se &lt;- mean(crp) + c(-1, 1) * qt(0.975, 29) * sd(boot$boot_mean)\nlog_se &lt;- exp(log(mean(crp)) + c(-1, 1) * qt(0.975, 29) * sd(log(boot$boot_mean)))\npercentile &lt;- quantile(boot$boot_mean, c(0.025, 0.975))\npercentile_log &lt;- exp(quantile(log(boot$boot_mean), c(0.025, 0.975)))\n\nrbind(mean_se, log_se, percentile, percentile_log)\n\n                   2.5%    97.5%\nmean_se        7.417128 18.60287\nlog_se         8.417533 20.10804\npercentile     8.189833 18.84683\npercentile_log 8.189833 18.84683\n\n\n\n\nIn Module 21 we calculated Wald intervals for odds ratios on the log scale, because the estimate is closer to Normal there. With the percentile interval we don’t have to choose a scale."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#emergency-department-visits-from-module-22",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#emergency-department-visits-from-module-22",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Emergency department visits from Module 22",
+    "text": "Emergency department visits from Module 22\nThe number of visits for 100 patients was overdispersed, and the Poisson interval was too narrow.\n\n\nCode for the four intervals\nset.seed(551)\ned_visits &lt;- rnbinom(100, size = 0.8, mu = 2)\ned_mean &lt;- mean(ed_visits)\nset.seed(551)\ned_boot &lt;- map_dbl(1:5000, \\(i) mean(sample(ed_visits, replace = TRUE)))\nlimits &lt;- function(estimate, critical, se) estimate + c(-1, 1) * critical * se\nrbind(`Wald, Poisson model` = limits(ed_mean, 1.96, sqrt(ed_mean / 100)),\n      `t interval` = limits(ed_mean, qt(0.975, 99), sd(ed_visits) / 10),\n      `Bootstrap standard error` = limits(ed_mean, qt(0.975, 99), sd(ed_boot)),\n      `Bootstrap percentile` = quantile(ed_boot, c(0.025, 0.975))) |&gt;\n  as_tibble(rownames = \"Method\", .name_repair = \\(x) c(\"Lower\", \"Upper\")) |&gt;\n  mutate(Width = Upper - Lower) |&gt;\n  knitr::kable(digits = 2)\n\n\n\n\n\nMethod\nLower\nUpper\nWidth\n\n\n\n\nWald, Poisson model\n2.11\n2.71\n0.61\n\n\nt interval\n1.76\n3.06\n1.30\n\n\nBootstrap standard error\n1.75\n3.07\n1.31\n\n\nBootstrap percentile\n1.80\n3.10\n1.30\n\n\n\n\n\n\n\nThe last three methods agree, and their intervals are about twice as wide as the Poisson interval. None of them uses the Poisson model.\nThe percentile interval is shifted slightly to the right, because the counts are skewed.\n\n\n\nWith 100 patients and a mean, the \\(t\\) interval is enough. The bootstrap is more useful for statistics without a formula, for example the ratio of two means, a median, or a difference between two percentiles."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#skewed-data-where-do-the-intervals-miss",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#skewed-data-where-do-the-intervals-miss",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Skewed data: where do the intervals miss?",
+    "text": "Skewed data: where do the intervals miss?\nFor the mean of skewed data, both the \\(t\\) interval and the percentile interval have a problem. The estimate and its standard error are related: samples without any high values have a small mean and a small standard deviation.\n\n\nCode\nset.seed(551)\nratios &lt;- tibble(study = 1:20000) |&gt;\n  mutate(x = map(study, \\(i) rlnorm(30, meanlog = 2.4, sdlog = 1)),\n         ratio = map_dbl(x, \\(v) (mean(v) - exp(2.9)) / (sd(v) / sqrt(30))))\nggplot(ratios, aes(x = ratio)) +\n  geom_histogram(aes(y = after_stat(density)), binwidth = 0.2, fill = \"grey75\") +\n  stat_function(fun = \\(q) dt(q, df = 29), color = \"#D0101A\", linewidth = 1.3) +\n  geom_vline(xintercept = c(-1, 1) * qt(0.975, 29), linetype = \"dashed\") +\n  coord_cartesian(xlim = c(-7, 4)) +\n  labs(x = expression((bar(X) - mu) / (S / sqrt(n))), y = \"Density\")\n\n\n\n\n\n\n\n\n\nThe histogram has the ratio from 20,000 simulated studies of 30 patients, and the red curve is the \\(t\\) distribution with 29 degrees of freedom. The ratio is below \\(-2.05\\) in 12% of the studies and above 2.05 in 0.2%, instead of 2.5% on each side. In almost all of the studies where the interval misses, it is too low."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-studentized-bootstrap",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-studentized-bootstrap",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "The studentized bootstrap",
+    "text": "The studentized bootstrap\nIf the ratio does not have a \\(t\\) distribution, we can estimate its distribution with the bootstrap. For each resample we calculate \\(\\;t^* = \\dfrac{\\bar{x}^* - \\bar{x}}{s^*/\\sqrt{n}}\\).\n\n\n\n\n\n\n\nResult: studentized bootstrap interval, also called bootstrap \\(t\\) (Chihara and Hesterberg 7.5)\n\n\nWith the 2.5th and 97.5th percentiles of \\(t^*\\), called \\(t^*_{0.025}\\) and \\(t^*_{0.975}\\), an approximate 95% interval for \\(\\mu\\) is \\[\\left(\\bar{x} - t^*_{0.975}\\frac{s}{\\sqrt{n}},\\;\\; \\bar{x} - t^*_{0.025}\\frac{s}{\\sqrt{n}}\\right)\\]\n\n\n\n\nt_star &lt;- map_dbl(boot$x, \\(v) (mean(v) - mean(crp)) / (sd(v) / sqrt(30)))\nmean(crp) - quantile(t_star, c(0.975, 0.025)) * sd(crp) / sqrt(30)\n\n   97.5%     2.5% \n 8.50209 22.91657 \n\n\n\n\nThe upper percentile of \\(t^*\\) gives the lower limit, as for the pivots in Module 19. The interval extends further to the right than the \\(t\\) interval, which is 7.3 to 18.7. The 2026 slides on bootstrap intervals have more detail, and also describe the BCa interval (optional)."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#simulation-coverage-for-a-skewed-variable",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#simulation-coverage-for-a-skewed-variable",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Simulation: coverage for a skewed variable",
+    "text": "Simulation: coverage for a skewed variable\nWe draw 1,000 studies from the CRP population, whose true mean is \\(e^{2.9} = 18.2\\), and calculate each interval.\n\n\nCode: one_study() calculates the four intervals for one simulated study\none_study &lt;- function(patients) {\n  x &lt;- rlnorm(patients, meanlog = 2.4, sdlog = 1)\n  resamples &lt;- matrix(sample(x, patients * 1000, replace = TRUE), nrow = patients)\n  means &lt;- colMeans(resamples)\n  sds &lt;- sqrt((colMeans(resamples^2) - means^2) * patients / (patients - 1))\n  se &lt;- sd(x) / sqrt(patients)\n  crit &lt;- qt(0.975, patients - 1)\n  q_mean &lt;- quantile(means, c(0.025, 0.975))\n  q_t &lt;- quantile((means - mean(x)) / (sds / sqrt(patients)), c(0.025, 0.975), na.rm = TRUE)\n  tibble(method = c(\"t interval\", \"Bootstrap SE\", \"Percentile\", \"Studentized\"),\n         lower = mean(x) - c(crit * se, crit * sd(means), mean(x) - q_mean[[1]], q_t[[2]] * se),\n         upper = mean(x) + c(crit * se, crit * sd(means), q_mean[[2]] - mean(x), -q_t[[1]] * se))\n}\n\n\n\n\nCode\nset.seed(551)\ncoverage &lt;- expand_grid(patients = c(15, 30, 100), study = 1:1000) |&gt;\n  mutate(result = map(patients, one_study)) |&gt;\n  unnest(result) |&gt;\n  group_by(patients, method = fct_inorder(method)) |&gt;\n  summarise(covers = mean(lower &lt;= exp(2.9) & exp(2.9) &lt;= upper), .groups = \"drop\")\n\ncoverage |&gt;\n  pivot_wider(names_from = patients, values_from = covers, names_prefix = \"n = \") |&gt;\n  knitr::kable(digits = 2)\n\n\n\n\n\nmethod\nn = 15\nn = 30\nn = 100\n\n\n\n\nt interval\n0.87\n0.89\n0.91\n\n\nBootstrap SE\n0.86\n0.88\n0.91\n\n\nPercentile\n0.85\n0.89\n0.91\n\n\nStudentized\n0.91\n0.92\n0.93\n\n\n\n\n\n\nWith small samples of very skewed data, none of the intervals reaches 95%. The studentized interval is the closest.\nThe percentile interval has about the same coverage as the \\(t\\) interval for the mean, so the bootstrap does not remove the need for a larger sample.\nFor all four methods the coverage improves as \\(n\\) increases."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#when-the-sample-is-very-small",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#when-the-sample-is-very-small",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "When the sample is very small",
+    "text": "When the sample is very small\nFor Normal data the \\(t\\) interval is exact. We can compare it with the percentile interval for the mean when there are only 5 patients.\n\nThe bootstrap means have a standard deviation of \\(\\hat\\sigma/\\sqrt{n} = \\sqrt{\\frac{n-1}{n}}\\,\\frac{s}{\\sqrt{n}}\\), so the percentile interval is roughly \\[\\bar{x} \\pm 1.96\\,\\sqrt{\\frac{n-1}{n}}\\cdot\\frac{s}{\\sqrt{n}}\\]\n\n\n\n\n\n\n\n\n\n\\(n\\)\nMultiplier of \\(s/\\sqrt{n}\\), \\(t\\) interval\nMultiplier, percentile interval\nCoverage, percentile interval\n\n\n\n\n5\n2.78\n1.75\n83%\n\n\n10\n2.26\n1.86\n90%\n\n\n20\n2.09\n1.91\n93%\n\n\n\n(The coverage is from a simulation with 3,000 studies for each \\(n\\).)\n\n\nThe percentile interval is too short for two reasons. It uses the variance with \\(n\\) in the denominator, and it does not allow for the uncertainty in \\(s\\), which the \\(t\\) critical value does. The bootstrap is often recommended for small samples, but with fewer than about 20 patients it needs as much caution as any other large-sample method."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-bootstrap-fails-for-the-maximum",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#the-bootstrap-fails-for-the-maximum",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "The bootstrap fails for the maximum",
+    "text": "The bootstrap fails for the maximum\nSuppose that \\(X_1, \\ldots, X_n\\) are Uniform\\((0, \\theta)\\), and we estimate \\(\\theta\\) with the largest observation, as in Module 09.\n\n\nCode\nset.seed(551)\nuniform_sample &lt;- runif(50, 0, 10)\nbind_rows(tibble(world = \"Sampling distribution of the maximum\",\n                 maximum = map_dbl(1:5000, \\(i) max(runif(50, 0, 10)))),\n          tibble(world = \"Bootstrap distribution from one sample\",\n                 maximum = map_dbl(1:5000, \\(i) max(sample(uniform_sample, replace = TRUE))))) |&gt;\n  mutate(world = fct_inorder(world)) |&gt;\n  ggplot(aes(x = maximum)) +\n  geom_histogram(binwidth = 0.05, boundary = 10, fill = \"steelblue\") +\n  geom_vline(xintercept = 10, color = \"#D0101A\", linewidth = 1.2) +\n  facet_wrap(~ world, scales = \"free_y\") +\n  coord_cartesian(xlim = c(8.8, 10.05)) +\n  labs(x = \"Maximum of 50 observations (red line: true value, 10)\", y = \"Count\") +\n  theme(strip.text = element_text(size = 18))\n\n\n\n\n\n\n\n\n\nThe maximum of a resample is equal to the maximum of the original sample unless that patient is not drawn at all: \\[P(\\text{max}^* = \\text{max}) = 1 - \\left(1 - \\frac{1}{n}\\right)^n \\;\\approx\\; 1 - e^{-1} = 0.63\\]\n\nThe resampled maximum can never be above the observed one, and \\(\\theta\\) always is. So the percentile interval has a coverage of zero, and a larger sample does not help."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#why-the-maximum-is-different",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#why-the-maximum-is-different",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Why the maximum is different",
+    "text": "Why the maximum is different\nThe bootstrap works well when the statistic depends on many observations, and each of them has a small effect. The mean, a trimmed mean, a correlation or a regression slope are of this kind, and they are also approximately Normal in large samples.\n\nIt can fail in three situations:\n\nThe statistic depends on a few observations in the tail, such as the maximum. The sample has too little information about that part of the population.\nThe sample is small or misses an important part of the population. A value that is not in the sample is never in a resample. If none of our patients is older than 80, the same is true for all of the resamples.\nThe observations are not independent. In Module 22, patients in the same clinic had similar outcomes. If we resample single patients, we ignore the clinics, and the standard error is too small.\n\n\n\n\n\n\n\n\n\nClustered data\n\n\nWe can resample whole clinics with replacement and keep all the patients of each selected clinic. This copies the way in which the data were collected. It needs a reasonable number of clinics, because the clinics are now the units that we resample."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#which-interval-should-we-report",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#which-interval-should-we-report",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Which interval should we report?",
+    "text": "Which interval should we report?\n\n\n\n\n\n\n\nSituation\nA reasonable choice\n\n\n\n\nMean, moderate \\(n\\), no strong skewness\n\\(t\\) interval\n\n\nStatistic without a formula, bootstrap distribution close to Normal\nbootstrap standard error interval\n\n\nStatistic without a formula, skewed bootstrap distribution\npercentile interval, or BCa if software offers it\n\n\nMean of skewed data\nstudentized bootstrap, or a transformation\n\n\nProportion with few events\nscore interval (Module 22)\n\n\nMaximum or minimum\nan interval from the model, for example from a pivot\n\n\nClustered data\nresample clusters, or use a mixed model\n\n\n\n\nIn a paper we state the type of bootstrap interval, the number of resamples, and what was resampled. For example: “We calculated 95% percentile intervals from 5,000 bootstrap samples of patients.”"
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#activity-would-you-trust-this-interval",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#activity-would-you-trust-this-interval",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Activity: would you trust this interval?",
+    "text": "Activity: would you trust this interval?\n\nEach group has a statistic, a true distribution, and a sample size. The class R file has a function that estimates the coverage of the 95% percentile interval.\n\nGroup A: the 95th percentile of a skewed biomarker, to set an upper reference limit. 20 patients.\nGroup B: the proportion of patients with a rare side effect. The true risk is 3%. 40 patients.\nGroup C: the standard deviation of a lab measurement with a Normal distribution. 15 patients.\n\n\nBefore you run any code, predict whether the coverage will be close to 95%. Give a reason.\nRun the simulation. When the interval misses, is it too low or too high?\nLook at the bootstrap distribution for one sample. What do the resamples leave out?\nFind a sample size for which you would trust the interval.\n\n17 minutes: 11 to work, 6 to report. Each group shows its coverage and gives its advice to an investigator."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#references",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#references",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Section 8.5.\nChihara LM, Hesterberg TC. Mathematical Statistics with Resampling and R. Wiley. Sections 5.3, 5.8 and 7.5 (optional)."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#comparing-the-two-intervals",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#comparing-the-two-intervals",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Comparing the two intervals",
+    "text": "Comparing the two intervals\n\n\nCode\nintervals |&gt;\n  transmute(Statistic = fct_recode(statistic, Trimmed = \"Trimmed mean\"), Estimate = estimate,\n            `Standard error interval (red)` = str_glue(\"{format(round(se_low, 1), nsmall = 1)} to {format(round(se_high, 1), nsmall = 1)}\"),\n            `Percentile interval (blue)` = str_glue(\"{format(round(low, 1), nsmall = 1)} to {format(round(high, 1), nsmall = 1)}\")) |&gt;\n  knitr::kable(digits = 1, align = \"lccc\")\n\n\n\n\n\n\n\n\n\n\n\nStatistic\nEstimate\nStandard error interval (red)\nPercentile interval (blue)\n\n\n\n\nMean\n13.0\n7.4 to 18.6\n8.2 to 18.8\n\n\nTrimmed\n9.5\n4.7 to 14.3\n6.3 to 15.4\n\n\nMedian\n6.5\n2.8 to 10.2\n4.8 to 11.6\n\n\n\n\n\n\n\nFor the mean and the trimmed mean, the percentile interval is shifted slightly to the right, because the bootstrap distributions are skewed.\nFor the median the difference is larger. We would report the percentile interval here, because the bootstrap distribution is far from Normal.\n\n\n\n\n\n\n\n\n\nA check that is only possible with simulated data\n\n\nThe population that we used has a mean of \\(e^{2.9} = 18.2\\) and a median of \\(e^{2.4} = 11.0\\). Both percentile intervals contain the true value, but only just. In this sample there are fewer high values than we would expect."
+  },
+  {
+    "objectID": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#exit-ticket",
+    "href": "lessons/24_Bootstrap_Intervals/24_Bootstrap_Intervals.html#exit-ticket",
+    "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/SaXw491fEN\nDue 7 days after class"
   }
 ]
