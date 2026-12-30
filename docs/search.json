@@ -39,7 +39,7 @@
     "href": "syllabus.html#assessment",
     "title": "BSTA 551 Syllabus",
     "section": "Assessment",
-    "text": "Assessment\n\nBreakdown\n\n\n\nComponent\nWeight\nDetails\n\n\n\n\nHomework (HW 1-8)\n35%\nCompletion-graded; due Thursdays at 11pm. HW 0 is not graded.\n\n\nQuizzes (3)\n24%\n8% each; online in Brightspace, open Wednesday 3pm to Sunday 11pm. See Quiz Info.\n\n\nFinal exam\n30%\nTake-home; released Monday, March 8 after class, due Tuesday, March 16 at 11pm.\n\n\nParticipation\n11%\nExit tickets: complete at least 11 of the 18.\n\n\n\nIn-class activities are not graded.\n\nGrading & Requirements\nLetter grades will be assigned roughly according to the following scheme: A (&gt;=93%), A- (90-92%), B+ (88-89%), B(83-87%), B- (80-82%), C+(78-79%), C(73-77%), C- (70-72%), D (60 – 69%), F(&lt;60%).\n\n\nHomework grading\n[Identical to Dr. Nicky Wakim’s BSTA 550 approach to homework!]\nNo student has the same amount of time available to dedicate to homework. This class may not be a priority to you, you may be taking several other courses, or you may need to dedicate time to other activities. Homework assignments are formative assessments, meaning its purpose is to help you learn and practice. To reduce the pressure on you to have perfect homework (the first time around), I have a very simple grading policy: Your homework will be given a check mark if you turn in 75% of the question parts completed (whether the 75% is correct or wrong). I highly encourage you to stay up-to-date with the homeworks and put in as much effort as you can. This will be the most helpful work in this class!\nIf you turn in the homework on time, I will give you feedback (on one or more complete problems). There is no penalty for turning in the homework late, but you will not get feedback on your work. Please make sure to check the solutions or go to office hours to assess your work.\n\n\nQuizzes\nThere are three quizzes, each worth 8%, run the same way as the BSTA 550 quizzes. Each is written to take about 30 minutes but is untimed, and is open from Wednesday at 3pm to Sunday at 11pm. Quizzes have 10-15 mostly conceptual questions with some short calculations, each worth 1 point, graded for correctness with partial credit for shown work and reasoning. They are open book and open notes, but you must work alone and may not use AI tools. There are no corrections or retakes. A practice quiz is posted before Quiz 1. Full rules are on the Quiz Info page.\n\n\nFinal exam\nThe final is a take-home set of simulation and theory problems. It is cumulative, with emphasis on modules 23-34, which the quizzes do not cover. Plan on 6-8 hours of work. It is released after class on Monday, March 8 and due Tuesday, March 16, 2027 at 11pm. You may use your notes, the textbook and this website, but you must work alone and may not use AI tools.\n\n\nParticipation\nParticipation is measured by exit tickets, one per class meeting, due 7 days after class. Complete at least 11 of the 18 for full participation credit. Each exit ticket also asks you to predict something about the next class; we start the next class with the results.\n\n\nViewing Grades in Brightspace\nPoints are posted to the Brightspace Gradebook (“Grades” in the left navigation)."
+    "text": "Assessment\n\nBreakdown\n\n\n\nComponent\nWeight\nDetails\n\n\n\n\nHomework (HW 1-8)\n35%\nCompletion-graded; due Thursdays at 11pm. HW 0 is not graded.\n\n\nQuizzes (3)\n24%\n8% each; online in Brightspace, open Wednesday 3pm to Sunday 11pm. See Quiz Info.\n\n\nFinal exam\n30%\nTake-home; released Monday, March 8 after class, due Tuesday, March 16 at 11pm.\n\n\nParticipation\n11%\nExit tickets: complete at least 11 of the 18.\n\n\n\nIn-class activities are not graded.\n\nGrading & Requirements\nLetter grades will be assigned roughly according to the following scheme: A (&gt;=93%), A- (90-92%), B+ (88-89%), B(83-87%), B- (80-82%), C+(78-79%), C(73-77%), C- (70-72%), D (60 – 69%), F(&lt;60%).\n\n\nHomework grading\n[Identical to Dr. Nicky Wakim’s BSTA 550 approach to homework!]\nNo student has the same amount of time available to dedicate to homework. This class may not be a priority to you, you may be taking several other courses, or you may need to dedicate time to other activities. Homework assignments are formative assessments, meaning its purpose is to help you learn and practice. To reduce the pressure on you to have perfect homework (the first time around), I have a very simple grading policy: Your homework will be given a check mark if you turn in 75% of the question parts completed (whether the 75% is correct or wrong). I highly encourage you to stay up-to-date with the homeworks and put in as much effort as you can. This will be the most helpful work in this class!\nIf you turn in the homework on time, I will give you feedback (on one or more complete problems). There is no penalty for turning in the homework late, but you will not get feedback on your work. Please make sure to check the solutions or go to office hours to assess your work.\n\n\nQuizzes\nThere are three quizzes, each worth 8%, run the same way as the BSTA 550 quizzes. Each is written to take about 30 minutes but is untimed, and is open from Wednesday at 3pm to Sunday at 11pm. Quizzes have 10-15 mostly conceptual questions with some short calculations, each worth 1 point, graded for correctness with partial credit for shown work and reasoning. They are open book and open notes, but you must work alone and may not use AI tools. There are no corrections or retakes. A practice quiz is posted before Quiz 1. Full rules are on the Quiz Info page.\n\n\nFinal exam\nThe final is a take-home set of simulation and theory problems. It is cumulative, with emphasis on modules 23-34, which the quizzes do not cover. Plan on about 6 hours of work. It is released after class on Monday, March 8 and due Tuesday, March 16, 2027 at 11pm. You may use your notes, the textbook and this website, but you must work alone and may not use AI tools.\n\n\nParticipation\nParticipation is measured by exit tickets, one per class meeting, due 7 days after class. Complete at least 11 of the 18 for full participation credit. Each exit ticket also asks you to predict something about the next class; we start the next class with the results.\n\n\nViewing Grades in Brightspace\nPoints are posted to the Brightspace Gradebook (“Grades” in the left navigation)."
   },
   {
     "objectID": "syllabus.html#course-instructor-evaluations",
@@ -4541,5 +4541,495 @@
     "title": "Homework 8",
     "section": "Questions",
     "text": "Questions\n\nProblem 1: Time to relapse (Module 29)\nThe time to relapse (in weeks) of patients after treatment for alcohol use disorder is modeled as Exponential with rate \\(\\lambda\\), so \\(E(X) = 1/\\lambda\\) and the information in one observation is \\(I(\\lambda) = 1/\\lambda^2\\). With the standard program the mean is 15 weeks. A new program has these results for \\(n = 10\\) patients:\n\nrelapse &lt;- c(2, 31, 9, 54, 16, 3, 72, 24, 11, 38)\n\nPart a. Derive the Wald, score and likelihood ratio statistics for \\(H_0: \\lambda = \\lambda_0\\). Write each one as a function of \\(n\\) and \\(r = \\lambda_0\\bar{x}\\). Show that the Wald and the score statistics are equal in this model.\nPart b. Now use the mean \\(\\mu = 1/\\lambda\\) as the parameter, with \\(\\hat\\mu = \\bar{x}\\) and \\(I(\\mu) = 1/\\mu^2\\). Derive the Wald statistic for \\(H_0: \\mu = \\mu_0\\). For the relapse data and a mean of 15 weeks, calculate the two Wald statistics (for \\(\\lambda\\) and for \\(\\mu\\)) and the likelihood ratio statistic, with their p-values. What do you conclude about reporting only a Wald test?\nPart c. Before you simulate, write down which of the three tests from part b you expect to have a size furthest from 0.05 with 10 patients. Then complete the code and compare the result with your prediction. What changes with 100 patients?\n\nset.seed(551)\n# replace each NA with your formula from parts a and b\nexpand_grid(patients = c(10, 100), study = 1:5000) |&gt;\n  mutate(xbar = map_dbl(patients, \\(k) mean(rexp(k, rate = 1 / 15))),\n         r = xbar / 15,\n         wald_rate = NA,\n         wald_mean = NA,\n         lrt = NA) |&gt;\n  group_by(patients) |&gt;\n  summarise(wald_rate = mean(wald_rate &gt;= 3.84),\n            wald_mean = mean(wald_mean &gt;= 3.84),\n            lrt = mean(lrt &gt;= 3.84))\n\n\n\nProblem 2: Drug concentration (Module 30)\nThe blood concentration of a drug (mg/L) is measured in 12 patients who take the standard dose. We assume that the values are Normal. The mean concentration should be between 2 and 4 mg/L.\n\nconcentration &lt;- c(1.9, 2.8, 3.3, 2.1, 4.9, 3.0, 4.2, 2.5, 1.7, 3.6, 4.4, 2.9)\n\nPart a. Calculate a 95% \\(t\\) interval for the mean \\(\\mu\\). Without any further calculation, decide which of the hypotheses \\(H_0: \\mu = 2\\), \\(H_0: \\mu = 2.5\\), \\(H_0: \\mu = 3.5\\) and \\(H_0: \\mu = 4\\) a two-sided \\(t\\) test rejects at level 0.05. Explain your reasoning.\nPart b. The pharmacist tests \\(H_0: \\mu \\le 2.5\\) against \\(H_a: \\mu &gt; 2.5\\) at level 0.05. Carry out this test. Your interval in part a contains 2.5. Explain why this is not a contradiction, and calculate the confidence bound that matches the test.\nPart c. Plot the p-value function for the two-sided \\(t\\) test. Read the 95% and the 80% interval from your graph, and check them with t.test(). Then write two or three sentences for the clinical team. Can they conclude that the mean concentration is in the desired range? Can they conclude this for each patient?\n\n# replace NA with the two-sided p-value of the t test for each null value\ntibble(mu_0 = seq(1.5, 5, by = 0.01)) |&gt;\n  mutate(p_value = NA) |&gt;\n  ggplot(aes(x = mu_0, y = p_value)) +\n  geom_line()\n\n\n\nProblem 3: Insulin resistance (Module 31)\nHOMA-IR is a measure of insulin resistance, and lower values are better. Ten adults with prediabetes have it measured before and after a 12-week diet program. The values are in the same order in both rows.\n\nbefore &lt;- c(4.1, 5.6, 3.7, 6.9, 3.5, 5.2, 6.1, 7.4, 4.0, 4.6)\nafter  &lt;- c(3.4, 5.1, 3.9, 5.8, 2.9, 4.9, 4.8, 6.6, 3.8, 3.7)\n\nPart a. Calculate the two sample standard deviations, the correlation, and the standard deviation of the differences. Show with your numbers that \\(s_D^2 = s_1^2 + s_2^2 - 2rs_1s_2\\).\nPart b. Find a 95% confidence interval for the mean change with the correct analysis. Then calculate the Welch interval, as if the two rows came from different people. Compare the two standard errors, and use part a to explain the difference. Why is the Welch analysis not valid for these data?\nPart c. A colleague suggests a study with two independent groups instead: one group is measured before the program, and a different group after it. How many people would you need in each group to obtain the same standard error as the paired study? Use your sample variances. Then name one important question that neither of these two designs can answer, and suggest a design that can.\n\n\nProblem 4: Platelets in patients with sepsis (Module 32)\nA hospital records the platelet count (\\(10^9\\)/L) at admission for 8 patients with septic shock and 10 patients with sepsis but no shock. Platelet counts are often skewed.\n\nshock    &lt;- c(48, 62, 75, 81, 94, 118, 126, 240)\nno_shock &lt;- c(88, 109, 131, 152, 160, 187, 215, 236, 298, 342)\n\nPart a. State the null hypothesis of a permutation test for these data. The patients were not randomly assigned to have septic shock. What do we have to assume so that we can exchange the labels? How many different ways are there to choose 8 of the 18 patients?\nPart b. Use the difference in means and 5,000 random permutations to calculate a two-sided p-value.\n\nset.seed(551)\nplatelets &lt;- c(shock, no_shock)\nobserved &lt;- mean(shock) - mean(no_shock)\n\n# replace each NA\npermutations &lt;- tibble(permutation = 1:5000) |&gt;\n  mutate(shuffled = map(permutation, \\(i) NA),\n         difference = map_dbl(shuffled, \\(s) NA))\n\nPart c. Carry out a bootstrap test of \\(H_0: \\mu_1 = \\mu_2\\) with 5,000 resamples. Explain why you have to shift the data first. Compare the null hypotheses and the p-values of the two tests, and write a short conclusion for the hospital. Can we say that septic shock causes low platelet counts?"
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#today",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#today",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nExplain why the null distribution of a rank statistic is the same for every continuous distribution.\nDerive the mean of the rank-sum statistic under \\(H_0\\).\nDescribe which null hypothesis the rank-sum test has, and when we can interpret it as a comparison of medians.\nDefine asymptotic relative efficiency, and use it to compare a rank test with a \\(t\\) test.\n\nReading: Devore 14.2 and 14.3.\nR code for this module: code_33_Rank_Tests.qmd\nYou used the sign, signed-rank and rank-sum tests in BSTA 511. Today we study why they work, and what we gain or lose when we use them instead of a \\(t\\) test."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#warm-up",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#warm-up",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 32\nWhat does a permutation test assume when \\(H_0\\) is true?\n\nThe observations are exchangeable: every assignment of the group labels to the observed values was equally likely.\n\n\n\n\n2. From Module 12\nWhat is the relative efficiency of two unbiased estimators?\n\nThe ratio of their variances. If it is 0.64, the less efficient estimator needs \\(1/0.64 = 1.57\\) times as many patients to have the same variance."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#example-one-very-long-hospital-stay",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#example-one-very-long-hospital-stay",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Example: one very long hospital stay",
+    "text": "Example: one very long hospital stay\nIn Module 32 we compared the length of stay of 12 patients with usual care and 12 patients who walked early. Suppose that the longest stay was 90 days instead of 23.\n\n\nCode\nusual &lt;- c(3, 4, 4, 5, 6, 6, 7, 8, 9, 12, 15, 23)\nearly &lt;- c(2, 3, 3, 3, 4, 4, 5, 5, 6, 7, 8, 11)\nusual_90 &lt;- c(3, 4, 4, 5, 6, 6, 7, 8, 9, 12, 15, 90)\n\ntibble(longest_stay = c(23, 90),\n       difference = c(mean(usual) - mean(early), mean(usual_90) - mean(early)),\n       welch_p = c(t.test(usual, early)$p.value, t.test(usual_90, early)$p.value),\n       rank_sum_p = c(wilcox.test(usual, early, exact = FALSE)$p.value,\n                      wilcox.test(usual_90, early, exact = FALSE)$p.value)) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\n\nlongest_stay\ndifference\nwelch_p\nrank_sum_p\n\n\n\n\n23\n3.417\n0.079\n0.072\n\n\n90\n9.000\n0.225\n0.072\n\n\n\n\n\n\nThe difference in means is now 9 days instead of about 3.4, but the p-value of the Welch test is larger. The outlier increases the standard error more than it increases the difference.\n\n\nThe p-value of the rank-sum test does not change at all. The stay of 90 days is still the longest one, so it has the same rank as before."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#from-values-to-ranks",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#from-values-to-ranks",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "From values to ranks",
+    "text": "From values to ranks\n\n\n\n\n\n\nDefinition: rank-sum statistic (Devore 14.3)\n\n\nCombine the samples \\(X_1, \\dots, X_m\\) and \\(Y_1, \\dots, Y_n\\) and sort all \\(N = m + n\\) values. The rank of an observation is its position in this list, from 1 to \\(N\\). The Wilcoxon rank-sum statistic is \\[W = \\text{the sum of the ranks of } X_1, \\dots, X_m\\]\n\n\n\n\nFor the six patients of Module 32 (new program: 3, 4, 6 days; usual care: 5, 8, 10 days):\n\n\n\nDays\n3\n4\n5\n6\n8\n10\n\n\n\n\nRank\n1\n2\n3\n4\n5\n6\n\n\n\n\\[W = 1 + 2 + 4 = 7\\]\n\n\nIf two values are equal, each gets the average of their ranks. For most of this module we assume a continuous distribution, so ties have probability 0."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#the-rank-sum-test-is-a-permutation-test",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#the-rank-sum-test-is-a-permutation-test",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "The rank-sum test is a permutation test",
+    "text": "The rank-sum test is a permutation test\nIf \\(H_0\\) is true, each of the \\(\\binom{6}{3} = 20\\) choices of three ranks has probability \\(1/20\\).\n\n\nCode\nrank_sums &lt;- colSums(combn(6, 3))\ntibble(w = rank_sums) |&gt;\n  mutate(extreme = w &lt;= 7) |&gt;\n  ggplot(aes(x = w, fill = extreme)) +\n  geom_bar(width = 0.7) +\n  scale_fill_manual(values = c(\"grey70\", \"#D0101A\"), guide = \"none\") +\n  scale_x_continuous(breaks = 6:15) +\n  labs(x = \"Rank sum W of the three patients in the new program\", y = \"Assignments\")\n\n\n\n\n\n\n\n\n\n\nTwo of the 20 choices have \\(W \\le 7\\), so the one-sided p-value is \\(2/20 = 0.10\\), and the two-sided p-value is 0.20.\n\n\nIn Module 32 we had to recalculate the difference in means for these particular six values. The ranks are always 1 to 6, so this distribution is the same for every trial with three patients in each group and no ties. Before computers were common, it could be calculated once and printed in a table (Devore Appendix Table A.13)."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#why-the-test-is-distribution-free",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#why-the-test-is-distribution-free",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Why the test is distribution-free",
+    "text": "Why the test is distribution-free\n\n\n\n\n\n\nResult: ranks under \\(H_0\\) (Devore 14.3)\n\n\nIf \\(X_1, \\dots, X_m, Y_1, \\dots, Y_n\\) are iid from any continuous distribution, the distribution of \\(W\\) depends only on \\(m\\) and \\(n\\).\n\n\n\n\nStep 1. The \\(N\\) observations are iid, so they are exchangeable. Each of the \\(N!\\) possible orders has the same probability, \\(1/N!\\).\n\n\nStep 2. The ranks of the \\(X\\)’s are therefore equally likely to be any \\(m\\) of the numbers \\(1, \\dots, N\\), and each choice has probability \\(1 \\big/ \\binom{N}{m}\\).\n\n\nStep 3. \\(W\\) is a function of these ranks only. The density \\(f\\) is not part of the calculation. \\(\\qquad\\blacksquare\\)\n\n\nA statistic with this property is called distribution-free. We have seen a similar idea before: a pivot (Module 19) has a distribution that does not depend on the parameter. Here the distribution does not depend on the whole density."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#simulation-three-distributions-one-null-distribution",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#simulation-three-distributions-one-null-distribution",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Simulation: three distributions, one null distribution",
+    "text": "Simulation: three distributions, one null distribution\nWrite down a guess: will the histogram of \\(W\\) be more skewed for lognormal data than for Normal data?\n\n\nCode\nset.seed(551)\nrank_sum &lt;- \\(z) sum(rank(z)[1:10])   # the first 10 of the 20 values are group X\ntibble(study = 1:10000) |&gt;\n  mutate(Normal = map_dbl(study, \\(i) rank_sum(rnorm(20))),\n         Exponential = map_dbl(study, \\(i) rank_sum(rexp(20))),\n         Lognormal = map_dbl(study, \\(i) rank_sum(rlnorm(20)))) |&gt;\n  pivot_longer(-study, names_to = \"distribution\", values_to = \"w\") |&gt;\n  mutate(distribution = fct_inorder(distribution)) |&gt;\n  ggplot(aes(x = w)) +\n  geom_histogram(binwidth = 5, fill = \"steelblue\", color = \"white\") +\n  geom_vline(xintercept = 105, color = \"#D0101A\", linewidth = 1.2) +\n  facet_wrap(~ distribution) +\n  labs(x = \"W with 10 patients in each group (red line: m(N + 1)/2 = 105)\", y = \"Studies\")\n\n\n\n\nThe three histograms are the same except for simulation error, and all are symmetric. Data from the lognormal distribution are very skewed, but the ranks are the numbers 1 to 20 in each study."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#derive-the-mean-of-w-under-h_0",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#derive-the-mean-of-w-under-h_0",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Derive the mean of \\(W\\) under \\(H_0\\)",
+    "text": "Derive the mean of \\(W\\) under \\(H_0\\)\nWrite \\(W = R_1 + \\dots + R_m\\), where \\(R_i\\) is the rank of \\(X_i\\). Under \\(H_0\\), \\(R_i\\) is equally likely to be any of \\(1, \\dots, N\\). Use \\(1 + 2 + \\dots + N = \\dfrac{N(N+1)}{2}\\)."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#the-mean-and-variance-of-w",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#the-mean-and-variance-of-w",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "The mean and variance of \\(W\\)",
+    "text": "The mean and variance of \\(W\\)\n\\[E(R_i) = \\frac{1}{N}\\left(1 + 2 + \\dots + N\\right) = \\frac{N+1}{2} \\qquad\\Longrightarrow\\qquad E(W) = \\frac{m(N+1)}{2}\\]\nWe used only the linearity of the expectation, so it does not matter that the \\(R_i\\) are dependent.\n\nFor the variance we do need the dependence. If one patient has rank 1, the others can’t have it, so the covariances are negative.\n\n\n\n\n\n\nResult (Devore 14.3, Exercise 32)\n\n\nUnder \\(H_0\\), with no ties, \\(\\quad \\text{Var}(W) = \\dfrac{mn(N+1)}{12}\\), and for large samples \\(\\quad Z = \\dfrac{W - m(N+1)/2}{\\sqrt{mn(N+1)/12}}\\) is approximately standard Normal.\n\n\n\n\n\nWith 10 patients in each group, \\(E(W) = 105\\) and the SD is \\(\\sqrt{10 \\times 10 \\times 21/12} = 13.2\\).\n\n\nWe use this approximation when there are ties (with a small correction to the variance) or when both groups are large. wilcox.test() calculates the exact distribution for small samples without ties."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#the-mann-whitney-statistic",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#the-mann-whitney-statistic",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "The Mann-Whitney statistic",
+    "text": "The Mann-Whitney statistic\n\n\n\n\n\n\nDefinition: Mann-Whitney \\(U\\) (Devore 14.3)\n\n\n\\(U\\) is the number of pairs \\((X_i, Y_j)\\) with \\(X_i &gt; Y_j\\). It is a shifted version of the rank sum: \\(\\quad U = W - \\dfrac{m(m+1)}{2}\\).\n\n\n\n\nFor the six patients, \\(U = 7 - 6 = 1\\). In only one of the nine pairs, (6, 5), did the patient in the new program take longer to walk. R reports \\(U\\) and calls it W.\n\n\n\\[\\hat{\\theta} = \\frac{U}{mn} \\quad\\text{is an unbiased estimator of}\\quad \\theta = P(X &gt; Y)\\]\nbecause each of the \\(mn\\) pairs is a Bernoulli variable with probability \\(\\theta\\). This gives us a useful way to report the result: “The probability that a patient in the new program takes longer than a patient with usual care is estimated as \\(1/9 = 0.11\\).”\n\n\nIf \\(X\\) is a biomarker for patients with a disease and \\(Y\\) for patients without it, \\(\\hat{\\theta}\\) is the area under the ROC curve (AUC)."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#which-null-hypothesis-do-we-test",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#which-null-hypothesis-do-we-test",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Which null hypothesis do we test?",
+    "text": "Which null hypothesis do we test?\nAs in Module 32, \\(H_0\\) is that the two distributions are identical. The interpretation of a small p-value depends on what we are willing to assume.\n\n\n\n\n\n\n\n\nWe assume\nWe can conclude\n\n\n\n\nThe distributions have the same shape and spread, and differ only by a shift \\(\\Delta\\) (Devore 14.3)\n\\(\\Delta \\ne 0\\): the means and the medians differ by the same amount\n\n\nNothing about the shapes\nthe distributions are not identical\n\n\n\n\n\nIn general the test is sensitive to \\(P(X &gt; Y) \\ne \\frac{1}{2}\\). It has high power when values in one group tend to be larger than in the other, and little power when only the spread differs.\n\n\n\n\n\n\n\n\nThe rank-sum test is not a test of medians\n\n\nMany textbooks and papers describe it in this way. It is correct for a shift, but not in general, as the next example shows."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#example-equal-medians",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#example-equal-medians",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Example: equal medians",
+    "text": "Example: equal medians\nBoth distributions have median 0, but one is skewed to the right and the other to the left.\n\n\nCode\ntibble(x = seq(-4, 4, by = 0.01)) |&gt;\n  mutate(`Group X` = dexp(x + log(2)), `Group Y` = dexp(-x + log(2))) |&gt;\n  pivot_longer(-x, names_to = \"group\", values_to = \"density\") |&gt;\n  ggplot(aes(x = x, y = density, color = group)) +\n  geom_line(linewidth = 1.3) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  scale_color_manual(values = c(\"steelblue\", \"#D0101A\")) +\n  labs(x = \"Change in symptom score (dashed line: both medians)\", y = \"Density\", color = NULL)\n\n\n\n\n\n\n\n\n\n\n\nCode\nset.seed(551)\ntibble(study = 1:4000) |&gt;\n  mutate(p_value = map_dbl(study, \\(i) wilcox.test(rexp(60) - log(2), log(2) - rexp(60))$p.value)) |&gt;\n  summarise(proportion_rejected = mean(p_value &lt;= 0.05))\n\n\n# A tibble: 1 × 1\n  proportion_rejected\n                &lt;dbl&gt;\n1               0.456\n\n\n\nWith 60 patients in each group we reject in almost half of the studies, although the medians are equal. This is not an error of the test, because the distributions are different. It would be an error to report that the medians differ."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#one-sample-or-paired-data",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#one-sample-or-paired-data",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "One sample or paired data",
+    "text": "One sample or paired data\nFor paired data we work with the differences \\(D_1, \\dots, D_n\\), as in Module 31. Here the null distribution comes from the signs.\n\n\n\n\n\n\n\n\n\n\nSign test\nSigned-rank test (Devore 14.2)\n\n\n\n\nStatistic\nnumber of positive \\(D_i\\)\nsum of the ranks of \\(|D_i|\\) with \\(D_i &gt; 0\\)\n\n\nWe assume\nthe \\(D_i\\) are continuous\nand also symmetric around their median\n\n\nNull distribution\nBinomial\\((n, \\frac{1}{2})\\)\neach of the \\(2^n\\) patterns of signs has probability \\(1/2^n\\)\n\n\n\n\n\nWhy the signed-rank test is distribution-free. If the distribution of \\(D_i\\) is symmetric around 0, a difference of size 1.5 is as likely to be \\(+1.5\\) as \\(-1.5\\). Given the sizes \\(|D_1|, \\dots, |D_n|\\), the signs are like \\(n\\) independent fair coins, whatever the density is.\n\n\nThis is the same argument as for the crossover study in Module 32, where we exchanged the two values within each patient. The smallest two-sided p-value is \\(2/2^n\\), so with five patients we can’t obtain a p-value below 0.0625."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#do-we-lose-power-with-ranks",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#do-we-lose-power-with-ranks",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Do we lose power with ranks?",
+    "text": "Do we lose power with ranks?\nWe replaced the data by their ranks and lost some information. We can measure this loss in patients.\n\n\n\n\n\n\nDefinition: asymptotic relative efficiency (Devore 14.2)\n\n\nThe asymptotic relative efficiency (ARE) of test 1 with respect to test 2 is the limit of \\[\\frac{n_2}{n_1} = \\frac{\\text{sample size that test 2 needs}}{\\text{sample size that test 1 needs}}\\] when both tests have the same size and the same power, for large samples and small effects.\n\n\n\n\nExample. If the ARE is 0.95, a rank test with 105 patients has about the same power as a \\(t\\) test with 100 patients, because \\(100/0.95 = 105\\).\n\n\nIf the ARE is 1.5, the rank test needs only \\(100/1.5 = 67\\) patients to match the \\(t\\) test with 100.\n\n\nIn Module 12 we compared the variances of two estimators in the same way."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#the-efficiency-of-the-wilcoxon-tests",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#the-efficiency-of-the-wilcoxon-tests",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "The efficiency of the Wilcoxon tests",
+    "text": "The efficiency of the Wilcoxon tests\nFor a shift between two distributions with density \\(f\\) and variance \\(\\sigma^2\\), the ARE with respect to the \\(t\\) test is \\(12\\sigma^2\\left(\\int f(x)^2 dx\\right)^2\\) (without proof; not in Devore). R can calculate the integral:\n\n\nCode\nare &lt;- function(density, variance, lower = -Inf, upper = Inf) {\n  12 * variance * integrate(\\(x) density(x)^2, lower, upper)$value^2\n}\ntibble(distribution = c(\"Normal\", \"Uniform\", \"Logistic\", \"t with 5 df\", \"t with 3 df\"),\n       ARE = c(are(dnorm, 1), are(dunif, 1 / 12, lower = 0, upper = 1), are(dlogis, pi^2 / 3),\n               are(\\(x) dt(x, df = 5), 5 / 3), are(\\(x) dt(x, df = 3), 3))) |&gt;\n  knitr::kable(digits = 2)\n\n\n\n\n\ndistribution\nARE\n\n\n\n\nNormal\n0.95\n\n\nUniform\n1.00\n\n\nLogistic\n1.10\n\n\nt with 5 df\n1.24\n\n\nt with 3 df\n1.90\n\n\n\n\n\n\n\nFor Normal data, where the \\(t\\) test is the best test, the rank test loses only about 5%.\nFor every continuous distribution with a finite variance the ARE is at least 0.86 (Devore 14.2).\nThe sign test has an ARE of only 0.64 for Normal data, because it uses only the sign of each difference."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#an-estimate-and-an-interval",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#an-estimate-and-an-interval",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "An estimate and an interval",
+    "text": "An estimate and an interval\nA p-value alone is not enough for a report (Module 30). For a shift, we can also invert the rank-sum test.\n\nshift &lt;- wilcox.test(usual, early, conf.int = TRUE, exact = FALSE)\nround(c(shift$estimate, lower = shift$conf.int[1], upper = shift$conf.int[2]), 1)\n\ndifference in location                  lower                  upper \n                     2                      0                      5 \n\n\n\nThe estimate is the median of all \\(12 \\times 12 = 144\\) differences \\(X_i - Y_j\\), called the Hodges-Lehmann estimator. The interval contains the shifts that the test does not reject.\n\n\nWe should report it only if a shift is a reasonable model. Here both groups are skewed and usual care has a larger spread, so a ratio may describe the data better than a difference. We could take logs and use a \\(t\\) interval, or report \\(\\hat{\\theta} = U/(mn)\\).\n\n\nWe should also ask whether the ranks answer the question. A hospital that pays for each day needs the mean length of stay, and one stay of 90 days is then an important part of the answer."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#activity-which-test-has-more-power",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#activity-which-test-has-more-power",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "Activity: which test has more power?",
+    "text": "Activity: which test has more power?\n\nThere are 30 patients in each group. Each group of students has a different distribution.\n\nGroup A: Normal data with SD 1, and a shift of 0.7.\nGroup B: \\(t\\) distribution with 3 df (heavy tails), and a shift of 0.9.\nGroup C: lognormal data. The treatment multiplies the outcome by \\(e^{0.7} \\approx 2\\).\n\n\nBefore you run any code, write down which test you expect to have more power, and explain why.\nComplete the simulation in the class R file. First use no treatment effect and check the size of both tests. Then find the power.\nHow many patients per group does the less powerful test need to reach the power of the other? Compare the ratio of the sample sizes with the ARE if you have one. Group C: also try a \\(t\\) test of the logs.\n\n17 minutes: 11 to work, 6 to report."
+  },
+  {
+    "objectID": "lessons/33_Rank_Tests/33_Rank_Tests.html#references",
+    "href": "lessons/33_Rank_Tests/33_Rank_Tests.html#references",
+    "title": "Module 33: Rank Tests and Relative Efficiency",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 14.2 and 14.3."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#today",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#today",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDescribe the five parts of the plan for a simulation study (ADEMP).\nCalculate the Monte Carlo standard error of an estimated size, power, coverage or bias.\nChoose the number of simulated studies before you begin.\nWrite a plan for a simulation study, carry it out, and report the results.\n\nReading: Morris, White and Crowther (2019), a tutorial that is free to read online (link on the References slide).\nR code for this module: code_34_Simulation_Design.qmd\nWe have used simulations in almost every module, usually to check a formula. Today we use one to answer a question to which we don’t know the answer. You will use the same steps for the simulation problems on the final exam."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#warm-up",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#warm-up",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 33\nFor which data does the rank-sum test have more power than the \\(t\\) test?\n\nFor example, for data with heavy tails or outliers. For Normal data the \\(t\\) test has slightly more power.\n\n\n\n\n2. From Module 24\nA 95% interval contains the true value in 930 of 1,000 simulated studies. What do we call 0.93, and is it a parameter or an estimate?\n\nIt is an estimate of the coverage of the interval. Another 1,000 studies would give a slightly different value."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#example-a-simulation-in-a-report",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#example-a-simulation-in-a-report",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Example: a simulation in a report",
+    "text": "Example: a simulation in a report\nAn analyst writes in the methods section of a protocol:\n\n“We simulated 100 data sets with skewed outcomes. The \\(t\\) test had a power of 84% and the rank-sum test had a power of 88%, so we will use the rank-sum test.”\n\n\nDiscuss with a neighbor: what else would you need to know before you agree?\n\n\n\nWhich distribution, which sample size and which treatment effect did they use?\nWhat does “effect” mean for skewed data: a difference in means, in medians, or a ratio?\nDo both tests have the correct size in this situation?\nCould a difference of 4 percentage points come from chance, with only 100 data sets?\n\n\n\nA simulation study is an experiment. We should plan it and report it with the same care as a clinical study."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#the-five-parts-of-a-plan-ademp",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#the-five-parts-of-a-plan-ademp",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "The five parts of a plan: ADEMP",
+    "text": "The five parts of a plan: ADEMP\n\n\n\n\n\n\nDefinition: ADEMP (Morris et al. 2019)\n\n\n\n\n\n\n\n\n\n\n\n\nQuestion\n\n\n\n\nA\nAims\nWhat do we want to learn?\n\n\nD\nData-generating mechanisms\nHow do we simulate the data, and which settings do we vary?\n\n\nE\nEstimands\nWhich quantity are we estimating or testing, and what is its true value?\n\n\nM\nMethods\nWhich estimators, intervals or tests do we compare?\n\n\nP\nPerformance measures\nHow do we compare them: bias, MSE, coverage, size, power?\n\n\n\n\n\n\n\nWe write the plan before we write the code. If we try many settings and report only those in which our favorite method does well, the study is as misleading as an analysis with many outcomes and one reported p-value."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#a-aims",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#a-aims",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "A: aims",
+    "text": "A: aims\nA good aim names the methods, the situation and the decision that depends on the result.\n\n\n\n\n\n\n\nToo vague\nBetter\n\n\n\n\n“Compare the \\(t\\) test and the rank-sum test.”\n“In a trial with 20 to 50 patients per group and a skewed outcome, does the rank-sum test have more power than the Welch test, and do both have a size of at most 0.05?”\n\n\n\n\nWhich question do we need a simulation for? Sometimes there is a formula, or a result from this course:\n\nthe bias of \\(\\frac{1}{n}\\sum (X_i - \\bar{X})^2\\) (Module 03)\nthe power of a \\(z\\) test (Module 26)\n\n\n\nWe need a simulation when the sample is too small for the large-sample results, when an assumption of the method does not hold, or when nobody has derived the distribution."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#d-data-generating-mechanisms",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#d-data-generating-mechanisms",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "D: data-generating mechanisms",
+    "text": "D: data-generating mechanisms\nWe choose a distribution, the parameter values and the sample sizes. The conclusions apply only to settings like the ones that we simulate.\n\n\nChoose realistic values. Use a pilot study or a published paper for the mean, the SD and the shape.\nVary one or two factors that you expect to be important, for example the sample size and the skewness. Three sample sizes and two distributions already make six settings.\nInclude a setting where you know the answer. For Normal data with equal variances, the size of the pooled \\(t\\) test is exactly 0.05. If your simulation gives 0.09, there is probably an error in the code.\nInclude \\(H_0\\) if you compare tests. Power is not a fair comparison if one of the tests has the wrong size.\n\n\n\n\n\n\n\n\n\nR: one function call for each setting\n\n\nWrite a function whose arguments are the factors that you vary, such as the sample size and the effect. Then call it once for each setting. We will do this in a few slides."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#e-estimands",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#e-estimands",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "E: estimands",
+    "text": "E: estimands\nThe estimand is the quantity that we want to know. We need its true value to calculate bias or coverage.\n\nExample. A lognormal outcome has \\(\\ln X \\sim N(\\mu, \\sigma^2)\\). The true mean is \\(e^{\\mu + \\sigma^2/2}\\) and the true median is \\(e^{\\mu}\\). With \\(\\mu = 1\\) and \\(\\sigma = 1\\) these are 4.48 and 2.72.\n\n\nA 95% interval for the median will have a very low coverage if we check whether it contains the mean.\n\n\n\n\n\n\n\n\nTwo methods can have different estimands\n\n\nThe \\(t\\) test compares means, and the rank-sum test is sensitive to \\(P(X &gt; Y) \\ne \\frac{1}{2}\\) (Module 33). When we compare their power, we should choose a treatment effect for which both null hypotheses are false, and describe it."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#m-and-p-methods-and-performance-measures",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#m-and-p-methods-and-performance-measures",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "M and P: methods and performance measures",
+    "text": "M and P: methods and performance measures\nUse the same simulated data for all methods. Then the differences between the methods do not come from different data sets, as in a paired design (Module 31).\n\n\n\n\n\n\n\n\n\nWe evaluate\nPerformance measure\nEstimate from \\(B\\) studies\n\n\n\n\nan estimator\nbias\nmean of the \\(\\hat{\\theta}_b\\), minus \\(\\theta\\)\n\n\n\nstandard error\nSD of the \\(\\hat{\\theta}_b\\)\n\n\n\nMSE\nmean of \\((\\hat{\\theta}_b - \\theta)^2\\)\n\n\nan interval\ncoverage\nproportion of the intervals that contain \\(\\theta\\)\n\n\n\nwidth\nmean width\n\n\na test\nsize\nproportion of p-values \\(\\le \\alpha\\) when \\(H_0\\) is true\n\n\n\npower\nproportion of p-values \\(\\le \\alpha\\) when \\(H_a\\) is true\n\n\n\n\n\nEach number in the last column is an estimate from a sample of \\(B\\) studies, so it has a standard error too."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#derive-the-monte-carlo-standard-error",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#derive-the-monte-carlo-standard-error",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Derive the Monte Carlo standard error",
+    "text": "Derive the Monte Carlo standard error\nIn each of \\(B\\) independent simulated studies we reject \\(H_0\\) with probability \\(\\pi\\). The estimated power is \\(\\hat{\\pi} = \\dfrac{\\text{number of rejections}}{B}\\). What is its standard error?"
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#the-monte-carlo-standard-error",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#the-monte-carlo-standard-error",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "The Monte Carlo standard error",
+    "text": "The Monte Carlo standard error\n\n\n\n\n\n\nDefinition: Monte Carlo standard error\n\n\nThe Monte Carlo standard error (MCSE) is the standard error of a performance measure, because we simulate only \\(B\\) studies. \\[\\text{proportion (size, power, coverage):}\\ \\sqrt{\\frac{\\hat{\\pi}(1 - \\hat{\\pi})}{B}} \\qquad\\qquad \\text{bias:}\\ \\frac{\\text{SD of the } \\hat{\\theta}_b}{\\sqrt{B}}\\]\n\n\n\n\nThe number of rejections is Binomial\\((B, \\pi)\\), so this is the standard error of a sample proportion (Module 03 and Module 04), with studies instead of patients.\n\n\nBack to the report. With \\(B = 100\\) and a power near 0.86, the MCSE is \\(\\sqrt{0.86 \\times 0.14/100} = 0.035\\). An approximate 95% interval for the power of the \\(t\\) test is \\(0.84 \\pm 0.07\\). The simulation was too small to show a difference of 0.04 between the tests.\n\n\n\n\n\n\n\n\n\\(B\\) and \\(n\\) have different roles\n\n\nA larger \\(B\\) makes our estimate of the power more precise. It does not change the power. For more power we need more patients, \\(n\\)."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#how-many-studies-should-we-simulate",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#how-many-studies-should-we-simulate",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "How many studies should we simulate?",
+    "text": "How many studies should we simulate?\nChoose the precision that you need, and solve for \\(B\\): \\(\\qquad B = \\dfrac{\\pi(1 - \\pi)}{\\text{MCSE}^2}\\)\n\n\nCode\nexpand_grid(measure = c(\"size near 0.05\", \"coverage near 0.95\", \"power near 0.80\", \"power near 0.50\"),\n            mcse = c(0.01, 0.005)) |&gt;\n  mutate(probability = rep(c(0.05, 0.95, 0.80, 0.50), each = 2),\n         studies = ceiling(probability * (1 - probability) / mcse^2)) |&gt;\n  select(measure, mcse, studies) |&gt;\n  pivot_wider(names_from = mcse, values_from = studies, names_prefix = \"MCSE \") |&gt;\n  knitr::kable()\n\n\n\n\n\nmeasure\nMCSE 0.01\nMCSE 0.005\n\n\n\n\nsize near 0.05\n475\n1900\n\n\ncoverage near 0.95\n476\n1901\n\n\npower near 0.80\n1600\n6400\n\n\npower near 0.50\n2500\n10000\n\n\n\n\n\n\nThe worst case is \\(\\pi = 0.5\\), as for the sample size of a survey. With 2,000 studies the MCSE of a size near 0.05 is about 0.005, so estimates between 0.04 and 0.06 agree with a true size of 0.05.\n\n\nBegin with about 50 studies to find errors in the code, and measure how long they take. Then choose \\(B\\) from the table and the time that you have."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#the-code-for-a-simulation-study",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#the-code-for-a-simulation-study",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "The code for a simulation study",
+    "text": "The code for a simulation study\nWrite one step at a time, and look at the result of each step before you add the next one.\n\nsimulate_trials &lt;- function(size, effect, B = 2000) {\n  tibble(study = 1:B) |&gt;\n    mutate(treated = map(study, \\(i) rnorm(size, mean = 120 + effect, sd = 10)),\n           control = map(study, \\(i) rnorm(size, mean = 120, sd = 10)),\n           p_t = map_dbl(study, \\(i) t.test(treated[[i]], control[[i]])$p.value),\n           p_rank = map_dbl(study, \\(i) wilcox.test(treated[[i]], control[[i]],\n                                                    exact = FALSE)$p.value)) |&gt;\n    summarise(patients = size, effect = effect,\n              t_test = mean(p_t &lt;= 0.05), rank_sum = mean(p_rank &lt;= 0.05),\n              mcse_t = sqrt(t_test * (1 - t_test) / B))\n}\n\n\nThe function simulates the data, applies both tests to the same data, and calculates the performance measures."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#checks-and-report",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#checks-and-report",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Checks and report",
+    "text": "Checks and report\nBefore you believe the results\n\nPrint the data of one simulated study and calculate the methods for it by hand or step by step.\nCompare the simulated mean and SD with the values that you intended.\nCheck the setting where you know the answer.\nCount missing values and errors. A method that fails in 5% of the studies has a problem that we need to report.\n\n\nIn the report\n\nThe five parts of the plan, with enough detail that another person could repeat the study.\n\\(B\\), the seed and the version of R.\nA table or a graph with the performance measures, and the largest MCSE.\nA conclusion that is limited to the settings that you simulated.\n\n\n\nExample: “With Normal outcomes, 50 patients per group and a difference of half an SD, the power was 0.70 for the \\(t\\) test and 0.68 for the rank-sum test (2,000 simulated trials, MCSE 0.010). Both tests had a size close to 0.05.”"
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#workshop-plan-and-run-a-simulation-study",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#workshop-plan-and-run-a-simulation-study",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Workshop: plan and run a simulation study",
+    "text": "Workshop: plan and run a simulation study\n\nEach group advises a research team about the analysis of a trial with two groups.\n\nGroup A: is the test valid? 10 patients have a rare form of a disease, and 40 have the common form. The rare form is much more variable (SD 30 and 10). The team wants to compare the means. Candidates: pooled \\(t\\), Welch \\(t\\), rank-sum test.\nGroup B: which test has more power? The outcome is a lognormal biomarker, with 20 patients per group, and the treatment may double it. Candidates: Welch \\(t\\), rank-sum test, Welch \\(t\\) of the logs.\nGroup C: which estimator is better? The treatment adds 5 points to a score with SD 10, but about 10% of the values have an SD of 50 (errors in the records). There are 25 patients per group. Candidates: difference in means, difference in medians, Hodges-Lehmann estimator."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#workshop-steps",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#workshop-steps",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Workshop: steps",
+    "text": "Workshop: steps\n\n\nPlan (10 minutes, no computer). Write the five parts of ADEMP on the whiteboard. Include one setting where you know the answer. Choose \\(B\\) so that the MCSE is small enough for your question.\nPredict. Which method do you expect to be best, and why?\nRun (10 minutes). Complete the code in the class R file with your data-generating mechanism and your performance measures.\nReport (8 minutes for all groups). Show the plan and one table. Give the research team a recommendation in two sentences, with the settings to which it applies.\n\n28 minutes in total."
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#references",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#references",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "References",
+    "text": "References\n\nMorris TP, White IR, Crowther MJ. Using simulation studies to evaluate statistical methods. Statistics in Medicine. 2019;38(11):2074-2102. PMID 30652356. doi:10.1002/sim.8086"
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#exit-ticket",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#exit-ticket",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/bbHaLzB8Zm\nDue 7 days after class"
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#today-optional-module",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#today-optional-module",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "Today (optional module)",
+    "text": "Today (optional module)\nBy the end of this module you should be able to:\n\nDescribe the prior distribution, the likelihood and the posterior distribution of a parameter.\nCalculate the posterior distribution of a proportion with a beta prior.\nInterpret a credible interval, and explain how it differs from a confidence interval.\nExamine how much a conclusion depends on the prior.\n\nReading: Devore 15.1 and 15.2. The beta distribution is in Devore 4.5 and in the probability bridge handout (items 7 and 8).\nR code for this module: code_35_Intro_Bayes.qmd\nThis module is an introduction for those who will use Bayesian methods in later courses or in their work. It is not on the final exam."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#warm-up",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#warm-up",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 04\nWhat is the “add two” estimator of a proportion, and why would we use a biased estimator?\n\n\\(\\tilde{p} = \\dfrac{X + 2}{n + 4}\\). Its variance is smaller, so its MSE is lower than that of \\(\\hat{p}\\) when \\(p\\) is not close to 0 or 1.\n\n\n\n\n2. From Module 19\nA 95% confidence interval for \\(p\\) is (0.18, 0.57). Is the probability 95% that \\(p\\) is in this interval?\n\nNo. We treat \\(p\\) as a fixed number, so it is either in the interval or not. In repeated samples, 95% of the intervals contain \\(p\\)."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#example-a-phase-ii-trial",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#example-a-phase-ii-trial",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "Example: a phase II trial",
+    "text": "Example: a phase II trial\nWith the standard treatment, about 20% of patients respond. In a phase II trial of a new drug, 7 of 20 patients responded, so \\(\\hat{p} = 0.35\\).\n\nThe oncologist asks:\n\n“What is the probability that the response rate of the new drug is higher than 20%?”\n\n\n\nWhat we can say so far. The one-sided exact p-value for \\(H_0: p \\le 0.20\\) is \\(P(X \\ge 7 \\mid p = 0.20) = 0.087\\). This is the probability of data like these if the drug is not better. It does not answer the question.\n\n\nTo answer it, we need a probability distribution for \\(p\\) itself. In a Bayesian analysis we use one: a distribution that describes what we know about \\(p\\), before and after we see the data."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#two-ways-to-describe-an-unknown-parameter",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#two-ways-to-describe-an-unknown-parameter",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "Two ways to describe an unknown parameter",
+    "text": "Two ways to describe an unknown parameter\n\n\n\n\n\n\n\n\n\nFrequentist (Modules 01 to 34)\nBayesian\n\n\n\n\nThe parameter \\(p\\)\nis a fixed, unknown number\nhas a distribution that describes our uncertainty\n\n\nProbability\ndescribes repeated samples\nalso describes how sure we are about \\(p\\)\n\n\nWe use\nthe likelihood\nthe likelihood and a prior distribution\n\n\nResult\nestimate, confidence interval, p-value\nposterior distribution\n\n\n\n\nBoth approaches use the same statistical model and the same likelihood function (Module 07). The Bayesian approach adds one more assumption, the prior distribution, and we have to justify it like the other assumptions of the model.\n\n\nYou will find both in the biomedical literature. Bayesian methods are common, for example, in dose-finding trials, in adaptive designs and in studies of rare diseases."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#review-bayes-rule-for-events",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#review-bayes-rule-for-events",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "Review: Bayes’ rule for events",
+    "text": "Review: Bayes’ rule for events\nIn BSTA 550 you used Bayes’ rule for diagnostic tests. Suppose that 10% of patients have a disease, and that a test is positive for 90% of patients with the disease and for 20% of patients without it.\n\n\n\n\n\n\n\n\n\n\n\nPrior\nP(positive test)\nPrior \\(\\times\\) P(positive)\nPosterior\n\n\n\n\nDisease\n0.10\n0.90\n0.09\n\\(0.09/0.27 = 0.33\\)\n\n\nNo disease\n0.90\n0.20\n0.18\n\\(0.18/0.27 = 0.67\\)\n\n\nTotal\n1\n\n0.27\n1\n\n\n\n\nAfter a positive test, the probability of disease changes from 10% to 33%.\n\n\nWe multiply the prior probability by the probability of the data, and then divide by the total so that the posterior probabilities add to 1. For a parameter we do the same, but there are infinitely many possible values instead of two."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#bayes-rule-for-a-parameter",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#bayes-rule-for-a-parameter",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "Bayes’ rule for a parameter",
+    "text": "Bayes’ rule for a parameter\n\n\n\n\n\n\nDefinition: prior and posterior distribution (Devore 15.1)\n\n\nThe prior distribution \\(\\pi(\\theta)\\) describes what we know about \\(\\theta\\) before we see the data. The posterior distribution describes what we know after we have observed \\(\\mathbf{x}\\): \\[\\pi(\\theta \\mid \\mathbf{x}) = \\frac{\\pi(\\theta)\\, L(\\theta)}{\\int \\pi(\\theta)\\, L(\\theta)\\, d\\theta}\\]\n\n\n\n\nThe integral in the denominator is a number that does not depend on \\(\\theta\\). It has the same role as the total 0.27 in the table: it makes the area under the density equal to 1. We often leave it out and write\n\\[\\underbrace{\\pi(\\theta \\mid \\mathbf{x})}_{\\text{posterior}} \\ \\propto\\ \\underbrace{\\pi(\\theta)}_{\\text{prior}} \\times \\underbrace{L(\\theta)}_{\\text{likelihood}}\\]\nThe symbol \\(\\propto\\) means “is proportional to”.\n\n\nThe posterior is high for values of \\(\\theta\\) that were plausible before the study and agree with the data."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-beta-distribution",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-beta-distribution",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "The beta distribution",
+    "text": "The beta distribution\nFor a proportion we need a distribution on (0, 1). The density of the Beta\\((a, b)\\) distribution is proportional to \\(p^{a-1}(1-p)^{b-1}\\), and its mean is \\(\\dfrac{a}{a+b}\\).\n\n\nCode\nexpand_grid(prior = c(\"Beta(1, 1)\", \"Beta(2, 8)\", \"Beta(20, 80)\"), p = seq(0.001, 0.999, by = 0.001)) |&gt;\n  mutate(a = case_when(prior == \"Beta(1, 1)\" ~ 1, prior == \"Beta(2, 8)\" ~ 2, .default = 20),\n         b = case_when(prior == \"Beta(1, 1)\" ~ 1, prior == \"Beta(2, 8)\" ~ 8, .default = 80),\n         density = dbeta(p, a, b)) |&gt;\n  ggplot(aes(x = p, y = density, color = prior)) +\n  geom_line(linewidth = 1.4) +\n  scale_color_manual(values = c(\"grey40\", \"steelblue\", \"#D0101A\")) +\n  labs(x = \"p\", y = \"Density\", color = NULL)\n\n\n\n\n\n\n\n\n\n\n\nBeta(1, 1) is the Uniform(0, 1) distribution: all values of \\(p\\) are equally plausible.\nBeta(2, 8) and Beta(20, 80) both have mean 0.20. The larger \\(a + b\\) is, the smaller the variance, and the more certain we are before the study."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#a-beta-prior-and-binomial-data",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#a-beta-prior-and-binomial-data",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "A beta prior and binomial data",
+    "text": "A beta prior and binomial data\nLet \\(X \\sim\\) Binomial\\((n, p)\\) and use the prior \\(\\pi(p) \\propto p^{a-1}(1-p)^{b-1}\\). Multiply the prior and the likelihood. Which distribution do you recognize?"
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-posterior-is-also-a-beta-distribution",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-posterior-is-also-a-beta-distribution",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "The posterior is also a beta distribution",
+    "text": "The posterior is also a beta distribution\n\\[\\pi(p \\mid x) \\ \\propto\\ p^{a-1}(1-p)^{b-1} \\times p^{x}(1-p)^{n-x} \\ =\\ p^{a+x-1}(1-p)^{b+n-x-1}\\]\n\nThis is the density of a beta distribution without its constant. We don’t have to calculate the integral.\n\n\n\n\n\n\nResult (Devore 15.1)\n\n\nIf \\(X \\sim\\) Binomial\\((n, p)\\) and \\(p \\sim\\) Beta\\((a, b)\\), then \\(\\ p \\mid x \\ \\sim\\ \\) Beta\\((a + x,\\ b + n - x)\\).\n\n\n\n\n\nA prior that gives a posterior from the same family is called a conjugate prior.\n\n\nInterpretation. We add the \\(x\\) responses to \\(a\\) and the \\(n - x\\) nonresponses to \\(b\\). The prior Beta\\((a, b)\\) contributes the same information as \\(a + b\\) earlier patients, of whom \\(a\\) responded."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-trial-prior-likelihood-and-posterior",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-trial-prior-likelihood-and-posterior",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "The trial: prior, likelihood and posterior",
+    "text": "The trial: prior, likelihood and posterior\nSuppose that the investigators choose Beta(2, 8): the mean is the standard response rate of 0.20, and the prior counts as much as 10 patients. After 7 responses in 20 patients, the posterior is Beta\\((2 + 7,\\ 8 + 13) =\\) Beta(9, 21).\n\n\nCode\ntibble(p = seq(0, 1, by = 0.001)) |&gt;\n  mutate(`Prior: Beta(2, 8)` = dbeta(p, 2, 8),\n         `Likelihood (area 1): 7 of 20` = dbinom(7, 20, p) * 21,\n         `Posterior: Beta(9, 21)` = dbeta(p, 9, 21)) |&gt;\n  pivot_longer(-p, names_to = \"curve\", values_to = \"density\") |&gt;\n  mutate(curve = fct_inorder(curve)) |&gt;\n  ggplot(aes(x = p, y = density, color = curve)) +\n  geom_line(linewidth = 1.5) +\n  scale_color_manual(values = c(\"grey50\", \"orange\", \"#1626C9\")) +\n  labs(x = \"Response rate p\", y = \"Density\", color = NULL)\n\n\n\n\n\n\n\n\n\n\nThe posterior is between the prior and the likelihood, and it is narrower than either of them because it combines the information of both."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-posterior-mean",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-posterior-mean",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "The posterior mean",
+    "text": "The posterior mean\n\n\n\n\n\n\nDefinition: Bayes estimator (Devore 15.2)\n\n\nThe Bayes estimator is the mean of the posterior distribution, \\(E(\\theta \\mid \\mathbf{x})\\).\n\n\n\n\nFor a proportion the posterior mean is\n\\[\\frac{a + x}{a + b + n} \\ =\\ \\underbrace{\\frac{a+b}{a+b+n}}_{\\text{weight}} \\cdot \\underbrace{\\frac{a}{a+b}}_{\\text{prior mean}} \\ +\\ \\underbrace{\\frac{n}{a+b+n}}_{\\text{weight}} \\cdot \\underbrace{\\frac{x}{n}}_{\\hat{p}}\\]\n\n\nIn the trial: \\(\\dfrac{9}{30} = 0.30 = \\dfrac{10}{30}(0.20) + \\dfrac{20}{30}(0.35)\\).\n\n\nWhen \\(n\\) is large, the weight of the prior goes to 0 and the posterior mean is close to \\(\\hat{p}\\). The Bayes estimator is therefore consistent (Module 05)."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-add-two-estimator-again",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-add-two-estimator-again",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "The “add two” estimator again",
+    "text": "The “add two” estimator again\nTake the prior Beta(2, 2). It has mean \\(\\frac{1}{2}\\) and gives little weight to values close to 0 or 1. The posterior mean is\n\\[\\frac{X + 2}{n + 4}\\]\n\nThis is the “add two” estimator of Modules 03 and 04. There we added two successes and two failures and found a biased estimator with a lower MSE for many values of \\(p\\). Now we can describe it as a Bayes estimator: we use the information of four earlier patients, of whom two responded.\n\n\nIt also explains when the estimator does well. The MSE is low if the true \\(p\\) is close to the prior mean, 0.5, and high if \\(p\\) is close to 0 or 1.\n\n\nThis is typical of Bayes estimators. They have some bias toward the prior mean and a smaller variance than the MLE."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#credible-intervals",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#credible-intervals",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "Credible intervals",
+    "text": "Credible intervals\n\n\n\n\n\n\nDefinition: credible interval (Devore 15.2)\n\n\nA 95% credible interval is an interval that contains 95% of the posterior distribution. We usually use the 2.5% and 97.5% quantiles.\n\n\n\n\n\nc(posterior_mean = 9 / 30,\n  lower = qbeta(0.025, 9, 21), upper = qbeta(0.975, 9, 21))\n\nposterior_mean          lower          upper \n     0.3000000      0.1528459      0.4723845 \n\nprop.test(7, 20, correct = FALSE)$conf.int[1:2]   # score interval (Module 22)\n\n[1] 0.1811918 0.5671457\n\n\n\n\n\n\n\n\n\n\n\n\nWe may say\n\n\n\n\n95% credible interval, 0.15 to 0.47\n“Given our prior and the data, the probability is 95% that the response rate is between 15% and 47%.”\n\n\n95% confidence interval, 0.18 to 0.57\n“We used a method whose intervals contain the true response rate in about 95% of repeated trials.”\n\n\n\n\n\nThe credible interval is shorter and closer to 0.20 because of the information in the prior."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-answer-for-the-oncologist",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#the-answer-for-the-oncologist",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "The answer for the oncologist",
+    "text": "The answer for the oncologist\nThe posterior distribution is a probability distribution, so we can calculate the probability of any statement about \\(p\\).\n\n1 - pbeta(0.20, 9, 21)\n\n[1] 0.8916183\n\n\n\n“With a prior centered at the standard response rate, the probability that the new drug has a response rate above 20% is 0.89.”\n\n\nWe must report the prior with this number. With another prior we would obtain another probability.\n\n\nThis is a different quantity from \\(1 - \\text{p-value} = 0.91\\), although the two numbers are similar here. The p-value is calculated under the assumption that \\(p = 0.20\\), and it does not use a prior."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#how-much-does-the-prior-affect-the-result",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#how-much-does-the-prior-affect-the-result",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "How much does the prior affect the result?",
+    "text": "How much does the prior affect the result?\nThe observed proportion is 0.35 in each row.\n\n\nCode\nexpand_grid(patients = c(20, 200, 2000),\n            prior_patients = c(2, 10, 100)) |&gt;\n  mutate(prior_mean = if_else(prior_patients == 2, 0.5, 0.2),\n         a = prior_mean * prior_patients, b = (1 - prior_mean) * prior_patients,\n         prior = paste0(\"Beta(\", a, \", \", b, \")\"),\n         posterior_mean = (a + 0.35 * patients) / (prior_patients + patients)) |&gt;\n  select(patients, prior, posterior_mean) |&gt;\n  pivot_wider(names_from = prior, values_from = posterior_mean) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\n\npatients\nBeta(1, 1)\nBeta(2, 8)\nBeta(20, 80)\n\n\n\n\n20\n0.364\n0.300\n0.225\n\n\n200\n0.351\n0.343\n0.300\n\n\n2000\n0.350\n0.349\n0.343\n\n\n\n\n\n\nWith 20 patients, the strong prior Beta(20, 80) has more influence than the data. With 2,000 patients the prior has almost no influence.\n\n\n\n\n\n\n\n\nChoose the prior before you see the data\n\n\nThe prior should come from earlier studies or from expert knowledge, and it belongs in the protocol. We also repeat the analysis with other reasonable priors. If the conclusion changes, we report this."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#when-there-is-no-formula-for-the-posterior",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#when-there-is-no-formula-for-the-posterior",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "When there is no formula for the posterior",
+    "text": "When there is no formula for the posterior\nMost models have several parameters and no conjugate prior. We can then simulate from the posterior. For the trial we don’t need a simulation, so we can use it to check the method:\n\nset.seed(551)\ntibble(p = rbeta(1e6, 2, 8)) |&gt;   # 1. draw p from the prior\n  mutate(x = rbinom(n(), size = 20, prob = p)) |&gt;   # 2. simulate a trial\n  filter(x == 7) |&gt;   # 3. keep the trials with our result\n  summarise(mean = mean(p), lower = quantile(p, 0.025), upper = quantile(p, 0.975),\n            above_20 = mean(p &gt; 0.20))\n\n# A tibble: 1 × 4\n   mean lower upper above_20\n  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;\n1 0.300 0.154 0.472    0.892\n\n\n\nThe results agree with the exact values (0.30, 0.15 to 0.47, and 0.89).\n\n\nThis method is too slow for realistic models. Software such as Stan and JAGS uses Markov chain Monte Carlo (MCMC) to draw from the posterior, and the R package brms fits regression models in this way with a formula similar to that of glm().\n\n\nLook for these ideas again in BSTA 517 and BSTA 521."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#activity-three-priors-one-trial",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#activity-three-priors-one-trial",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "Activity: three priors, one trial",
+    "text": "Activity: three priors, one trial\n\nA new drug is of interest if its response rate is above 25%. Each group is an investigator with a different prior:\n\nGroup A (skeptical): Beta(2, 18). Similar drugs have rarely worked.\nGroup B (no information): Beta(1, 1).\nGroup C (enthusiastic): Beta(12, 8). The laboratory results were excellent.\n\n\nWhat is your prior mean? How many patients is your prior worth? Sketch your prior.\nIn the first part of the trial, 3 of 12 patients respond. Find your posterior by hand. Then use R to find the posterior mean, a 95% credible interval and \\(P(p &gt; 0.25 \\mid x)\\).\nWould you continue the trial? Compare your decision with the other groups.\nIn the second part, 24 of 60 more patients respond. Update your posterior again. Do the three investigators agree now?\n\n17 minutes: 11 to work, 6 to report and compare."
+  },
+  {
+    "objectID": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#references",
+    "href": "lessons/35_Intro_Bayes/35_Intro_Bayes.html#references",
+    "title": "Module 35: Introduction to Bayesian Inference (Optional)",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 4.5, 15.1 and 15.2."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#today",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#today",
+    "title": "Module 36: Course Synthesis",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDraw a map of the course that connects estimators, intervals and tests.\nCarry out a complete analysis with one likelihood, from the model to the report.\nDescribe the assumptions of each step, and choose another method when an assumption is not reasonable.\nPlan your work on the final exam.\n\nR code for this module: code_36_Course_Synthesis.qmd\nThere is time for your questions at the end. If you have a question about an earlier module, please write it on the whiteboard now, so that we can choose together what to discuss."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#warm-up",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#warm-up",
+    "title": "Module 36: Course Synthesis",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 01\nWhat is the difference between a parameter, an estimator and an estimate?\n\nA parameter is a fixed, unknown number. An estimator is a function of the sample, so it is a random variable. An estimate is its value for our data.\n\n\n\n\n2. From Module 11\nWhat does the Fisher information measure?\n\nThe average curvature of the log-likelihood. The larger it is, the more precisely we can estimate the parameter."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#the-course-on-one-page",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#the-course-on-one-page",
+    "title": "Module 36: Course Synthesis",
+    "section": "The course on one page",
+    "text": "The course on one page\n\n\n\n\n\n\n\n\n\n\nModules\nQuestion\nMain ideas\n\n\n\n\nEstimators\n01 to 06\nWhat is a good estimator?\nsampling distribution, bias, SE, MSE, consistency\n\n\nLikelihood\n07 to 14\nHow do we find one?\nMLE, Fisher information, Cramér-Rao, delta method\n\n\nRegression\n15 to 18\nCan we improve it?\nRao-Blackwell, least squares, Gauss-Markov\n\n\nIntervals\n19 to 24\nWhich values agree with the data?\npivots, Wald and score intervals, coverage, bootstrap\n\n\nTests\n25 to 30\nDo the data contradict \\(H_0\\)?\nsize, power, Neyman-Pearson, likelihood ratio, duality\n\n\nTwo groups\n31 to 33\nWhat if assumptions do not hold?\nWelch, pairing, permutation and rank tests\n\n\nSimulation\n34\nWhich method is best here?\nADEMP, Monte Carlo standard error\n\n\n\n\nThe sampling distribution connects all of these blocks. We need it for a standard error, for the coverage of an interval and for the size of a test. We found it with exact theory, with large-sample theory, and with simulation or resampling."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#one-example-from-start-to-finish",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#one-example-from-start-to-finish",
+    "title": "Module 36: Course Synthesis",
+    "section": "One example from start to finish",
+    "text": "One example from start to finish\nA clinic counts the asthma attacks of 25 children during one year.\n\nattacks &lt;- rep(0:6, times = c(8, 7, 4, 2, 2, 1, 1))\nc(children = length(attacks), total = sum(attacks), mean = mean(attacks))\n\nchildren    total     mean \n    25.0     40.0      1.6 \n\n\n\nThe national average is 1.1 attacks per year. The clinic asks three questions:\n\nWhat is the average rate for children like these, and how precise is the estimate?\nIs it higher than the national average?\nWhat proportion of the children has no attack during a year?\n\n\n\nModel. \\(X_1, \\dots, X_{25}\\) are iid Poisson\\((\\lambda)\\). Write down which modules you would use for each question."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#estimate-the-rate",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#estimate-the-rate",
+    "title": "Module 36: Course Synthesis",
+    "section": "Estimate the rate",
+    "text": "Estimate the rate\n\\[\\ell(\\lambda) = \\ln(\\lambda) \\sum x_i - n\\lambda + \\text{constant} \\qquad\\Longrightarrow\\qquad \\hat{\\lambda} = \\bar{x} = 1.6\\]\n\n\n\\(\\sum X_i\\) is sufficient for \\(\\lambda\\) (Module 14): under the Poisson model, the total of 40 attacks contains all the information about \\(\\lambda\\).\n\\(\\bar{X}\\) is unbiased, and its variance \\(\\lambda/n\\) is equal to the Cramér-Rao bound (Module 12). No unbiased estimator has a smaller variance.\nThe information is \\(I(\\lambda) = 1/\\lambda\\), so the standard error is \\(\\sqrt{\\hat{\\lambda}/n} = \\sqrt{1.6/25} = 0.253\\) (Module 13).\n\n\n\nQuestion 3: no attacks. The probability is \\(P(X = 0) = e^{-\\lambda}\\). By invariance the MLE is \\(e^{-1.6} = 0.20\\) (Module 09). The delta method gives the standard error (Module 13):\n\\[\\text{SE}\\left(e^{-\\hat{\\lambda}}\\right) \\approx \\left|-e^{-\\hat{\\lambda}}\\right| \\times \\text{SE}(\\hat{\\lambda}) = 0.202 \\times 0.253 = 0.051\\]"
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#intervals-and-tests-from-the-same-log-likelihood",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#intervals-and-tests-from-the-same-log-likelihood",
+    "title": "Module 36: Course Synthesis",
+    "section": "Intervals and tests from the same log-likelihood",
+    "text": "Intervals and tests from the same log-likelihood\n\n\nCode\nstatistic &lt;- \\(rate) 2 * (40 * log(1.6 / rate) - 25 * (1.6 - rate))\ntibble(rate = seq(0.8, 2.7, by = 0.005)) |&gt;\n  mutate(value = statistic(rate)) |&gt;\n  ggplot(aes(x = rate, y = value)) +\n  geom_line(linewidth = 1.4, color = \"steelblue\") +\n  geom_hline(yintercept = 3.84, linetype = \"dashed\") +\n  geom_vline(xintercept = 1.1, color = \"#D0101A\", linewidth = 1) +\n  annotate(\"text\", x = 1.08, y = 11, label = \"national average, 1.1\", hjust = 1, color = \"#D0101A\", size = 6) +\n  annotate(\"text\", x = 2.7, y = 4.6, label = \"3.84\", size = 6) +\n  labs(x = expression(lambda), y = expression(2*\"[\"*l(hat(lambda)) - l(lambda)*\"]\"))\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nStatistic for \\(H_0: \\lambda = 1.1\\)\np-value\nMatching 95% interval\n\n\n\n\nWald\n3.91\n0.048\n1.10 to 2.10\n\n\nScore\n5.68\n0.017\n1.18 to 2.18\n\n\nLikelihood ratio\n4.98\n0.026\n1.15 to 2.15\n\n\n\n\nThe values of \\(\\lambda\\) below the dashed line form the likelihood interval. The test rejects 1.1 because it is outside the interval (duality, Module 30). All three tests reject at level 0.05."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#what-if-the-model-is-wrong",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#what-if-the-model-is-wrong",
+    "title": "Module 36: Course Synthesis",
+    "section": "What if the model is wrong?",
+    "text": "What if the model is wrong?\nIn a Poisson distribution the variance is equal to the mean.\n\nset.seed(551)\nboot &lt;- tibble(resample = 1:5000) |&gt;\n  mutate(rate = map_dbl(resample, \\(i) mean(sample(attacks, replace = TRUE))))\nc(mean = mean(attacks), variance = var(attacks),\n  se_poisson = sqrt(1.6 / 25), se_bootstrap = sd(boot$rate))\n\n        mean     variance   se_poisson se_bootstrap \n   1.6000000    2.9166667    0.2529822    0.3314852 \n\n\n\nThe sample variance is almost twice the mean. Children differ in the severity of their asthma, so one rate for all of them may not be realistic (overdispersion, Module 22). Also, 8 of the 25 children (32%) had no attack, compared with 20% under the Poisson model."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#write-the-conclusion",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#write-the-conclusion",
+    "title": "Module 36: Course Synthesis",
+    "section": "Write the conclusion",
+    "text": "Write the conclusion\nToo strong: “Children at this clinic have significantly more asthma attacks than the national average (p = 0.02).”\n\nBetter: “The 25 children had 1.6 attacks per year on average (95% bootstrap interval about 1.0 to 2.3), compared with a national average of 1.1. The numbers of attacks varied more between children than a Poisson model allows, so we used a method that does not depend on it. The data agree with the national average, and also with a rate twice as high.”\n\n\nThe better version contains the estimate, an interval, the method with the reason for it, and what we still don’t know.\n\n\nA careful reader would also ask how the 25 children were selected. If the clinic sees only severe cases, no method in this course can correct for that."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#which-assumptions-does-each-method-need",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#which-assumptions-does-each-method-need",
+    "title": "Module 36: Course Synthesis",
+    "section": "Which assumptions does each method need?",
+    "text": "Which assumptions does each method need?\n\n\n\n\n\n\n\n\nMethod\nWe need\nIf this is not reasonable\n\n\n\n\nMLE with a model-based SE\nthe correct model, large \\(n\\)\nbootstrap or robust standard error\n\n\nWald interval and test\nlarge \\(n\\), estimate not near a boundary\nscore or likelihood interval\n\n\n\\(t\\) interval\nNormal data or large \\(n\\)\nbootstrap, or transform the data\n\n\nPooled \\(t\\) test\nalso equal variances\nWelch test\n\n\nLikelihood ratio test\nthe correct model, large \\(n\\), nested hypotheses\nexact test, or simulate the null distribution\n\n\nBootstrap\na representative sample, moderate \\(n\\)\na parametric model\n\n\nPermutation and rank tests\nexchangeability under \\(H_0\\)\nWelch test, or a test that follows the design\n\n\n\n\nAll of them need independent observations, or a method that uses the dependence, such as the paired analysis (Module 31)."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#activity-plan-a-complete-analysis",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#activity-plan-a-complete-analysis",
+    "title": "Module 36: Course Synthesis",
+    "section": "Activity: plan a complete analysis",
+    "text": "Activity: plan a complete analysis\n\nEach group plans the analysis of one study. You don’t need to calculate anything.\n\nGroup A: a rare side effect. 1 of 45 patients has a serious side effect. The team wants to know if the risk is below 10%.\nGroup B: pain before and after. 14 patients report their pain (0 to 100) before and after an injection. Two of the changes are extreme.\nGroup C: time to healing. Two dressings are compared in 60 patients (30 per group). Healing times are skewed to the right, and all patients were followed until they healed.\n\nOn the whiteboard, write:\n\nthe parameter that answers the question, and a model\nan estimator, and one property that makes it a good choice\na confidence interval and a test, with the assumption that worries you most\na simulation that would help you to choose between two methods (the five parts of ADEMP, one line each)\n\n17 minutes: 11 to work, 6 to report. The other groups ask one question about each plan."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#where-you-will-use-this-next",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#where-you-will-use-this-next",
+    "title": "Module 36: Course Synthesis",
+    "section": "Where you will use this next",
+    "text": "Where you will use this next\n\n\n\n\n\n\n\nCourse\nIdeas from BSTA 551\n\n\n\n\nBSTA 512 (now)\nleast squares, Gauss-Markov, \\(t\\) and \\(F\\) tests as likelihood ratio tests\n\n\nBSTA 513\nMLE for logistic and Poisson regression; Wald, score and likelihood ratio tests\n\n\nBSTA 514\nlikelihood with censored survival times; the log-rank test as a score test\n\n\nBSTA 517\nsize, power and sample size for clinical trials\n\n\nBSTA 519\nrobust standard errors when observations are correlated\n\n\n\n\nWhen you meet a new method in one of these courses, you can ask the same questions as in this course. What is the parameter? How is it estimated? Where does the standard error come from? What happens if the assumptions do not hold?"
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#the-final-exam",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#the-final-exam",
+    "title": "Module 36: Course Synthesis",
+    "section": "The final exam",
+    "text": "The final exam\n\nIt was released on Mon Mar 08 and is due Tue Mar 16 at 11pm on Brightspace.\nSimulation and theory problems, about 6 hours of work in total.\nCumulative, with emphasis on Modules 23 to 34. Module 35 is not on the exam.\nYou may use your notes, the textbook and the course website. Please work alone, and do not use AI tools.\n\n\nSuggestions\n\nRead all the problems in the first few days, and begin with the one that you find easiest.\nFor a simulation, write the plan first (Module 34). Test your code with a few simulated studies.\nShow your reasoning, so that I can follow your method even if there is a mistake in a calculation.\nWrite your conclusions in full sentences, with an estimate and its uncertainty.\nMany of you also have the BSTA 512 project due on the same day, so please plan your time for both."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#your-questions",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#your-questions",
+    "title": "Module 36: Course Synthesis",
+    "section": "Your questions",
+    "text": "Your questions"
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#references",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#references",
+    "title": "Module 36: Course Synthesis",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Chapters 6 to 10, 12 and 14."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#exit-ticket",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#exit-ticket",
+    "title": "Module 36: Course Synthesis",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/Nx8BFK4iTT\nDue 7 days after class"
+  },
+  {
+    "objectID": "lessons/34_Simulation_Design/34_Simulation_Design.html#run-the-function-for-each-setting",
+    "href": "lessons/34_Simulation_Design/34_Simulation_Design.html#run-the-function-for-each-setting",
+    "title": "Module 34: Designing a Simulation Study",
+    "section": "Run the function for each setting",
+    "text": "Run the function for each setting\n\nset.seed(551)\nbind_rows(simulate_trials(20, effect = 0), simulate_trials(50, effect = 0),\n          simulate_trials(20, effect = 5), simulate_trials(50, effect = 5)) |&gt;\n  knitr::kable(digits = 3)\n\n\n\n\npatients\neffect\nt_test\nrank_sum\nmcse_t\n\n\n\n\n20\n0\n0.052\n0.059\n0.005\n\n\n50\n0\n0.049\n0.048\n0.005\n\n\n20\n5\n0.346\n0.328\n0.011\n\n\n50\n5\n0.704\n0.678\n0.010\n\n\n\n\n\n\nEach call of the function is one setting, and each row of the table is the result of 2,000 simulated trials.\n\nThe first two rows are the check. Without an effect we know that the size of the \\(t\\) test is 0.05. The estimates are within two MCSEs of this value.\nThe last two rows answer the question. For Normal data, the power of the rank-sum test is slightly lower than the power of the \\(t\\) test, as we expect from the relative efficiency in Module 33."
+  },
+  {
+    "objectID": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#an-analysis-without-the-poisson-model",
+    "href": "lessons/36_Course_Synthesis/36_Course_Synthesis.html#an-analysis-without-the-poisson-model",
+    "title": "Module 36: Course Synthesis",
+    "section": "An analysis without the Poisson model",
+    "text": "An analysis without the Poisson model\n\\(\\bar{X}\\) is still an unbiased and consistent estimator of the mean, but the Poisson standard error is too small. The bootstrap does not use the Poisson model, and it gives a standard error of about 0.33 instead of 0.25.\n\n\nz &lt;- (mean(attacks) - 1.1) / (sd(attacks) / sqrt(25))\nc(z = z, p_value = 2 * (1 - pnorm(abs(z))))\nquantile(boot$rate, c(0.025, 0.975))\n\n        z   p_value \n1.4638501 0.1432349 \n 2.5% 97.5% \n 0.96  2.28 \n\n\nThe evidence for a higher rate is now weak. The conclusion depended more on the Poisson assumption than on the choice between the Wald, score and likelihood ratio tests."
   }
 ]

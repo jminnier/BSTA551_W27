@@ -1,0 +1,372 @@
+---
+title: "Module 34: Designing a Simulation Study"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w10d1`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 34 - Simulation Studies
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Describe the five parts of the plan for a simulation study (ADEMP).
+2.  Calculate the Monte Carlo standard error of an estimated size, power, coverage or bias.
+3.  Choose the number of simulated studies before you begin.
+4.  Write a plan for a simulation study, carry it out, and report the results.
+
+**Reading:** Morris, White and Crowther (2019), a tutorial that is free to read online (link on the References slide).
+
+**R code for this module:** <a href="code_34_Simulation_Design.qmd" download>code_34_Simulation_Design.qmd</a>
+
+We have used simulations in almost every module, usually to check a formula. Today we use one to answer a question to which we don't know the answer. You will use the same steps for the simulation problems on the **final exam**.
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 33**
+
+For which data does the rank-sum test have more power than the $t$ test?
+
+::: fragment
+For example, for data with heavy tails or outliers. For Normal data the $t$ test has slightly more power.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 24**
+
+A 95% interval contains the true value in 930 of 1,000 simulated studies. What do we call 0.93, and is it a parameter or an estimate?
+
+::: fragment
+It is an estimate of the **coverage** of the interval. Another 1,000 studies would give a slightly different value.
+:::
+:::
+::::
+
+## Example: a simulation in a report
+
+An analyst writes in the methods section of a protocol:
+
+> "We simulated 100 data sets with skewed outcomes. The $t$ test had a power of 84% and the rank-sum test had a power of 88%, so we will use the rank-sum test."
+
+. . .
+
+Discuss with a neighbor: what else would you need to know before you agree?
+
+. . .
+
+-   Which distribution, which sample size and which treatment effect did they use?
+-   What does "effect" mean for skewed data: a difference in means, in medians, or a ratio?
+-   Do both tests have the correct **size** in this situation?
+-   Could a difference of 4 percentage points come from chance, with only 100 data sets?
+
+. . .
+
+A simulation study is an experiment. We should plan it and report it with the same care as a clinical study.
+
+## The five parts of a plan: ADEMP
+
+::: callout-important
+## Definition: ADEMP (Morris et al. 2019)
+
+| | | Question |
+|:--|:--------------------------|:------------------------------------------------------------|
+| **A** | Aims | What do we want to learn? |
+| **D** | Data-generating mechanisms | How do we simulate the data, and which settings do we vary? |
+| **E** | Estimands | Which quantity are we estimating or testing, and what is its true value? |
+| **M** | Methods | Which estimators, intervals or tests do we compare? |
+| **P** | Performance measures | How do we compare them: bias, MSE, coverage, size, power? |
+:::
+
+. . .
+
+We write the plan **before** we write the code. If we try many settings and report only those in which our favorite method does well, the study is as misleading as an analysis with many outcomes and one reported p-value.
+
+## A: aims
+
+A good aim names the methods, the situation and the decision that depends on the result.
+
+| Too vague | Better |
+|:------------------------------|:------------------------------------------------------------|
+| "Compare the $t$ test and the rank-sum test." | "In a trial with 20 to 50 patients per group and a skewed outcome, does the rank-sum test have more power than the Welch test, and do both have a size of at most 0.05?" |
+
+. . .
+
+**Which question do we need a simulation for?** Sometimes there is a formula, or a result from this course:
+
+-   the bias of $\frac{1}{n}\sum (X_i - \bar{X})^2$ (Module 03)
+-   the power of a $z$ test (Module 26)
+
+. . .
+
+We need a simulation when the sample is too small for the large-sample results, when an assumption of the method does not hold, or when nobody has derived the distribution.
+
+## D: data-generating mechanisms
+
+We choose a distribution, the parameter values and the sample sizes. The conclusions apply only to settings like the ones that we simulate.
+
+. . .
+
+-   **Choose realistic values.** Use a pilot study or a published paper for the mean, the SD and the shape.
+-   **Vary one or two factors** that you expect to be important, for example the sample size and the skewness. Three sample sizes and two distributions already make six settings.
+-   **Include a setting where you know the answer.** For Normal data with equal variances, the size of the pooled $t$ test is exactly 0.05. If your simulation gives 0.09, there is probably an error in the code.
+-   **Include $H_0$** if you compare tests. Power is not a fair comparison if one of the tests has the wrong size.
+
+. . .
+
+::: callout-tip
+## R: one function call for each setting
+
+Write a function whose arguments are the factors that you vary, such as the sample size and the effect. Then call it once for each setting. We will do this in a few slides.
+:::
+
+## E: estimands
+
+The **estimand** is the quantity that we want to know. We need its true value to calculate bias or coverage.
+
+. . .
+
+**Example.** A lognormal outcome has $\ln X \sim N(\mu, \sigma^2)$. The true mean is $e^{\mu + \sigma^2/2}$ and the true median is $e^{\mu}$. With $\mu = 1$ and $\sigma = 1$ these are 4.48 and 2.72.
+
+. . .
+
+A 95% interval for the median will have a very low coverage if we check whether it contains the mean.
+
+. . .
+
+::: callout-warning
+## Two methods can have different estimands
+
+The $t$ test compares means, and the rank-sum test is sensitive to $P(X > Y) \ne \frac{1}{2}$ (Module 33). When we compare their power, we should choose a treatment effect for which both null hypotheses are false, and describe it.
+:::
+
+## M and P: methods and performance measures
+
+Use the **same simulated data** for all methods. Then the differences between the methods do not come from different data sets, as in a paired design (Module 31).
+
+. . .
+
+| We evaluate | Performance measure | Estimate from $B$ studies |
+|:--------------|:--------------------|:-----------------------------------------------|
+| an estimator | bias | mean of the $\hat{\theta}_b$, minus $\theta$ |
+| | standard error | SD of the $\hat{\theta}_b$ |
+| | MSE | mean of $(\hat{\theta}_b - \theta)^2$ |
+| an interval | coverage | proportion of the intervals that contain $\theta$ |
+| | width | mean width |
+| a test | size | proportion of p-values $\le \alpha$ when $H_0$ is true |
+| | power | proportion of p-values $\le \alpha$ when $H_a$ is true |
+
+. . .
+
+Each number in the last column is an estimate from a sample of $B$ studies, so it has a standard error too.
+
+## Derive the Monte Carlo standard error {.workspace}
+
+In each of $B$ independent simulated studies we reject $H_0$ with probability $\pi$. The estimated power is $\hat{\pi} = \dfrac{\text{number of rejections}}{B}$. What is its standard error?
+
+## The Monte Carlo standard error
+
+::: callout-important
+## Definition: Monte Carlo standard error
+
+The **Monte Carlo standard error** (MCSE) is the standard error of a performance measure, because we simulate only $B$ studies.
+$$\text{proportion (size, power, coverage):}\ \sqrt{\frac{\hat{\pi}(1 - \hat{\pi})}{B}} \qquad\qquad \text{bias:}\ \frac{\text{SD of the } \hat{\theta}_b}{\sqrt{B}}$$
+:::
+
+. . .
+
+The number of rejections is Binomial$(B, \pi)$, so this is the standard error of a sample proportion (Module 03 and Module 04), with studies instead of patients.
+
+. . .
+
+**Back to the report.** With $B = 100$ and a power near 0.86, the MCSE is $\sqrt{0.86 \times 0.14/100} = 0.035$. An approximate 95% interval for the power of the $t$ test is $0.84 \pm 0.07$. The simulation was too small to show a difference of 0.04 between the tests.
+
+. . .
+
+::: callout-warning
+## $B$ and $n$ have different roles
+
+A larger $B$ makes our estimate of the power more precise. It does not change the power. For more power we need more patients, $n$.
+:::
+
+## How many studies should we simulate?
+
+Choose the precision that you need, and solve for $B$: $\qquad B = \dfrac{\pi(1 - \pi)}{\text{MCSE}^2}$
+
+```{r}
+#| label: choose-b
+#| code-fold: true
+expand_grid(measure = c("size near 0.05", "coverage near 0.95", "power near 0.80", "power near 0.50"),
+            mcse = c(0.01, 0.005)) |>
+  mutate(probability = rep(c(0.05, 0.95, 0.80, 0.50), each = 2),
+         studies = ceiling(probability * (1 - probability) / mcse^2)) |>
+  select(measure, mcse, studies) |>
+  pivot_wider(names_from = mcse, values_from = studies, names_prefix = "MCSE ") |>
+  knitr::kable()
+```
+
+. . .
+
+The worst case is $\pi = 0.5$, as for the sample size of a survey. With 2,000 studies the MCSE of a size near 0.05 is about 0.005, so estimates between 0.04 and 0.06 agree with a true size of 0.05.
+
+. . .
+
+Begin with about 50 studies to find errors in the code, and measure how long they take. Then choose $B$ from the table and the time that you have.
+
+## The code for a simulation study
+
+Write one step at a time, and look at the result of each step before you add the next one.
+
+```{r}
+#| label: simulation-structure
+simulate_trials <- function(size, effect, B = 2000) {
+  tibble(study = 1:B) |>
+    mutate(treated = map(study, \(i) rnorm(size, mean = 120 + effect, sd = 10)),
+           control = map(study, \(i) rnorm(size, mean = 120, sd = 10)),
+           p_t = map_dbl(study, \(i) t.test(treated[[i]], control[[i]])$p.value),
+           p_rank = map_dbl(study, \(i) wilcox.test(treated[[i]], control[[i]],
+                                                    exact = FALSE)$p.value)) |>
+    summarise(patients = size, effect = effect,
+              t_test = mean(p_t <= 0.05), rank_sum = mean(p_rank <= 0.05),
+              mcse_t = sqrt(t_test * (1 - t_test) / B))
+}
+```
+
+. . .
+
+The function simulates the data, applies both tests to the same data, and calculates the performance measures.
+
+## Run the function for each setting
+
+```{r}
+#| label: simulation-summary
+set.seed(551)
+bind_rows(simulate_trials(20, effect = 0), simulate_trials(50, effect = 0),
+          simulate_trials(20, effect = 5), simulate_trials(50, effect = 5)) |>
+  knitr::kable(digits = 3)
+```
+
+. . .
+
+Each call of the function is one setting, and each row of the table is the result of 2,000 simulated trials.
+
+-   **The first two rows are the check.** Without an effect we know that the size of the $t$ test is 0.05. The estimates are within two MCSEs of this value.
+-   **The last two rows answer the question.** For Normal data, the power of the rank-sum test is slightly lower than the power of the $t$ test, as we expect from the relative efficiency in Module 33.
+
+## Checks and report
+
+**Before you believe the results**
+
+-   Print the data of one simulated study and calculate the methods for it by hand or step by step.
+-   Compare the simulated mean and SD with the values that you intended.
+-   Check the setting where you know the answer.
+-   Count missing values and errors. A method that fails in 5% of the studies has a problem that we need to report.
+
+. . .
+
+**In the report**
+
+-   The five parts of the plan, with enough detail that another person could repeat the study.
+-   $B$, the seed and the version of R.
+-   A table or a graph with the performance measures, and the largest MCSE.
+-   A conclusion that is limited to the settings that you simulated.
+
+. . .
+
+*Example:* "With Normal outcomes, 50 patients per group and a difference of half an SD, the power was 0.70 for the $t$ test and 0.68 for the rank-sum test (2,000 simulated trials, MCSE 0.010). Both tests had a size close to 0.05."
+
+## Workshop: plan and run a simulation study {.activity background-color="#E4D422"}
+
+::: act-box
+Each group advises a research team about the analysis of a trial with two groups.
+
+-   **Group A: is the test valid?** 10 patients have a rare form of a disease, and 40 have the common form. The rare form is much more variable (SD 30 and 10). The team wants to compare the **means**. Candidates: pooled $t$, Welch $t$, rank-sum test.
+-   **Group B: which test has more power?** The outcome is a lognormal biomarker, with 20 patients per group, and the treatment may double it. Candidates: Welch $t$, rank-sum test, Welch $t$ of the logs.
+-   **Group C: which estimator is better?** The treatment adds 5 points to a score with SD 10, but about 10% of the values have an SD of 50 (errors in the records). There are 25 patients per group. Candidates: difference in means, difference in medians, Hodges-Lehmann estimator.
+:::
+
+## Workshop: steps {.activity background-color="#E4D422"}
+
+::: act-box
+1.  **Plan (10 minutes, no computer).** Write the five parts of ADEMP on the whiteboard. Include one setting where you know the answer. Choose $B$ so that the MCSE is small enough for your question.
+2.  **Predict.** Which method do you expect to be best, and why?
+3.  **Run (10 minutes).** Complete the code in the class R file with your data-generating mechanism and your performance measures.
+4.  **Report (8 minutes for all groups).** Show the plan and one table. Give the research team a recommendation in two sentences, with the settings to which it applies.
+
+**28 minutes in total.**
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   A simulation study is an experiment. We plan the **aims, data-generating mechanisms, estimands, methods and performance measures** before we write the code.
+-   Every simulated size, power, coverage or bias has a **Monte Carlo standard error**. We use it to choose $B$ and to decide whether two methods really differ.
+-   Compare the methods on the same data sets, include a setting with a known answer, and check the size before the power.
+-   The conclusions apply to the settings that we simulated.
+
+**Next:** Module 35, an optional introduction to Bayesian inference.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+The take-home **final exam** is released after class today and is due `r library(here); source(here('class_dates.R')); format(final_close, '%a %b %d')` at 11pm. Use the steps of this module for its simulation problems.
+
+Homework 8 (Modules 29 to 32) is due `r format(hw8, '%a %b %d')`. It has no problem on this module.
+
+Optional practice:
+
+-   Go back to a simulation in an earlier homework. Which of the five parts of ADEMP did we describe, and which did we leave out? What was the MCSE?
+
+## References
+
+::: nonincremental
+-   Morris TP, White IR, Crowther MJ. Using simulation studies to evaluate statistical methods. *Statistics in Medicine*. 2019;38(11):2074-2102. PMID 30652356. [doi:10.1002/sim.8086](https://doi.org/10.1002/sim.8086)
+:::
+
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_17_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 17" height="640px"}
+
+[https://forms.cloud.microsoft/r/bbHaLzB8Zm](https://forms.cloud.microsoft/r/bbHaLzB8Zm){target="_blank"}
+
+Due 7 days after class
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/34_Simulation_Design/34_Simulation_Design.html lessons/34_Simulation_Design/34_Simulation_Design.pdf
+```

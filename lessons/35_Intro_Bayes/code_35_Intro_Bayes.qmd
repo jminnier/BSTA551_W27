@@ -1,0 +1,96 @@
+---
+title: "Module 35: Introduction to Bayesian Inference (Optional)"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## The beta distribution
+
+**Reading the code:** `dbeta(p, a, b)` is the density of the Beta$(a, b)$ distribution at `p`. `pbeta()` gives probabilities and `qbeta()` gives quantiles, as `pnorm()` and `qnorm()` do for the Normal distribution.
+
+```{r}
+#| label: plot-beta
+tibble(p = seq(0, 1, by = 0.001)) |>
+  mutate(density = dbeta(p, 2, 8)) |>
+  ggplot(aes(x = p, y = density)) +
+  geom_line(linewidth = 1.2, color = "steelblue")
+```
+
+**Try it:** plot Beta(20, 80), Beta(8, 2) and Beta(0.5, 0.5). Describe what a person with each prior believes about $p$.
+
+## Prior, likelihood and posterior
+
+There were 7 responses in 20 patients, and the prior is Beta(2, 8).
+
+**Reading the code:** `dbinom(7, 20, p)` is the likelihood of `p`. We multiply it by 21 so that the area under the curve is 1, and we can show it on the same graph as the two densities.
+
+```{r}
+#| label: plot-posterior
+tibble(p = seq(0, 1, by = 0.001)) |>
+  mutate(prior = dbeta(p, 2, 8),
+         likelihood = 21 * dbinom(7, 20, p),
+         posterior = dbeta(p, 2 + 7, 8 + 13)) |>
+  pivot_longer(-p, names_to = "curve", values_to = "density") |>
+  ggplot(aes(x = p, y = density, color = curve)) +
+  geom_line(linewidth = 1.2)
+```
+
+**Try it:** suppose that 70 of 200 patients responded. Change the likelihood (multiply by 201) and the posterior. Which curve moves toward the other?
+
+## Posterior mean, credible interval and probability
+
+```{r}
+#| label: posterior-summary
+9 / (9 + 21)
+qbeta(c(0.025, 0.975), 9, 21)
+1 - pbeta(0.20, 9, 21)
+```
+
+## The posterior by simulation
+
+**Reading the code:** `rbeta()` draws one million values of $p$ from the prior, and `rbinom()` simulates one trial for each of them. `filter(x == 7)` keeps only the trials with the same result as ours. The values of `p` that remain are draws from the posterior distribution.
+
+```{r}
+#| label: posterior-simulation
+set.seed(551)
+draws <- tibble(p = rbeta(1e6, 2, 8)) |>
+  mutate(x = rbinom(n(), size = 20, prob = p)) |>
+  filter(x == 7)
+
+draws |>
+  summarise(number = n(), mean = mean(p), lower = quantile(p, 0.025), upper = quantile(p, 0.975))
+```
+
+**Try it:** draw the histogram of `p` in `draws`, and add the density of Beta(9, 21) with `stat_function(fun = dbeta, args = list(shape1 = 9, shape2 = 21))`. Use `aes(y = after_stat(density))` for the histogram, so that both are on the same scale.
+
+## Activity: three priors, one trial
+
+Replace each `NA` for your prior and your data.
+
+```{r}
+#| label: activity
+#| eval: false
+a <- NA            # posterior parameters after the first 12 patients
+b <- NA
+
+a / (a + b)                          # posterior mean
+qbeta(c(0.025, 0.975), a, b)         # 95% credible interval
+1 - pbeta(0.25, a, b)                # probability that p is above 0.25
+```
+
+Then update `a` and `b` again with the second part of the trial (24 responses in 60 patients).

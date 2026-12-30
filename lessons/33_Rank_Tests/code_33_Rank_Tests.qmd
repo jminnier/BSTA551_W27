@@ -1,0 +1,140 @@
+---
+title: "Module 33: Rank Tests and Relative Efficiency"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## One very long hospital stay
+
+```{r}
+#| label: outlier
+usual <- c(3, 4, 4, 5, 6, 6, 7, 8, 9, 12, 15, 23)
+early <- c(2, 3, 3, 3, 4, 4, 5, 5, 6, 7, 8, 11)
+usual_90 <- c(3, 4, 4, 5, 6, 6, 7, 8, 9, 12, 15, 90)
+
+t.test(usual, early)$p.value
+t.test(usual_90, early)$p.value
+wilcox.test(usual, early, exact = FALSE)$p.value
+wilcox.test(usual_90, early, exact = FALSE)$p.value
+```
+
+**Try it:** change the 90 to 900. What happens to the two p-values?
+
+## The null distribution for six patients
+
+**Reading the code:** `rank()` replaces each value by its position in the sorted sample. `combn(6, 3)` makes a matrix with all 20 ways to choose three of the numbers 1 to 6, with one choice in each column. `colSums()` adds the numbers in each column.
+
+```{r}
+#| label: null-distribution
+rank(c(3, 4, 6, 5, 8, 10))
+
+rank_sums <- colSums(combn(6, 3))
+tibble(w = rank_sums) |>
+  count(w) |>
+  mutate(probability = n / 20)
+
+wilcox.test(c(3, 4, 6), c(5, 8, 10))
+```
+
+**Try it:** find the null distribution for four patients in each group. What is the smallest possible two-sided p-value?
+
+## The same null distribution for every density
+
+**Reading the code:** `map_dbl()` repeats a calculation for each value of `study` and returns one number each time. The function `rank_sum()` ranks 20 values and adds the ranks of the first 10, which are our group X.
+
+```{r}
+#| label: simulate-null
+set.seed(551)
+rank_sum <- function(z) sum(rank(z)[1:10])
+null_w <- tibble(study = 1:10000) |>
+  mutate(normal = map_dbl(study, \(i) rank_sum(rnorm(20))),
+         exponential = map_dbl(study, \(i) rank_sum(rexp(20))),
+         lognormal = map_dbl(study, \(i) rank_sum(rlnorm(20))))
+
+null_w |>
+  pivot_longer(-study, names_to = "distribution", values_to = "w") |>
+  group_by(distribution) |>
+  summarise(mean = mean(w), sd = sd(w), upper_5_percent = quantile(w, 0.95))
+
+c(theory_mean = 10 * 21 / 2, theory_sd = sqrt(10 * 10 * 21 / 12))
+```
+
+**Try it:** replace one of the distributions by `runif(20)` or by any other continuous distribution. Do the mean and the SD change?
+
+## Equal medians
+
+```{r}
+#| label: equal-medians
+set.seed(551)
+tibble(study = 1:4000) |>
+  mutate(p_value = map_dbl(study, \(i) wilcox.test(rexp(60) - log(2), log(2) - rexp(60))$p.value)) |>
+  summarise(proportion_rejected = mean(p_value <= 0.05))
+```
+
+**Try it:** estimate $P(X > Y)$ for these two distributions with `mean(rexp(1e5) - log(2) > log(2) - rexp(1e5))`. How far is it from 0.5?
+
+## Relative efficiency
+
+**Reading the code:** `integrate()` calculates an integral numerically. Its first argument is a function, here the square of the density, and the next two are the limits. We use `$value` to take the number out of the result.
+
+```{r}
+#| label: are
+are <- function(density, variance, lower = -Inf, upper = Inf) {
+  12 * variance * integrate(\(x) density(x)^2, lower, upper)$value^2
+}
+are(dnorm, 1)
+are(\(x) dt(x, df = 3), 3)
+```
+
+**Try it:** the variance of a $t$ distribution with $k$ degrees of freedom is $k/(k-2)$. Calculate the ARE for 10 and for 30 degrees of freedom. Which value do you expect for a very large $k$?
+
+## An estimate and an interval
+
+```{r}
+#| label: hodges-lehmann
+shift <- wilcox.test(usual, early, conf.int = TRUE, exact = FALSE)
+round(shift$estimate, 1)
+round(shift$conf.int[1:2], 1)
+```
+
+## Activity: which test has more power?
+
+Write down your prediction before you run the code. Replace each `NA` by code that simulates `per_group` values:
+
+-   Group A: `rnorm()` with SD 1, and a shift of 0.7
+-   Group B: `rt()` with `df = 3`, and a shift of 0.9
+-   Group C: `rlnorm()`, with `meanlog = 0.7` for the treated patients and `meanlog = 0` for the others
+
+First simulate **without** a treatment effect and check the size.
+
+**Reading the code:** `map()` works like `map_dbl()`, but each result can be a whole sample. The column `x` contains 2,000 samples, and `x[[i]]` is the sample of study `i`.
+
+```{r}
+#| label: activity
+#| eval: false
+set.seed(551)
+per_group <- 30
+tibble(study = 1:2000) |>
+  mutate(x = map(study, \(i) NA),   # patients with the treatment
+         y = map(study, \(i) NA),   # patients without it
+         p_t = map_dbl(study, \(i) t.test(x[[i]], y[[i]], var.equal = TRUE)$p.value),
+         p_rank = map_dbl(study, \(i) wilcox.test(x[[i]], y[[i]])$p.value)) |>
+  summarise(t_test = mean(p_t <= 0.05), rank_sum = mean(p_rank <= 0.05))
+```
+
+For question 3, change `per_group` for the test with less power until it reaches the power of the other test with 30 patients. Group C can add a third p-value with `t.test(log(x[[i]]), log(y[[i]]), var.equal = TRUE)`.

@@ -169,7 +169,7 @@ There are three quizzes, each worth 8%, run the same way as the BSTA 550 quizzes
 
 #### Final exam
 
-The final is a take-home set of simulation and theory problems. It is cumulative, with emphasis on modules 23-34, which the quizzes do not cover. Plan on **6-8 hours of work**. It is released after class on `r day_date(final_open)` and due `r long_date(final_close)` at 11pm. You may use your notes, the textbook and this website, but you must work alone and may not use AI tools.
+The final is a take-home set of simulation and theory problems. It is cumulative, with emphasis on modules 23-34, which the quizzes do not cover. Plan on **about 6 hours of work**. It is released after class on `r day_date(final_open)` and due `r long_date(final_close)` at 11pm. You may use your notes, the textbook and this website, but you must work alone and may not use AI tools.
 
 #### Participation
 

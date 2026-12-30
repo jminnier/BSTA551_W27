@@ -1,0 +1,422 @@
+---
+title: "Module 35: Introduction to Bayesian Inference (Optional)"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w10d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 35 - Introduction to Bayes
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today (optional module)
+
+By the end of this module you should be able to:
+
+1.  Describe the prior distribution, the likelihood and the posterior distribution of a parameter.
+2.  Calculate the posterior distribution of a proportion with a beta prior.
+3.  Interpret a credible interval, and explain how it differs from a confidence interval.
+4.  Examine how much a conclusion depends on the prior.
+
+**Reading:** Devore 15.1 and 15.2. The beta distribution is in Devore 4.5 and in the [probability bridge](https://jessicaminnier.com/BSTA551_W27/readings/probability_bridge.html) handout (items 7 and 8).
+
+**R code for this module:** <a href="code_35_Intro_Bayes.qmd" download>code_35_Intro_Bayes.qmd</a>
+
+This module is an introduction for those who will use Bayesian methods in later courses or in their work. It is **not on the final exam**.
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 04**
+
+What is the "add two" estimator of a proportion, and why would we use a biased estimator?
+
+::: fragment
+$\tilde{p} = \dfrac{X + 2}{n + 4}$. Its variance is smaller, so its MSE is lower than that of $\hat{p}$ when $p$ is not close to 0 or 1.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 19**
+
+A 95% confidence interval for $p$ is (0.18, 0.57). Is the probability 95% that $p$ is in this interval?
+
+::: fragment
+No. We treat $p$ as a fixed number, so it is either in the interval or not. In repeated samples, 95% of the intervals contain $p$.
+:::
+:::
+::::
+
+## Example: a phase II trial
+
+With the standard treatment, about 20% of patients respond. In a phase II trial of a new drug, 7 of 20 patients responded, so $\hat{p} = 0.35$.
+
+. . .
+
+The oncologist asks:
+
+> "What is the probability that the response rate of the new drug is higher than 20%?"
+
+. . .
+
+**What we can say so far.** The one-sided exact p-value for $H_0: p \le 0.20$ is $P(X \ge 7 \mid p = 0.20) = 0.087$. This is the probability of data like these if the drug is **not** better. It does not answer the question.
+
+. . .
+
+To answer it, we need a probability distribution for $p$ itself. In a **Bayesian** analysis we use one: a distribution that describes what we know about $p$, before and after we see the data.
+
+## Two ways to describe an unknown parameter
+
+| | Frequentist (Modules 01 to 34) | Bayesian |
+|:------------------|:-------------------------------------|:-------------------------------------|
+| The parameter $p$ | is a fixed, unknown number | has a distribution that describes our uncertainty |
+| Probability | describes repeated samples | also describes how sure we are about $p$ |
+| We use | the likelihood | the likelihood **and** a prior distribution |
+| Result | estimate, confidence interval, p-value | posterior distribution |
+
+. . .
+
+Both approaches use the same statistical model and the same likelihood function (Module 07). The Bayesian approach adds one more assumption, the prior distribution, and we have to justify it like the other assumptions of the model.
+
+. . .
+
+You will find both in the biomedical literature. Bayesian methods are common, for example, in dose-finding trials, in adaptive designs and in studies of rare diseases.
+
+## Review: Bayes' rule for events
+
+In BSTA 550 you used Bayes' rule for diagnostic tests. Suppose that 10% of patients have a disease, and that a test is positive for 90% of patients with the disease and for 20% of patients without it.
+
+| | Prior | P(positive test) | Prior $\times$ P(positive) | Posterior |
+|:------------|:-------:|:--------------:|:--------------------:|:-----------------:|
+| Disease | 0.10 | 0.90 | 0.09 | $0.09/0.27 = 0.33$ |
+| No disease | 0.90 | 0.20 | 0.18 | $0.18/0.27 = 0.67$ |
+| Total | 1 | | 0.27 | 1 |
+
+. . .
+
+After a positive test, the probability of disease changes from 10% to 33%.
+
+. . .
+
+We multiply the prior probability by the probability of the data, and then divide by the total so that the posterior probabilities add to 1. For a parameter we do the same, but there are infinitely many possible values instead of two.
+
+## Bayes' rule for a parameter
+
+::: callout-important
+## Definition: prior and posterior distribution (Devore 15.1)
+
+The **prior distribution** $\pi(\theta)$ describes what we know about $\theta$ before we see the data. The **posterior distribution** describes what we know after we have observed $\mathbf{x}$:
+$$\pi(\theta \mid \mathbf{x}) = \frac{\pi(\theta)\, L(\theta)}{\int \pi(\theta)\, L(\theta)\, d\theta}$$
+:::
+
+. . .
+
+The integral in the denominator is a number that does not depend on $\theta$. It has the same role as the total 0.27 in the table: it makes the area under the density equal to 1. We often leave it out and write
+
+$$\underbrace{\pi(\theta \mid \mathbf{x})}_{\text{posterior}} \ \propto\ \underbrace{\pi(\theta)}_{\text{prior}} \times \underbrace{L(\theta)}_{\text{likelihood}}$$
+
+The symbol $\propto$ means "is proportional to".
+
+. . .
+
+The posterior is high for values of $\theta$ that were plausible before the study **and** agree with the data.
+
+## The beta distribution {.nostretch}
+
+For a proportion we need a distribution on (0, 1). The density of the Beta$(a, b)$ distribution is proportional to $p^{a-1}(1-p)^{b-1}$, and its mean is $\dfrac{a}{a+b}$.
+
+```{r}
+#| label: plot-beta
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.2
+#| out-width: "88%"
+expand_grid(prior = c("Beta(1, 1)", "Beta(2, 8)", "Beta(20, 80)"), p = seq(0.001, 0.999, by = 0.001)) |>
+  mutate(a = case_when(prior == "Beta(1, 1)" ~ 1, prior == "Beta(2, 8)" ~ 2, .default = 20),
+         b = case_when(prior == "Beta(1, 1)" ~ 1, prior == "Beta(2, 8)" ~ 8, .default = 80),
+         density = dbeta(p, a, b)) |>
+  ggplot(aes(x = p, y = density, color = prior)) +
+  geom_line(linewidth = 1.4) +
+  scale_color_manual(values = c("grey40", "steelblue", "#D0101A")) +
+  labs(x = "p", y = "Density", color = NULL)
+```
+
+. . .
+
+-   **Beta(1, 1)** is the Uniform(0, 1) distribution: all values of $p$ are equally plausible.
+-   **Beta(2, 8)** and **Beta(20, 80)** both have mean 0.20. The larger $a + b$ is, the smaller the variance, and the more certain we are before the study.
+
+## A beta prior and binomial data {.workspace}
+
+Let $X \sim$ Binomial$(n, p)$ and use the prior $\pi(p) \propto p^{a-1}(1-p)^{b-1}$. Multiply the prior and the likelihood. Which distribution do you recognize?
+
+## The posterior is also a beta distribution
+
+$$\pi(p \mid x) \ \propto\ p^{a-1}(1-p)^{b-1} \times p^{x}(1-p)^{n-x} \ =\ p^{a+x-1}(1-p)^{b+n-x-1}$$
+
+. . .
+
+This is the density of a beta distribution without its constant. We don't have to calculate the integral.
+
+::: callout-important
+## Result (Devore 15.1)
+
+If $X \sim$ Binomial$(n, p)$ and $p \sim$ Beta$(a, b)$, then $\ p \mid x \ \sim\ $ Beta$(a + x,\ b + n - x)$.
+:::
+
+. . .
+
+A prior that gives a posterior from the same family is called a **conjugate** prior.
+
+. . .
+
+**Interpretation.** We add the $x$ responses to $a$ and the $n - x$ nonresponses to $b$. The prior Beta$(a, b)$ contributes the same information as $a + b$ earlier patients, of whom $a$ responded.
+
+## The trial: prior, likelihood and posterior {.nostretch}
+
+Suppose that the investigators choose Beta(2, 8): the mean is the standard response rate of 0.20, and the prior counts as much as 10 patients. After 7 responses in 20 patients, the posterior is Beta$(2 + 7,\ 8 + 13) =$ Beta(9, 21).
+
+```{r}
+#| label: plot-posterior
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.6
+#| out-width: "88%"
+tibble(p = seq(0, 1, by = 0.001)) |>
+  mutate(`Prior: Beta(2, 8)` = dbeta(p, 2, 8),
+         `Likelihood (area 1): 7 of 20` = dbinom(7, 20, p) * 21,
+         `Posterior: Beta(9, 21)` = dbeta(p, 9, 21)) |>
+  pivot_longer(-p, names_to = "curve", values_to = "density") |>
+  mutate(curve = fct_inorder(curve)) |>
+  ggplot(aes(x = p, y = density, color = curve)) +
+  geom_line(linewidth = 1.5) +
+  scale_color_manual(values = c("grey50", "orange", "#1626C9")) +
+  labs(x = "Response rate p", y = "Density", color = NULL)
+```
+
+. . .
+
+The posterior is between the prior and the likelihood, and it is narrower than either of them because it combines the information of both.
+
+## The posterior mean
+
+::: callout-important
+## Definition: Bayes estimator (Devore 15.2)
+
+The Bayes estimator is the mean of the posterior distribution, $E(\theta \mid \mathbf{x})$.
+:::
+
+. . .
+
+For a proportion the posterior mean is
+
+$$\frac{a + x}{a + b + n} \ =\ \underbrace{\frac{a+b}{a+b+n}}_{\text{weight}} \cdot \underbrace{\frac{a}{a+b}}_{\text{prior mean}} \ +\ \underbrace{\frac{n}{a+b+n}}_{\text{weight}} \cdot \underbrace{\frac{x}{n}}_{\hat{p}}$$
+
+. . .
+
+**In the trial:** $\dfrac{9}{30} = 0.30 = \dfrac{10}{30}(0.20) + \dfrac{20}{30}(0.35)$.
+
+. . .
+
+When $n$ is large, the weight of the prior goes to 0 and the posterior mean is close to $\hat{p}$. The Bayes estimator is therefore consistent (Module 05).
+
+## The "add two" estimator again
+
+Take the prior Beta(2, 2). It has mean $\frac{1}{2}$ and gives little weight to values close to 0 or 1. The posterior mean is
+
+$$\frac{X + 2}{n + 4}$$
+
+. . .
+
+This is the "add two" estimator of Modules 03 and 04. There we added two successes and two failures and found a biased estimator with a lower MSE for many values of $p$. Now we can describe it as a Bayes estimator: we use the information of four earlier patients, of whom two responded.
+
+. . .
+
+It also explains when the estimator does well. The MSE is low if the true $p$ is close to the prior mean, 0.5, and high if $p$ is close to 0 or 1.
+
+. . .
+
+This is typical of Bayes estimators. They have some bias toward the prior mean and a smaller variance than the MLE.
+
+## Credible intervals
+
+::: callout-important
+## Definition: credible interval (Devore 15.2)
+
+A 95% **credible interval** is an interval that contains 95% of the posterior distribution. We usually use the 2.5% and 97.5% quantiles.
+:::
+
+. . .
+
+```{r}
+#| label: credible
+c(posterior_mean = 9 / 30,
+  lower = qbeta(0.025, 9, 21), upper = qbeta(0.975, 9, 21))
+prop.test(7, 20, correct = FALSE)$conf.int[1:2]   # score interval (Module 22)
+```
+
+. . .
+
+| | We may say |
+|:------------------------------|:------------------------------------------------------------|
+| 95% credible interval, 0.15 to 0.47 | "Given our prior and the data, the probability is 95% that the response rate is between 15% and 47%." |
+| 95% confidence interval, 0.18 to 0.57 | "We used a method whose intervals contain the true response rate in about 95% of repeated trials." |
+
+. . .
+
+The credible interval is shorter and closer to 0.20 because of the information in the prior.
+
+## The answer for the oncologist
+
+The posterior distribution is a probability distribution, so we can calculate the probability of any statement about $p$.
+
+```{r}
+#| label: posterior-probability
+1 - pbeta(0.20, 9, 21)
+```
+
+. . .
+
+*"With a prior centered at the standard response rate, the probability that the new drug has a response rate above 20% is 0.89."*
+
+. . .
+
+We must report the prior with this number. With another prior we would obtain another probability.
+
+. . .
+
+This is a different quantity from $1 - \text{p-value} = 0.91$, although the two numbers are similar here. The p-value is calculated under the assumption that $p = 0.20$, and it does not use a prior.
+
+## How much does the prior affect the result?
+
+The observed proportion is 0.35 in each row.
+
+```{r}
+#| label: prior-sensitivity
+#| code-fold: true
+expand_grid(patients = c(20, 200, 2000),
+            prior_patients = c(2, 10, 100)) |>
+  mutate(prior_mean = if_else(prior_patients == 2, 0.5, 0.2),
+         a = prior_mean * prior_patients, b = (1 - prior_mean) * prior_patients,
+         prior = paste0("Beta(", a, ", ", b, ")"),
+         posterior_mean = (a + 0.35 * patients) / (prior_patients + patients)) |>
+  select(patients, prior, posterior_mean) |>
+  pivot_wider(names_from = prior, values_from = posterior_mean) |>
+  knitr::kable(digits = 3)
+```
+
+. . .
+
+With 20 patients, the strong prior Beta(20, 80) has more influence than the data. With 2,000 patients the prior has almost no influence.
+
+. . .
+
+::: callout-warning
+## Choose the prior before you see the data
+
+The prior should come from earlier studies or from expert knowledge, and it belongs in the protocol. We also repeat the analysis with other reasonable priors. If the conclusion changes, we report this.
+:::
+
+## When there is no formula for the posterior
+
+Most models have several parameters and no conjugate prior. We can then **simulate** from the posterior. For the trial we don't need a simulation, so we can use it to check the method:
+
+```{r}
+#| label: posterior-simulation
+set.seed(551)
+tibble(p = rbeta(1e6, 2, 8)) |>   # 1. draw p from the prior
+  mutate(x = rbinom(n(), size = 20, prob = p)) |>   # 2. simulate a trial
+  filter(x == 7) |>   # 3. keep the trials with our result
+  summarise(mean = mean(p), lower = quantile(p, 0.025), upper = quantile(p, 0.975),
+            above_20 = mean(p > 0.20))
+```
+
+. . .
+
+The results agree with the exact values (0.30, 0.15 to 0.47, and 0.89).
+
+. . .
+
+This method is too slow for realistic models. Software such as Stan and JAGS uses **Markov chain Monte Carlo** (MCMC) to draw from the posterior, and the R package `brms` fits regression models in this way with a formula similar to that of `glm()`.
+
+. . .
+
+Look for these ideas again in BSTA 517 and BSTA 521.
+
+## Activity: three priors, one trial {.activity background-color="#E4D422"}
+
+::: act-box
+A new drug is of interest if its response rate is above 25%. Each group is an investigator with a different prior:
+
+-   **Group A (skeptical):** Beta(2, 18). Similar drugs have rarely worked.
+-   **Group B (no information):** Beta(1, 1).
+-   **Group C (enthusiastic):** Beta(12, 8). The laboratory results were excellent.
+
+1.  What is your prior mean? How many patients is your prior worth? Sketch your prior.
+2.  In the first part of the trial, 3 of 12 patients respond. Find your posterior by hand. Then use R to find the posterior mean, a 95% credible interval and $P(p > 0.25 \mid x)$.
+3.  Would you continue the trial? Compare your decision with the other groups.
+4.  In the second part, 24 of 60 more patients respond. Update your posterior again. Do the three investigators agree now?
+
+**17 minutes:** 11 to work, 6 to report and compare.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   In a Bayesian analysis we describe our knowledge of a parameter with a probability distribution. The **posterior** is proportional to the **prior times the likelihood**.
+-   A Beta$(a, b)$ prior with $x$ responses in $n$ patients gives a Beta$(a + x,\ b + n - x)$ posterior. The prior is worth $a + b$ patients.
+-   A **credible interval** is a probability statement about the parameter, given the data and the prior. A **confidence interval** describes how the method performs in repeated samples.
+-   With little data the prior can determine the conclusion, so we choose it in advance and try others. With a lot of data the two approaches usually agree.
+
+**Next:** Module 36, a summary of the course and your questions about the final exam.
+
+# Optional Practice {background-color="#0A7A1F"}
+
+This module is optional. It is not on the homework or on the final exam.
+
+If you would like to practice:
+
+-   Devore Exercise 15.13: Laplace's rule of succession, with a Beta(1, 1) prior.
+-   Devore Exercise 15.6: a gamma prior for the rate of an exponential distribution.
+-   Read more in the [Winter 2026 slides on Bayesian inference](https://jessicaminnier.com/BSTA551_W26/lessons/23_BayesianInference/23_BayesianInference.html).
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 4.5, 15.1 and 15.2.
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/35_Intro_Bayes/35_Intro_Bayes.html lessons/35_Intro_Bayes/35_Intro_Bayes.pdf
+```

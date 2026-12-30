@@ -1,0 +1,119 @@
+---
+title: "Module 34: Designing a Simulation Study"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Two simulations with 100 studies
+
+The analyst in the example simulated 100 data sets. We repeat such a simulation ten times, for a $t$ test with a true power of 0.86.
+
+**Reading the code:** each simulated study rejects $H_0$ with probability 0.86, so the number of rejections in 100 studies is binomial. `rbinom(10, size = 100, prob = 0.86)` gives this number for ten simulations.
+
+```{r}
+#| label: ten-simulations
+set.seed(551)
+rbinom(10, size = 100, prob = 0.86) / 100
+sqrt(0.86 * 0.14 / 100)
+```
+
+**Try it:** use `size = 2000` and divide by 2000. How much do the ten estimates differ now?
+
+## How many studies?
+
+**Reading the code:** `expand_grid()` makes one row for each combination of a probability and an MCSE. `ceiling()` rounds up to the next whole number.
+
+```{r}
+#| label: choose-b
+expand_grid(probability = c(0.05, 0.80, 0.50), mcse = c(0.01, 0.005)) |>
+  mutate(studies = ceiling(probability * (1 - probability) / mcse^2))
+```
+
+## The structure of the code
+
+**Reading the code:** we write a function that simulates one setting. `map()` makes a column of samples, with one sample for each study. `map_dbl()` then applies a test to the two samples of each study and keeps the p-value. `summarise()` reduces the 2,000 studies to one row with the performance measures.
+
+```{r}
+#| label: simulation-structure
+simulate_trials <- function(size, effect, B = 2000) {
+  tibble(study = 1:B) |>
+    mutate(treated = map(study, \(i) rnorm(size, mean = 120 + effect, sd = 10)),
+           control = map(study, \(i) rnorm(size, mean = 120, sd = 10)),
+           p_t = map_dbl(study, \(i) t.test(treated[[i]], control[[i]])$p.value),
+           p_rank = map_dbl(study, \(i) wilcox.test(treated[[i]], control[[i]], exact = FALSE)$p.value)) |>
+    summarise(patients = size, effect = effect,
+              t_test = mean(p_t <= 0.05), rank_sum = mean(p_rank <= 0.05),
+              mcse_t = sqrt(t_test * (1 - t_test) / B))
+}
+```
+
+**Reading the code:** `bind_rows()` puts the results of several settings into one table.
+
+```{r}
+#| label: simulation-summary
+set.seed(551)
+bind_rows(simulate_trials(20, effect = 0), simulate_trials(50, effect = 0),
+          simulate_trials(20, effect = 5), simulate_trials(50, effect = 5))
+```
+
+**Try it:** run `simulate_trials(20, effect = 5, B = 50)` three times. Would you trust a study with $B = 50$?
+
+## Workshop: groups A and B (tests)
+
+Write your plan on the whiteboard first. Then replace each `NA`. For group A, `rnorm(10, mean = 0, sd = 30)` simulates the patients with the rare form. For group B, `rlnorm(20, meanlog = log(2))` simulates patients whose biomarker is doubled.
+
+```{r}
+#| label: workshop-tests
+#| eval: false
+set.seed(551)
+results <- tibble(study = 1:2000) |>
+  mutate(x = map(study, \(i) NA),       # first group
+         y = map(study, \(i) NA),       # second group
+         p_1 = map_dbl(study, \(i) NA), # p-value of your first test
+         p_2 = map_dbl(study, \(i) NA), # p-value of your second test
+         p_3 = map_dbl(study, \(i) NA)) # p-value of your third test
+
+results |>
+  summarise(test_1 = mean(p_1 <= 0.05), test_2 = mean(p_2 <= 0.05), test_3 = mean(p_3 <= 0.05))
+```
+
+Calculate the Monte Carlo standard error of each proportion. Then run your setting with a known answer.
+
+## Workshop: group C (estimators)
+
+**Reading the code:** `ifelse(runif(size) < 0.1, 50, 10)` chooses an SD for each patient: 50 with probability 0.1, and 10 otherwise. `outer(x, y, "-")` calculates all differences $x_i - y_j$, and their median is the Hodges-Lehmann estimate.
+
+```{r}
+#| label: workshop-estimators
+#| eval: false
+set.seed(551)
+simulate_scores <- function(size, center) {
+  rnorm(size, mean = center, sd = ifelse(runif(size) < 0.1, 50, 10))
+}
+estimates <- tibble(study = 1:2000) |>
+  mutate(x = map(study, \(i) simulate_scores(25, center = 5)),
+         y = map(study, \(i) simulate_scores(25, center = 0)),
+         mean_difference = map_dbl(study, \(i) NA),
+         median_difference = map_dbl(study, \(i) NA),
+         hodges_lehmann = map_dbl(study, \(i) median(outer(x[[i]], y[[i]], "-"))))
+
+estimates |>
+  pivot_longer(mean_difference:hodges_lehmann, names_to = "estimator", values_to = "estimate") |>
+  group_by(estimator) |>
+  summarise(bias = NA, standard_error = NA, mse = NA)
+```

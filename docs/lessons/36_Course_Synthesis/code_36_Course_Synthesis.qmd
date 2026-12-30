@@ -1,0 +1,82 @@
+---
+title: "Module 36: Course Synthesis"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## The asthma data
+
+**Reading the code:** `rep(0:6, times = c(8, 7, 4, 2, 2, 1, 1))` repeats 0 eight times, 1 seven times, and so on.
+
+```{r}
+#| label: asthma-data
+attacks <- rep(0:6, times = c(8, 7, 4, 2, 2, 1, 1))
+rate_hat <- mean(attacks)
+c(children = length(attacks), total = sum(attacks), mean = rate_hat)
+```
+
+## Estimates with the Poisson model
+
+```{r}
+#| label: estimates
+c(rate = rate_hat, se = sqrt(rate_hat / 25))
+c(no_attack = exp(-rate_hat), se = exp(-rate_hat) * sqrt(rate_hat / 25))   # delta method
+mean(attacks == 0)                                                         # without the model
+```
+
+**Try it:** compare the last two estimates of the proportion of children without an attack. What does the difference suggest about the Poisson model?
+
+## Three tests of the national average
+
+```{r}
+#| label: three-tests
+tibble(test = c("Wald", "score", "likelihood ratio"),
+       statistic = c((rate_hat - 1.1)^2 / (rate_hat / 25),
+                     (rate_hat - 1.1)^2 / (1.1 / 25),
+                     2 * 25 * (rate_hat * log(rate_hat / 1.1) - (rate_hat - 1.1)))) |>
+  mutate(p_value = 1 - pchisq(statistic, df = 1))
+```
+
+## The interval from the likelihood ratio test
+
+**Reading the code:** `uniroot()` finds the value at which a function is equal to 0. The likelihood interval ends where the statistic is 3.84, so we subtract 3.84 and search on each side of the estimate.
+
+```{r}
+#| label: likelihood-interval
+lrt_minus_cutoff <- function(rate) {
+  2 * 25 * (rate_hat * log(rate_hat / rate) - (rate_hat - rate)) - 3.84
+}
+uniroot(lrt_minus_cutoff, c(0.5, 1.6))$root
+uniroot(lrt_minus_cutoff, c(1.6, 4))$root
+```
+
+## Without the Poisson model
+
+**Reading the code:** `map_dbl()` calculates the mean of one resample for each row, as in Module 23.
+
+```{r}
+#| label: robust
+set.seed(551)
+boot <- tibble(resample = 1:5000) |>
+  mutate(rate = map_dbl(resample, \(i) mean(sample(attacks, replace = TRUE))))
+
+c(variance = var(attacks), se_poisson = sqrt(rate_hat / 25), se_bootstrap = sd(boot$rate))
+quantile(boot$rate, c(0.025, 0.975))
+```
+
+**Try it:** simulate 25 values with `rpois(25, lambda = 1.6)` a few times and calculate the variance of each sample. How often is it as large as 2.9?
