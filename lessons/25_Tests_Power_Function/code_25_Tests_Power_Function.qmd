@@ -1,0 +1,123 @@
+---
+title: "Module 25: Tests as Decision Rules: Size and the Power Function"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## The phase II rule
+
+We continue to phase III if at least 9 of 25 patients respond.
+
+**Reading the code:** `pbinom(8, size = 25, prob = p)` is the probability of 8 or fewer responses, so 1 minus this value is the probability of 9 or more.
+
+```{r}
+#| label: power-values
+1 - pbinom(8, size = 25, prob = 0.2)    # the drug is no better than standard treatment
+1 - pbinom(8, size = 25, prob = 0.4)    # the drug is a real improvement
+
+tibble(p = c(0.1, 0.2, 0.3, 0.4, 0.5)) |>
+  mutate(power = 1 - pbinom(8, size = 25, prob = p))
+```
+
+The same probability by simulation, for a true response rate of 0.4:
+
+```{r}
+#| label: power-simulation
+set.seed(551)
+responses <- rbinom(10000, size = 25, prob = 0.4)
+mean(responses >= 9)
+```
+
+**Try it:** what is the probability of a Type II error when the true response rate is 0.3?
+
+## The graph of the power function
+
+```{r}
+#| label: plot-power
+tibble(p = seq(0, 0.7, by = 0.005)) |>
+  mutate(power = 1 - pbinom(8, size = 25, prob = p)) |>
+  ggplot(aes(x = p, y = power)) +
+  geom_line(linewidth = 1.2, color = "steelblue") +
+  geom_vline(xintercept = 0.2, linetype = "dashed") +
+  labs(x = "True response rate p", y = "P(reject H0)")
+```
+
+**Try it:** change the cutoff from 9 to 7 (so that `pbinom(8, ...)` becomes `pbinom(6, ...)`). What happens to the curve on each side of the dashed line?
+
+## Choosing the cutoff
+
+```{r}
+#| label: cutoffs
+tibble(cutoff = 7:11) |>
+  mutate(size = 1 - pbinom(cutoff - 1, 25, 0.2),
+         power_at_40 = 1 - pbinom(cutoff - 1, 25, 0.4),
+         type_II_at_40 = 1 - power_at_40)
+```
+
+## The power function of a z test
+
+This is the upper-tailed test for the mean change in blood pressure, with $\sigma = 12$ and $n = 25$.
+
+**Reading the code:** `qnorm(0.95)` is the critical value 1.645, and `pnorm()` is the standard Normal cdf, $\Phi$. The function `z_power()` calculates the formula from the slides.
+
+```{r}
+#| label: z-power
+z_power <- function(mu, sigma = 12, n = 25, alpha = 0.05) {
+  1 - pnorm(qnorm(1 - alpha) - mu / (sigma / sqrt(n)))
+}
+
+z_power(mu = 0)     # the size
+z_power(mu = 5)
+z_power(mu = 5, n = 50)
+```
+
+**Try it:** write a function for the lower-tailed test, and check that its value at `mu = 0` is 0.05.
+
+## Activity: which error is worse?
+
+The function below calculates the size and the power for several cutoffs. You reject $H_0$ when the count is at least the cutoff.
+
+**Reading the code:** `p_null` is the largest value of $p$ in $H_0$, and `p_important` is the value that would be important to detect. The argument `cutoffs` can be a vector, and the table has one row for each cutoff.
+
+```{r}
+#| label: test-table
+test_table <- function(patients, p_null, p_important, cutoffs) {
+  tibble(cutoff = cutoffs) |>
+    mutate(size = 1 - pbinom(cutoff - 1, patients, p_null),
+           power = 1 - pbinom(cutoff - 1, patients, p_important))
+}
+
+# the phase II trial from the slides
+test_table(patients = 25, p_null = 0.2, p_important = 0.4, cutoffs = 7:11)
+```
+
+Replace each `NA` for your group, and then remove `#| eval: false`.
+
+```{r}
+#| label: group-start
+#| eval: false
+test_table(patients = NA, p_null = NA, p_important = NA, cutoffs = NA)
+```
+
+For the third question, try larger values of `patients`. A useful starting point for the cutoff is the smallest one with size at most 0.05:
+
+```{r}
+#| label: smallest-cutoff
+patients <- 25
+qbinom(0.95, patients, 0.2) + 1
+```

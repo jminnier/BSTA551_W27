@@ -1,0 +1,123 @@
+---
+title: "Module 27: The Neyman-Pearson Lemma"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## The blood smear example
+
+```{r}
+#| label: patterns
+smear <- tibble(pattern = 1:6,
+                healthy = c(0.05, 0.50, 0.06, 0.15, 0.04, 0.20),
+                diseased = c(0.06, 0.10, 0.30, 0.15, 0.24, 0.15)) |>
+  mutate(ratio = diseased / healthy)
+smear
+```
+
+**Reading the code:** `%in%` checks whether each pattern is in the set on the right. We add the probabilities of the patterns in the rejection region to find the size and the power.
+
+```{r}
+#| label: one-test
+region <- c(5, 3)
+smear |>
+  filter(pattern %in% region) |>
+  summarise(size = sum(healthy), power = sum(diseased))
+```
+
+**Try it:** choose another rejection region with a size of at most 0.10. Can you find one with more power?
+
+**Reading the code:** `arrange(desc(ratio))` sorts the patterns from the largest to the smallest ratio. `cumsum()` adds the values from the first row down to the current one, so each row describes the test that includes all the patterns up to that row.
+
+```{r}
+#| label: ordered-tests
+smear |>
+  arrange(desc(ratio)) |>
+  mutate(size = cumsum(healthy), power = cumsum(diseased))
+```
+
+**Try it:** sort the patterns by `healthy` instead, from small to large, so that we first include the patterns that are rare in healthy people. Compare the power with the table above.
+
+## Survival times
+
+$H_0$: the mean is 12 months. $H_a$: the mean is 24 months. There are 10 patients, and $2\lambda\sum X_i \sim \chi^2_{20}$.
+
+```{r}
+#| label: exponential-test
+cutoff <- qchisq(0.95, df = 20) / (2 * (1 / 12))
+cutoff
+1 - pchisq(2 * (1 / 24) * cutoff, df = 20)
+```
+
+We can check both probabilities with a simulation.
+
+**Reading the code:** `map_dbl()` simulates the 10 survival times of one study for each row, and keeps their sum.
+
+```{r}
+#| label: exponential-check
+set.seed(551)
+tibble(study = 1:10000) |>
+  mutate(total_null = map_dbl(study, \(i) sum(rexp(10, rate = 1 / 12))),
+         total_alternative = map_dbl(study, \(i) sum(rexp(10, rate = 1 / 24)))) |>
+  summarise(size = mean(total_null >= cutoff),
+            power = mean(total_alternative >= cutoff))
+```
+
+**Try it:** another possible test rejects $H_0$ when the longest of the 10 times is large. Replace `sum()` with `max()`, and use the cutoff `-12 * log(1 - 0.95^(1 / 10))`, which also gives size 0.05. How much power does this test have?
+
+## Activity: derive the most powerful test
+
+Derive the rejection region by hand first. Then replace each `NA`, and remove `#| eval: false`.
+
+### Group A: response rate
+
+$H_0: p = 0.2$ and $H_a: p = 0.4$, with 25 patients.
+
+```{r}
+#| label: group-a
+#| eval: false
+tibble(cutoff = 5:12) |>
+  mutate(size = NA,       # probability of rejecting when p = 0.2
+         power = NA)      # probability of rejecting when p = 0.4
+```
+
+### Group B: measurement error of an assay
+
+$H_0: \sigma^2 = 1$ and $H_a: \sigma^2 = 2$, with 10 measurements and a known mean of 0. (*Hint:* $\sum X_i^2/\sigma^2 \sim \chi^2_{10}$.)
+
+```{r}
+#| label: group-b
+#| eval: false
+cutoff_b <- NA
+power_b <- NA
+c(cutoff_b, power_b)
+```
+
+### Group C: combining p-values
+
+$H_0: \theta = 1$ and $H_a: \theta = 0.5$, with 5 studies. (*Hint:* for any $\theta$, $-2\theta\sum \ln X_i \sim \chi^2_{10}$.)
+
+```{r}
+#| label: group-c
+#| eval: false
+study_p <- c(0.12, 0.08, 0.30, 0.06, 0.21)
+statistic_c <- NA
+cutoff_c <- NA
+power_c <- NA
+c(statistic_c, cutoff_c, power_c)
+```

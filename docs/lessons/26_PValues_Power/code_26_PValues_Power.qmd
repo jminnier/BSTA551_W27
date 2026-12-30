@@ -1,0 +1,169 @@
+---
+title: "Module 26: P-values as Random Variables; Power and Sample Size"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## One study
+
+```{r}
+#| label: one-study
+z <- (5 - 0) / (12 / sqrt(25))
+z
+1 - pnorm(z)
+```
+
+Now simulate a new study with a true mean reduction of 5 mmHg. Run this chunk several times without the seed, and compare the p-values.
+
+```{r}
+#| label: new-study
+new_patients <- rnorm(25, mean = 5, sd = 12)
+1 - pnorm(mean(new_patients) / (12 / sqrt(25)))
+```
+
+## The p-value when the null hypothesis is true
+
+**Reading the code:** `map_dbl()` simulates one study for each row and keeps its mean. In `geom_histogram()`, `breaks = seq(0, 1, by = 0.05)` gives 20 bars of equal width, so that the first bar has the p-values up to 0.05.
+
+```{r}
+#| label: null-studies
+set.seed(551)
+null_studies <- tibble(study = 1:10000) |>
+  mutate(xbar = map_dbl(study, \(i) mean(rnorm(25, mean = 0, sd = 12))),
+         z = xbar / (12 / sqrt(25)),
+         p_value = 1 - pnorm(z))
+
+ggplot(null_studies, aes(x = p_value)) +
+  geom_histogram(breaks = seq(0, 1, by = 0.05), fill = "steelblue", color = "white")
+
+mean(null_studies$p_value <= 0.05)
+```
+
+**Try it:** change the true mean to 2.5, 5 and 10. What does the height of the first bar represent now?
+
+**Try it:** set the mean back to 0 and use 250 patients instead of 25. Does the histogram change?
+
+## Power by simulation
+
+**Reading the code:** `map()` keeps the 25 values of each study in a list column `x`. Then `map_dbl()` applies `t.test()` to each study and takes out the p-value with `$p.value`.
+
+```{r}
+#| label: t-power
+set.seed(551)
+t_studies <- tibble(study = 1:5000) |>
+  mutate(x = map(study, \(i) rnorm(25, mean = 5, sd = 12)),
+         p_value = map_dbl(x, \(v) t.test(v)$p.value))
+mean(t_studies$p_value <= 0.05)
+
+power.t.test(n = 25, delta = 5, sd = 12, type = "one.sample")$power
+```
+
+**Try it:** replace `rnorm(25, mean = 5, sd = 12)` with skewed data that have the same mean and standard deviation: `rexp(25, rate = 1 / 12) - 7`. Does the power change?
+
+## Sample size
+
+**Reading the code:** `ceiling()` rounds a number up to the next whole number.
+
+```{r}
+#| label: sample-size
+sample_size <- function(delta, sigma, power = 0.80, alpha = 0.05) {
+  ceiling((sigma * (qnorm(1 - alpha / 2) + qnorm(power)) / delta)^2)
+}
+
+sample_size(delta = 5, sigma = 12)
+sample_size(delta = 2.5, sigma = 12)
+sample_size(delta = 5, sigma = 12, power = 0.90)
+```
+
+For a $t$ test, `power.t.test()` can solve for the sample size if we leave out `n`:
+
+```{r}
+#| label: t-sample-size
+power.t.test(delta = 5, sd = 12, power = 0.80, type = "one.sample")
+```
+
+## Significant results from small studies
+
+```{r}
+#| label: exaggeration
+set.seed(551)
+tibble(study = 1:5000) |>
+  mutate(xbar = map_dbl(study, \(i) mean(rnorm(15, mean = 3, sd = 12))),
+         p_value = 2 * (1 - pnorm(abs(xbar) / (12 / sqrt(15)))),
+         significant = p_value <= 0.05) |>
+  summarise(power = mean(significant),
+            mean_all = mean(xbar),
+            mean_significant = mean(xbar[significant]))
+```
+
+**Try it:** the true mean is 3. How many patients do you need before `mean_significant` is close to 3?
+
+## Activity: true, false, or it depends?
+
+**Reading the code:** `simulate_p()` simulates many studies with a two-sided $z$ test ($\sigma = 12$) and returns their p-values.
+
+```{r}
+#| label: simulate-p
+simulate_p <- function(mu, patients, studies = 5000) {
+  xbars <- map_dbl(1:studies, \(i) mean(rnorm(patients, mean = mu, sd = 12)))
+  2 * (1 - pnorm(abs(xbars) / (12 / sqrt(patients))))
+}
+
+set.seed(551)
+p_values <- simulate_p(mu = 5, patients = 25)
+mean(p_values <= 0.05)
+```
+
+### Group A
+
+For statement 2, compare how many p-values are between 0.49 and 0.51 and how many are between 0 and 0.02. For statement 3, compare studies with 25 and 100 patients, once with an effect and once without.
+
+```{r}
+#| label: group-a
+set.seed(551)
+null_p <- simulate_p(mu = 0, patients = 25)
+mean(null_p >= 0.49 & null_p <= 0.51)
+```
+
+### Group B
+
+For statement 5, suppose that we run 1,000 studies and that the treatment has a real effect in only 100 of them. With `patients = 46` the power for a 5 mmHg effect is about 80%.
+
+```{r}
+#| label: group-b
+set.seed(551)
+no_effect <- simulate_p(mu = 0, patients = 46, studies = 900)
+real_effect <- simulate_p(mu = 5, patients = 46, studies = 100)
+sum(no_effect <= 0.05)
+sum(real_effect <= 0.05)
+```
+
+### Group C
+
+For statement 8, this function calculates the "observed power" of a two-sided $z$ test: the power if the true effect were exactly the one we estimated. It needs only the value of $z$.
+
+```{r}
+#| label: group-c
+observed_power <- function(z) {
+  1 - pnorm(qnorm(0.975) - z) + pnorm(-qnorm(0.975) - z)
+}
+
+tibble(z = c(0.5, 1, 1.5, 1.96, 2.5)) |>
+  mutate(p_value = 2 * (1 - pnorm(z)),
+         power = observed_power(z))
+```

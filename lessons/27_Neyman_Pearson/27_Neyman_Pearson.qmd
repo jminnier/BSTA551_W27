@@ -1,0 +1,419 @@
+---
+title: "Module 27: The Neyman-Pearson Lemma"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w8d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 27 - Neyman-Pearson Lemma
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Distinguish simple and composite hypotheses.
+2.  Explain why the likelihood ratio is the best way to choose a rejection region.
+3.  State the Neyman-Pearson lemma, and follow its proof for discrete data.
+4.  Derive the most powerful test for a one-parameter model, and find its cutoff, size and power.
+5.  Explain what a uniformly most powerful test is, and why there is usually none for a two-sided alternative.
+
+**Reading:** Devore 9.5, up to "Likelihood Ratio Tests".
+
+**R code for this module:** <a href="code_27_Neyman_Pearson.qmd" download>code_27_Neyman_Pearson.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 25**
+
+For a fixed sample size, how do we usually choose between tests?
+
+::: fragment
+We limit the size, for example to 0.05, and then look for as much power as possible.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 07**
+
+What does the likelihood $L(\theta)$ describe?
+
+::: fragment
+The probability (or density) of the data that we observed, as a function of $\theta$. If $L(\theta_1) > L(\theta_2)$, the data are more probable under $\theta_1$.
+:::
+:::
+::::
+
+## Example: three tests with the same size {.nostretch}
+
+In the blood pressure study, $X_1, \dots, X_{25}$ are Normal with $\sigma = 12$, and $H_0: \mu = 0$. We compare three test statistics: the mean, the median, and the first patient only. For each we choose the cutoff that gives size 0.05.
+
+```{r}
+#| label: plot-three-tests
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 3.6
+#| out-width: "92%"
+set.seed(551)
+null_medians <- map_dbl(1:20000, \(i) median(rnorm(25, 0, 12)))
+median_cutoff <- quantile(null_medians, 0.95)
+tibble(mu = seq(0, 12, by = 0.25)) |>
+  mutate(Mean = 1 - pnorm(qnorm(0.95) - mu / (12 / 5)),
+         Median = map_dbl(mu, \(m) mean(null_medians + m >= median_cutoff)),
+         `First patient` = 1 - pnorm(qnorm(0.95) - mu / 12)) |>
+  pivot_longer(-mu, names_to = "statistic", values_to = "power") |>
+  mutate(statistic = fct_inorder(statistic)) |>
+  ggplot(aes(x = mu, y = power, color = statistic)) +
+  geom_hline(yintercept = 0.05, linetype = "dashed") +
+  geom_line(linewidth = 1.6) +
+  scale_color_manual(values = c("#1626C9", "#0A7A1F", "#D0101A")) +
+  labs(x = expression("True mean reduction "*mu*" (mmHg)"), y = "Power", color = NULL)
+```
+
+The test that uses the mean has the most power of these three. We could suggest many other statistics, and compare them one by one.
+
+. . .
+
+For estimators, the Cramér-Rao bound told us when we could stop looking (Module 12). The Neyman-Pearson lemma does the same for tests.
+
+## Simple and composite hypotheses
+
+::: callout-important
+## Definition: simple hypothesis (Devore 9.5)
+
+A hypothesis is **simple** if it specifies the distribution of the data completely. Otherwise it is **composite**.
+:::
+
+. . .
+
+| Model | Hypothesis | Type |
+|:----------------------------|:-------------------|:--------------------------------|
+| Poisson$(\lambda)$ | $\lambda = 2$ | simple |
+| Poisson$(\lambda)$ | $\lambda > 2$ | composite: many possible values |
+| Normal, $\sigma = 12$ known | $\mu = 0$ | simple |
+| Normal, $\sigma$ unknown | $\mu = 0$ | composite: $\sigma$ can have any value |
+
+. . .
+
+We start with a simple $H_0$ against a simple $H_a$. In practice we almost never have only two possible values. We begin here because this problem has a complete solution, and we can extend it afterwards.
+
+## A small example: six possible results
+
+A blood smear is classified into one of six patterns. We know how often each one occurs in healthy people ($H_0$) and in people with a certain disease ($H_a$).
+
+| Pattern $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:----------------------|:---:|:---:|:---:|:---:|:---:|:---:|
+| Healthy, $f_0(x)$ | 0.05 | 0.50 | 0.06 | 0.15 | 0.04 | 0.20 |
+| Diseased, $f_a(x)$ | 0.06 | 0.10 | 0.30 | 0.15 | 0.24 | 0.15 |
+
+. . .
+
+A test is a set $R$ of patterns for which we decide "diseased". Its size is the sum of $f_0(x)$ over $R$, and its power is the sum of $f_a(x)$ over $R$.
+
+. . .
+
+We would like the most power with a size of at most 0.10. Which patterns should we choose? Discuss this with a neighbor for two minutes before we continue.
+
+## Choosing patterns by their likelihood ratio
+
+We can think of the size as a budget of 0.10. Each pattern costs $f_0(x)$ and contributes $f_a(x)$ to the power. So we choose the patterns with the most power per unit of cost, the largest ratio $f_a(x)/f_0(x)$.
+
+| Pattern $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:----------------------|:---:|:---:|:---:|:---:|:---:|:---:|
+| Cost $f_0(x)$ | 0.05 | 0.50 | 0.06 | 0.15 | 0.04 | 0.20 |
+| Contribution $f_a(x)$ | 0.06 | 0.10 | 0.30 | 0.15 | 0.24 | 0.15 |
+| Likelihood ratio | 1.2 | 0.2 | **5** | 1 | **6** | 0.75 |
+
+. . .
+
+We take pattern 5 first (ratio 6), and then pattern 3 (ratio 5). The size is $0.04 + 0.06 = 0.10$, and the power is $0.24 + 0.30 = 0.54$.
+
+. . .
+
+Pattern 1 is also rare in healthy people. But it is almost as rare in people with the disease, so it tells us little about which group the person belongs to.
+
+## All 64 possible tests {.nostretch}
+
+With six patterns there are $2^6 = 64$ possible rejection regions. We can calculate the size and the power of all of them.
+
+```{r}
+#| label: plot-all-tests
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.2
+#| out-width: "88%"
+f0 <- c(0.05, 0.50, 0.06, 0.15, 0.04, 0.20)
+fa <- c(0.06, 0.10, 0.30, 0.15, 0.24, 0.15)
+all_tests <- expand_grid(p1 = 0:1, p2 = 0:1, p3 = 0:1, p4 = 0:1, p5 = 0:1, p6 = 0:1) |>
+  mutate(size = as.vector(as.matrix(pick(p1:p6)) %*% f0),
+         power = as.vector(as.matrix(pick(p1:p6)) %*% fa))
+lr_tests <- tibble(x = 1:6, f0, fa) |>
+  arrange(desc(fa / f0)) |>
+  mutate(size = cumsum(f0), power = cumsum(fa)) |>
+  add_row(size = 0, power = 0, .before = 1)
+ggplot(all_tests, aes(x = size, y = power)) +
+  geom_abline(linetype = "dashed", color = "grey50") +
+  geom_point(size = 3, color = "steelblue") +
+  geom_line(data = lr_tests, color = "#D0101A", linewidth = 1.2) +
+  geom_point(data = lr_tests, color = "#D0101A", size = 5) +
+  annotate("text", x = 0.1, y = 0.7, label = "patterns 5 and 3", hjust = 0.5, size = 6) +
+  labs(x = "Size: P(reject | healthy)", y = "Power: P(reject | diseased)")
+```
+
+The red points add patterns in order of their likelihood ratio. No test lies above the red line.
+
+. . .
+
+You may know this graph from diagnostic testing. It is an **ROC curve**, with the false positive rate on the horizontal axis and the sensitivity on the vertical axis.
+
+## The Neyman-Pearson lemma
+
+::: callout-important
+## Theorem: Neyman-Pearson lemma (Devore 9.5)
+
+For $H_0: \theta = \theta_0$ and $H_a: \theta = \theta_a$, let $k > 0$ and consider the test that rejects $H_0$ when
+$$\frac{L(\theta_a)}{L(\theta_0)} \ge k$$
+
+Let $\alpha^*$ be the size of this test. Then every other test with size at most $\alpha^*$ has power at most equal to the power of this test at $\theta_a$.
+:::
+
+. . .
+
+We say that the likelihood ratio test is the **most powerful** test at its level.
+
+. . .
+
+-   A sample is in the rejection region if it is at least $k$ times as probable under $H_a$ as under $H_0$.
+-   We don't choose $k$ directly. We choose the size, and $k$ follows from it.
+-   The lemma applies to every possible rule, so we do not have to search for a better test.
+
+## Proof for discrete data
+
+Let $f_0(x)$ and $f_a(x)$ be the probabilities of the whole sample $x = (x_1, \dots, x_n)$, and let $R$ be any rejection region. Its size $\alpha$ and Type II error probability $\beta$ are
+$$\alpha = \sum_{x \in R} f_0(x) \qquad \beta = 1 - \sum_{x \in R} f_a(x)$$
+
+. . .
+
+**Step 1.** Consider the combination $k\alpha + \beta$. It is a total cost if a Type I error costs $k$ times as much as a Type II error.
+$$k\alpha + \beta = 1 + \sum_{x \in R}\big[k f_0(x) - f_a(x)\big]$$
+
+. . .
+
+**Step 2.** To make this sum as small as possible, include $x$ in $R$ exactly when its term is negative or zero:
+$$k f_0(x) - f_a(x) \le 0 \quad \text{which is the same as} \quad \frac{f_a(x)}{f_0(x)} \ge k$$
+
+. . .
+
+This is the rejection region $R^*$ of the likelihood ratio test. So no other test has a smaller $k\alpha + \beta$.
+
+## Proof, continued
+
+Let $\alpha^*$ and $\beta^*$ be the error probabilities of the likelihood ratio test. From Step 2, for every other test,
+$$k\alpha^* + \beta^* \le k\alpha + \beta$$
+
+. . .
+
+**Step 3.** Solve for $\beta$:
+$$\beta \ge \beta^* + k(\alpha^* - \alpha)$$
+
+. . .
+
+If the other test has size $\alpha \le \alpha^*$, the last term is zero or positive. Therefore $\beta \ge \beta^*$, and the other test does not have more power. $\qquad\blacksquare$
+
+. . .
+
+For continuous data, the same proof works with integrals in place of the sums.
+
+. . .
+
+::: callout-tip
+## The idea of the proof
+
+Because $k\alpha + \beta$ is a sum over the possible samples, we can decide for each sample separately whether to include it in $R$. We do not need to compare the tests with each other.
+:::
+
+## Example: a Normal mean (Devore 9.5, Example 9.24)
+
+Let $X_1, \dots, X_n$ be Normal with known $\sigma$, and test $H_0: \mu = \mu_0$ against $H_a: \mu = \mu_a$ with $\mu_a > \mu_0$. The constants $1/(\sigma\sqrt{2\pi})$ cancel in the ratio:
+$$\frac{L(\mu_a)}{L(\mu_0)} = \exp\left\{-\frac{1}{2\sigma^2}\sum(x_i - \mu_a)^2 + \frac{1}{2\sigma^2}\sum(x_i - \mu_0)^2\right\}$$
+
+. . .
+
+Expand the squares. The terms $\sum x_i^2$ cancel, and we get
+$$\frac{L(\mu_a)}{L(\mu_0)} = \exp\left\{\frac{n(\mu_a - \mu_0)}{\sigma^2}\,\bar{x} - \frac{n(\mu_a^2 - \mu_0^2)}{2\sigma^2}\right\}$$
+
+. . .
+
+Since $\mu_a - \mu_0 > 0$, the ratio is an increasing function of $\bar{x}$. So "the ratio is at least $k$" is the same as "$\bar{x}$ is at least some constant $c$".
+
+. . .
+
+We find $c$ from the size. For size $\alpha$ we need $c = \mu_0 + z_\alpha\,\sigma/\sqrt{n}$, which is the upper-tailed $z$ test. It is the most powerful test, so no statistic can improve on the mean in the blood pressure study.
+
+## Example: survival times
+
+A new treatment is meant to increase the time to progression. We model the times as Exponential, with $H_0$: mean 12 months ($\lambda_0 = 1/12$) and $H_a$: mean 24 months ($\lambda_a = 1/24$). There are $n = 10$ patients.
+$$\frac{L(\lambda_a)}{L(\lambda_0)} = \frac{\lambda_a^n e^{-\lambda_a \sum x_i}}{\lambda_0^n e^{-\lambda_0\sum x_i}} = \left(\frac{\lambda_a}{\lambda_0}\right)^n e^{(\lambda_0 - \lambda_a)\sum x_i}$$
+
+. . .
+
+Since $\lambda_0 > \lambda_a$, the ratio increases with $\sum x_i$, and we reject $H_0$ when the total time is large. From Module 19, $2\lambda\sum X_i \sim \chi^2_{2n}$.
+
+. . .
+
+```{r}
+#| label: exponential-test
+cutoff <- qchisq(0.95, df = 20) / (2 * (1 / 12))     # size 0.05 when the mean is 12
+power <- 1 - pchisq(2 * (1 / 24) * cutoff, df = 20)  # power when the mean is 24
+c(cutoff = cutoff, mean_time = cutoff / 10, power = power)
+```
+
+. . .
+
+We reject $H_0$ if the mean time is at least 18.8 months. The power is 0.73, and no other test of size 0.05 with 10 patients has more.
+
+## The likelihood ratio uses a sufficient statistic
+
+In both examples the test depends on the data only through a sufficient statistic, $\bar{x}$ or $\sum x_i$. This is always the case.
+
+. . .
+
+If $T$ is sufficient, the factorization theorem (Module 14) says that $L(\theta) = g(T, \theta)\,h(x)$. Then
+$$\frac{L(\theta_a)}{L(\theta_0)} = \frac{g(T, \theta_a)\,h(x)}{g(T, \theta_0)\,h(x)} = \frac{g(T, \theta_a)}{g(T, \theta_0)}$$
+
+. . .
+
+::: callout-tip
+## Steps to derive a most powerful test
+
+1.  Write the likelihood ratio $L(\theta_a)/L(\theta_0)$ and cancel the factors that do not depend on $\theta$.
+2.  Decide whether the ratio is increasing or decreasing in the sufficient statistic $T$.
+3.  Write the rejection region as $T \ge c$ or $T \le c$.
+4.  Find the distribution of $T$ under $H_0$, and choose $c$ to give the size that you want.
+5.  Use the distribution of $T$ under $H_a$ to calculate the power.
+:::
+
+## Composite alternatives: uniformly most powerful tests
+
+In the Normal example, the rejection region $\bar{x} \ge \mu_0 + z_\alpha\,\sigma/\sqrt{n}$ does not contain $\mu_a$. We only used the fact that $\mu_a > \mu_0$.
+
+. . .
+
+So the same test is most powerful against every $\mu_a > \mu_0$ at the same time.
+
+. . .
+
+::: callout-important
+## Definition: uniformly most powerful (UMP) test (Devore 9.5)
+
+A level $\alpha$ test is uniformly most powerful for $H_0: \theta \in \Theta_0$ against $H_a: \theta \in \Theta_a$ if, for every $\theta$ in $\Theta_a$, no other level $\alpha$ test has more power.
+:::
+
+. . .
+
+-   The upper-tailed $z$ test is UMP for $H_0: \mu \le \mu_0$ against $H_a: \mu > \mu_0$.
+-   The test based on $\sum x_i$ is UMP for the mean of an Exponential distribution, in one direction.
+-   One-sided tests in one-parameter exponential families (Module 15) work in the same way, because the likelihood ratio is increasing or decreasing in the sufficient statistic.
+
+## For two-sided alternatives there is usually no UMP test {.nostretch}
+
+```{r}
+#| label: plot-no-ump
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 3.5
+#| out-width: "92%"
+tibble(shift = seq(-5, 5, by = 0.02)) |>
+  mutate(`Upper-tailed` = 1 - pnorm(qnorm(0.95) - shift),
+         `Lower-tailed` = pnorm(-qnorm(0.95) - shift),
+         `Two-sided` = 1 - pnorm(qnorm(0.975) - shift) + pnorm(-qnorm(0.975) - shift)) |>
+  pivot_longer(-shift, names_to = "test", values_to = "power") |>
+  ggplot(aes(x = shift, y = power, color = test)) +
+  geom_hline(yintercept = 0.05, linetype = "dashed") +
+  geom_line(linewidth = 1.6) +
+  scale_color_manual(values = c("Upper-tailed" = "#D0101A", "Lower-tailed" = "#0A7A1F", "Two-sided" = "#1626C9")) +
+  labs(x = expression((mu - mu[0])/(sigma/sqrt(n))), y = "Power", color = NULL)
+```
+
+-   For $\mu > \mu_0$ the upper-tailed test is the most powerful, and for $\mu < \mu_0$ it is the lower-tailed test. No single test is best on both sides.
+-   The two-sided $z$ test has a little less power than the best one-sided test on each side, but it has power on both.
+-   When there are other unknown parameters, such as $\sigma$, a UMP test usually does not exist either.
+
+In Module 28 we look for a method that gives a good test in these situations.
+
+## Activity: derive the most powerful test {.activity background-color="#E4D422"}
+
+::: act-box
+Each group derives a most powerful test of size 0.05. Follow the five steps, and use the class R file for the numbers.
+
+-   **Group A: response rate.** $X_1, \dots, X_{25}$ are Bernoulli$(p)$. $H_0: p = 0.2$ and $H_a: p = 0.4$. (*Null distribution:* a binomial. Take the largest size that is at most 0.05.)
+-   **Group B: measurement error of an assay.** $X_1, \dots, X_{10}$ are Normal with mean 0 and variance $\sigma^2$. $H_0: \sigma^2 = 1$ and $H_a: \sigma^2 = 2$. (*Null distribution:* Module 20.)
+-   **Group C: combining p-values.** Five independent studies test the same $H_0$. Their p-values have density $f(x; \theta) = \theta x^{\theta - 1}$ for $0 < x < 1$. $H_0: \theta = 1$ and $H_a: \theta = 0.5$. (*Hint:* if $U$ is Uniform(0, 1), then $-2\ln U \sim \chi^2_2$.)
+
+1.  What is the rejection region, and what is the power?
+2.  Is your test UMP for a one-sided composite alternative? Which one?
+3.  Group A: have we seen this rule before? Group B: what is the statistic when $H_a$ has a smaller variance? Group C: apply your test to the p-values 0.12, 0.08, 0.30, 0.06 and 0.21.
+
+**17 minutes:** 11 to work, 6 to report.
+:::
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   For two simple hypotheses, the **Neyman-Pearson lemma** gives the most powerful test: reject $H_0$ when the likelihood ratio $L(\theta_a)/L(\theta_0)$ is large.
+-   The ratio depends on the data only through a sufficient statistic, so we can usually write the test with a familiar statistic.
+-   If the rejection region is the same for every $\theta_a$ on one side, the test is **uniformly most powerful** for the one-sided alternative.
+-   For two-sided alternatives, and for models with other unknown parameters, there is usually no UMP test.
+
+**Next:** Module 28 extends the likelihood ratio to these problems.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 7 (due `r library(here); source(here('class_dates.R')); format(hw7, '%a %b %d')`) uses this module for:
+
+-   The most powerful test for a Poisson rate of adverse events, with its size and power, and whether it is uniformly most powerful.
+
+Optional practice: Devore Exercises 9.64 (a proportion), 9.65 (a variance) and 9.67 (an Exponential rate).
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 9.5.
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/27_Neyman_Pearson/27_Neyman_Pearson.html lessons/27_Neyman_Pearson/27_Neyman_Pearson.pdf
+```

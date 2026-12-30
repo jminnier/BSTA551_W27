@@ -1,0 +1,183 @@
+---
+title: "Module 28: Likelihood Ratio Tests and Wilks' Theorem"
+subtitle: "R code to run in class"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Run the chunks in order as we go through the slides. Lines marked **Try it** ask you to change something and run the chunk again.
+
+If you are new to R or are taking BSTA 526 this quarter, the "Reading the code" notes explain functions the first time that we use them. The handout [Reading the R Code](https://jessicaminnier.com/BSTA551_W27/readings/reading_r_code.html) has a summary of the ones we use most.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+set.seed(551)
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Time to readmission
+
+```{r}
+#| label: readmission
+set.seed(40)
+days <- round(rexp(20, rate = 1 / 45))
+sort(days)
+mean(days)
+```
+
+**Reading the code:** `dexp(days, rate = r, log = TRUE)` gives the log of the density for each patient, and we add them to find the log-likelihood.
+
+```{r}
+#| label: lrt-by-hand
+loglik <- function(r) sum(dexp(days, rate = r, log = TRUE))
+
+rate_hat <- 1 / mean(days)
+lrt <- 2 * (loglik(rate_hat) - loglik(1 / 30))
+lrt
+1 - pchisq(lrt, df = 1)
+```
+
+The formula from the slides gives the same value:
+
+```{r}
+#| label: lrt-formula
+ratio <- mean(days) / 30
+2 * 20 * (ratio - 1 - log(ratio))
+```
+
+**Try it:** test $H_0$: the mean is 40 days, and then 60 days. For which values of the mean would you not reject $H_0$? We will come back to this question in Module 30.
+
+## The t test is a likelihood ratio test
+
+These are the changes in blood pressure (mmHg) of 10 patients.
+
+```{r}
+#| label: t-test
+change <- c(-8, -3, 2, -11, -6, 1, -9, -4, -7, 3)
+sigma2_hat <- mean((change - mean(change))^2)    # MLE with no restriction
+sigma2_null <- mean(change^2)                    # MLE when mu = 0
+
+lambda <- (sigma2_hat / sigma2_null)^(10 / 2)
+t_value <- unname(t.test(change)$statistic)
+
+lambda
+(1 + t_value^2 / 9)^(-10 / 2)                    # the same value, calculated from t
+```
+
+**Try it:** compare the p-value from Wilks' theorem, `1 - pchisq(-2 * log(lambda), df = 1)`, with the p-value from `t.test(change)`. Which one is exact?
+
+## Checking Wilks' theorem
+
+**Reading the code:** `map_dbl()` simulates one study for each row and keeps its mean. `ppoints(10000)` gives 10,000 evenly spaced probabilities, and `qchisq()` changes them into quantiles of the chi-squared distribution. If the approximation is good, the points are close to the line.
+
+```{r}
+#| label: qq
+set.seed(551)
+null_lrt <- tibble(study = 1:10000) |>
+  mutate(ratio = map_dbl(study, \(i) mean(rexp(10, rate = 1))),
+         statistic = 2 * 10 * (ratio - 1 - log(ratio)))
+
+mean(null_lrt$statistic >= qchisq(0.95, df = 1))
+
+null_lrt |>
+  arrange(statistic) |>
+  mutate(theoretical = qchisq(ppoints(10000), df = 1)) |>
+  ggplot(aes(x = theoretical, y = statistic)) +
+  geom_abline(color = "red") +
+  geom_point(color = "steelblue")
+```
+
+**Try it:** use 3 patients in each study instead of 10. (Change the `10` in two places.)
+
+## Infections in three hospitals
+
+```{r}
+#| label: hospitals
+hospitals <- tibble(infections = c(14, 25, 9), days_1000 = c(4, 5, 3)) |>
+  mutate(rate = infections / days_1000,
+         common_rate = sum(infections) / sum(days_1000),
+         loglik_all = dpois(infections, rate * days_1000, log = TRUE),
+         loglik_null = dpois(infections, common_rate * days_1000, log = TRUE))
+hospitals
+
+hospitals |>
+  summarise(statistic = 2 * (sum(loglik_all) - sum(loglik_null)),
+            p_value = 1 - pchisq(statistic, df = 2))
+```
+
+**Try it:** suppose that each hospital had three times as many infections and patient-days. How do the statistic and the p-value change?
+
+## Activity: does the chi-squared approximation work?
+
+Each group completes a function that calculates $-2\ln\Lambda$ from the data `x` of one study. Then `check_wilks()` simulates 10,000 studies under $H_0$.
+
+**Reading the code:** `draw_sample` is a function that simulates one study with `n` patients under $H_0$, and `statistic` is your function. `check_wilks()` returns the proportion of studies with a statistic of at least 3.84.
+
+```{r}
+#| label: check-wilks
+check_wilks <- function(draw_sample, statistic, patients, studies = 10000) {
+  values <- map_dbl(1:studies, \(i) statistic(draw_sample(patients)))
+  mean(values >= qchisq(0.95, df = 1))
+}
+
+# the Exponential example from the slides, with 10 patients
+set.seed(551)
+check_wilks(draw_sample = \(n) rexp(n, rate = 1),
+            statistic = \(x) 2 * length(x) * (mean(x) - 1 - log(mean(x))),
+            patients = 10)
+```
+
+Replace the `NA` in the function of your group with your formula, and then remove `#| eval: false`.
+
+### Group A: a rare side effect
+
+When a study has no events, the estimate is 0. `dbinom()` still gives the correct log-likelihood in this case.
+
+```{r}
+#| label: group-a
+#| eval: false
+lrt_a <- function(x) {
+  events <- sum(x)
+  p_hat <- mean(x)
+  loglik_max <- dbinom(events, size = length(x), prob = p_hat, log = TRUE)
+  loglik_null <- NA
+  2 * (loglik_max - loglik_null)
+}
+
+set.seed(551)
+check_wilks(draw_sample = \(n) rbinom(n, size = 1, prob = 0.05), lrt_a, patients = 40)
+```
+
+### Group B: the variance of a lab measurement
+
+```{r}
+#| label: group-b
+#| eval: false
+lrt_b <- function(x) {
+  n <- length(x)
+  sigma2_hat <- mean((x - mean(x))^2)
+  NA      # your formula for -2 log(Lambda)
+}
+
+set.seed(551)
+check_wilks(draw_sample = \(n) rnorm(n, mean = 0, sd = 1), lrt_b, patients = 15)
+```
+
+### Group C: an incubation period
+
+```{r}
+#| label: group-c
+#| eval: false
+lrt_c <- function(x) {
+  n <- length(x)
+  theta_hat <- min(x)
+  NA      # your formula for -2 log(Lambda)
+}
+
+set.seed(551)
+check_wilks(draw_sample = \(n) 2 + rexp(n, rate = 1), lrt_c, patients = 50)
+```

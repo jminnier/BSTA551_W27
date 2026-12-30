@@ -3491,5 +3491,523 @@
     "title": "Module 24: Bootstrap Intervals, and When the Bootstrap Fails",
     "section": "Exit ticket",
     "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/SaXw491fEN\nDue 7 days after class"
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#today",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#today",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDescribe a hypothesis test as a rejection region, chosen before the data are seen.\nDefine the power function, and calculate it for a binomial test and a \\(z\\) test.\nRead the Type I and Type II error probabilities from the graph of a power function.\nDefine the size and the level of a test, and explain why the size is found at the boundary of \\(H_0\\).\nChoose a cutoff and a sample size by considering the consequences of both errors.\n\nReading: Devore 9.1. The power function is defined in 9.5, under “Power and Uniformly Most Powerful Tests”.\nR code for this module: code_25_Tests_Power_Function.qmd"
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#warm-up",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#warm-up",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From BSTA 511\nWhat are a Type I error and a Type II error?\n\nType I: we reject \\(H_0\\) when it is true. Type II: we do not reject \\(H_0\\) when it is false.\n\n\n\n\n2. From Module 22\nHow did we calculate the exact coverage of an interval for a proportion, without a simulation?\n\nWe added the binomial probabilities of all the outcomes \\(x\\) whose interval contains \\(p\\). Today we add the probabilities of all the outcomes for which we reject \\(H_0\\)."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#example-should-we-continue-with-this-drug",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#example-should-we-continue-with-this-drug",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Example: should we continue with this drug?",
+    "text": "Example: should we continue with this drug?\nA phase II trial gives a new drug to 25 patients with a cancer for which standard treatment has a response rate of 20%. If the drug looks promising, the company will start a large phase III trial.\n\nBefore the trial starts, the protocol states a rule:\n\nContinue to phase III if at least 9 of the 25 patients respond.\n\n\n\nWe expect 5 responses if the drug is no better than standard treatment. We would like to know:\n\nHow often would this rule recommend a drug that is no better than standard treatment?\nHow often would it stop a drug with a response rate of 40%, which would be a real improvement?\n\n\n\nWe can answer both questions before we have any data, because they are about the rule and not about the result."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#hypotheses-are-subsets-of-the-parameter-space",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#hypotheses-are-subsets-of-the-parameter-space",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Hypotheses are subsets of the parameter space",
+    "text": "Hypotheses are subsets of the parameter space\nLet \\(X\\) be the number of responses, with \\(X \\sim\\) Binomial\\((25, p)\\). The parameter space is \\(0 \\le p \\le 1\\), and we divide it into two parts.\n\\[H_0: p \\le 0.2 \\qquad\\qquad H_a: p &gt; 0.2\\]\n\nIn general we write \\(H_0: \\theta \\in \\Theta_0\\) and \\(H_a: \\theta \\in \\Theta_a\\), where \\(\\Theta_0\\) and \\(\\Theta_a\\) have no values in common.\n\n\n\n\\(H_0\\) is usually the statement that we would like the data to argue against. Here it is “no better than standard treatment”.\nMany books write \\(H_0: p = 0.2\\). We will see today why the two versions lead to the same test."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#a-test-is-a-rejection-region",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#a-test-is-a-rejection-region",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "A test is a rejection region",
+    "text": "A test is a rejection region\n\n\n\n\n\n\nDefinition: test and rejection region (Devore 9.1)\n\n\nA test is a rule that states, for every possible sample, whether we reject \\(H_0\\). The set \\(R\\) of samples for which we reject \\(H_0\\) is the rejection region.\n\n\n\n\nUsually we describe \\(R\\) with a test statistic. In the phase II trial the test statistic is \\(X\\), and \\(R = \\{9, 10, \\dots, 25\\}\\).\n\n\n\n\n\n\n\\(H_0\\) is true (\\(p \\le 0.2\\))\n\\(H_a\\) is true (\\(p &gt; 0.2\\))\n\n\n\n\n\\(X \\ge 9\\): reject \\(H_0\\)\nType I error\ncorrect\n\n\n\\(X &lt; 9\\): do not reject \\(H_0\\)\ncorrect\nType II error\n\n\n\n\n\nThis is similar to an estimator, which is also a rule for every possible sample. As with estimators, we compare tests by how they behave over repeated studies."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#the-power-function",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#the-power-function",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "The power function",
+    "text": "The power function\n\n\n\n\n\n\nDefinition: power function (Devore 9.5)\n\n\nThe power function of a test is the probability that we reject \\(H_0\\), as a function of the true parameter value: \\[\\pi(\\theta) = P_\\theta(\\text{reject } H_0)\\]\n\n\n\n\nFor the phase II rule, \\(\\displaystyle \\pi(p) = P_p(X \\ge 9) = \\sum_{x=9}^{25}\\binom{25}{x}p^x(1-p)^{25-x}\\). In R this is 1 - pbinom(8, 25, p).\n\n\n\ntibble(p = c(0.1, 0.2, 0.3, 0.4, 0.5)) |&gt;\n  mutate(power = 1 - pbinom(8, size = 25, prob = p))\n\n# A tibble: 5 × 2\n      p    power\n  &lt;dbl&gt;    &lt;dbl&gt;\n1   0.1 0.000458\n2   0.2 0.0468  \n3   0.3 0.323   \n4   0.4 0.726   \n5   0.5 0.946"
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#the-graph-shows-both-error-probabilities",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#the-graph-shows-both-error-probabilities",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "The graph shows both error probabilities",
+    "text": "The graph shows both error probabilities\n\n\nCode\nrule &lt;- tibble(p = seq(0, 0.7, by = 0.005)) |&gt;\n  mutate(power = 1 - pbinom(8, size = 25, prob = p),\n         hypothesis = if_else(p &lt;= 0.2, \"H0 true\", \"Ha true\"))\nggplot(rule, aes(x = p, y = power, color = hypothesis)) +\n  annotate(\"rect\", xmin = 0, xmax = 0.2, ymin = 0, ymax = 1, fill = \"#D0101A\", alpha = 0.06) +\n  geom_line(linewidth = 1.6) +\n  annotate(\"segment\", x = 0.4, xend = 0.4, y = 0.7265, yend = 1, linetype = \"dashed\", linewidth = 1) +\n  annotate(\"point\", x = c(0.2, 0.4), y = c(0.0468, 0.7265), size = 4) +\n  annotate(\"text\", x = 0.39, y = 0.9, label = \"Type II error at p = 0.4: 0.27\", hjust = 1, size = 6) +\n  annotate(\"text\", x = 0.205, y = 0.02, label = \"Type I error at p = 0.2: 0.047\", hjust = 0, size = 6) +\n  annotate(\"text\", x = 0.1, y = 0.6, label = \"H[0]\", parse = TRUE, size = 9) +\n  scale_color_manual(values = c(\"H0 true\" = \"#D0101A\", \"Ha true\" = \"#1626C9\"), guide = \"none\") +\n  scale_y_continuous(breaks = seq(0, 1, by = 0.2)) +\n  labs(x = \"True response rate p\", y = expression(pi(p)))\n\n\n\n\n\n\n\n\n\n\nFor \\(p \\le 0.2\\) (red), the height of the curve is the probability of a Type I error.\nFor \\(p &gt; 0.2\\) (blue), the height is the power, and the distance from the curve to 1 is the probability of a Type II error.\nFor \\(p = 0.25\\) the test has little power. No test with 25 patients can separate 0.20 and 0.25 well."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#size-and-level",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#size-and-level",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Size and level",
+    "text": "Size and level\nUnder \\(H_0\\) there are many possible values of \\(p\\), and each one has its own Type I error probability. We describe the test by the largest of them.\n\n\n\n\n\n\nDefinition: size and level\n\n\nThe size of a test is the largest probability of a Type I error: \\(\\displaystyle \\max_{\\theta \\in \\Theta_0} \\pi(\\theta)\\).\nA test has level \\(\\alpha\\) if its size is at most \\(\\alpha\\).\n\n\n\n\nThe phase II rule has size \\(\\pi(0.2) = 0.047\\). It is a level 0.05 test, and it is also a level 0.10 test.\n\n\n\n\n\n\n\n\nIf the maximum doesn’t exist\n\n\nFor some tests the probability approaches a limit without reaching it. The formal definition uses the supremum (least upper bound) instead of the maximum. In our examples they are the same."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#why-the-size-is-found-at-the-boundary",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#why-the-size-is-found-at-the-boundary",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Why the size is found at the boundary",
+    "text": "Why the size is found at the boundary\nThe size is \\(\\pi(0.2)\\) only if \\(\\pi(p)\\) is increasing. The graph suggests this, and we can also prove it.\n\nGive each patient \\(i\\) an independent Uniform(0, 1) number \\(U_i\\), and say that the patient responds if \\(U_i \\le p\\). Then the number of responses is Binomial\\((25, p)\\).\n\n\nNow increase \\(p\\) and keep the same numbers \\(U_i\\). Patients who responded before still respond, and some other patients may respond too. The number of responses can’t decrease, so \\(P(X \\ge 9)\\) can’t decrease either.\n\n\n\n\n\n\n\n\nWhat this means for \\(H_0\\)\n\n\nThe largest Type I error probability is at the value in \\(H_0\\) closest to \\(H_a\\). This is why we can calculate with \\(p = 0.2\\), and why \\(H_0: p = 0.2\\) and \\(H_0: p \\le 0.2\\) lead to the same test here."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#choosing-the-cutoff",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#choosing-the-cutoff",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Choosing the cutoff",
+    "text": "Choosing the cutoff\n\ntibble(cutoff = 7:11) |&gt;\n  mutate(size = 1 - pbinom(cutoff - 1, 25, 0.2),\n         power_at_40 = 1 - pbinom(cutoff - 1, 25, 0.4),\n         type_II_at_40 = 1 - power_at_40)\n\n# A tibble: 5 × 4\n  cutoff    size power_at_40 type_II_at_40\n   &lt;int&gt;   &lt;dbl&gt;       &lt;dbl&gt;         &lt;dbl&gt;\n1      7 0.220         0.926        0.0736\n2      8 0.109         0.846        0.154 \n3      9 0.0468        0.726        0.274 \n4     10 0.0173        0.575        0.425 \n5     11 0.00555       0.414        0.586 \n\n\n\n\nWith a higher cutoff we make fewer Type I errors and more Type II errors. For a fixed sample size we can’t reduce both.\nThe usual approach is to limit the size, for example to 0.05, and then to look for as much power as possible.\nThe value 0.05 is a convention. If it is worse to miss a good drug than to continue with a poor one, a larger size can be reasonable. Many phase II trials use 0.10 for this reason."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#with-more-patients-we-can-reduce-both-errors",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#with-more-patients-we-can-reduce-both-errors",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "With more patients we can reduce both errors",
+    "text": "With more patients we can reduce both errors\n\n\nCode\nexpand_grid(patients = c(25, 50, 100), p = seq(0, 0.7, by = 0.005)) |&gt;\n  mutate(cutoff = qbinom(0.95, patients, 0.2) + 1,\n         power = 1 - pbinom(cutoff - 1, patients, p),\n         study = fct_inorder(paste0(\"n = \", patients, \", cutoff \", cutoff))) |&gt;\n  ggplot(aes(x = p, y = power, color = study)) +\n  geom_hline(yintercept = 0.05, linetype = \"dashed\") +\n  geom_vline(xintercept = 0.2, linetype = \"dotted\") +\n  geom_line(linewidth = 1.6) +\n  scale_color_manual(values = c(\"#0A7A1F\", \"#D0101A\", \"#1626C9\")) +\n  labs(x = \"True response rate p\", y = expression(pi(p)), color = NULL) +\n  theme(legend.position = \"top\")\n\n\n\n\n\n\n\n\n\nEach cutoff is the smallest one with size at most 0.05. As \\(n\\) increases, the curve rises more steeply after \\(p = 0.2\\).\n\nAn ideal test would have \\(\\pi(p) = 0\\) for every \\(p\\) in \\(H_0\\) and \\(\\pi(p) = 1\\) for every \\(p\\) in \\(H_a\\). No finite sample achieves this, because the power function is continuous."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#the-power-function-of-a-z-test",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#the-power-function-of-a-z-test",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "The power function of a \\(z\\) test",
+    "text": "The power function of a \\(z\\) test\nFor a Normal mean with known \\(\\sigma\\), consider \\(H_0: \\mu \\le \\mu_0\\) and \\(H_a: \\mu &gt; \\mu_0\\). We reject \\(H_0\\) if \\[Z = \\frac{\\bar{X} - \\mu_0}{\\sigma/\\sqrt{n}} \\ge z_\\alpha\\]\n\nIf the true mean is \\(\\mu\\), then \\(Z\\) is still Normal with variance 1, but its mean is \\(\\dfrac{\\mu - \\mu_0}{\\sigma/\\sqrt{n}}\\). We subtract this mean on both sides: \\[\\pi(\\mu) = P_\\mu(Z \\ge z_\\alpha) = 1 - \\Phi\\left(z_\\alpha - \\frac{\\mu - \\mu_0}{\\sigma/\\sqrt{n}}\\right)\\]\n\n\n\n\n\n\n\n\nResult: power of the upper-tailed \\(z\\) test (Devore 9.2)\n\n\nThe power depends on the sample size, the standard deviation and the true mean only through \\(\\dfrac{\\mu - \\mu_0}{\\sigma/\\sqrt{n}}\\), the true difference in units of the standard error.\n\n\n\n\n\nAt \\(\\mu = \\mu_0\\) the formula gives \\(1 - \\Phi(z_\\alpha) = \\alpha\\), so the test has size \\(\\alpha\\)."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#derive-the-power-function-of-the-lower-tailed-test",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#derive-the-power-function-of-the-lower-tailed-test",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Derive the power function of the lower-tailed test",
+    "text": "Derive the power function of the lower-tailed test\n\\(H_0: \\mu \\ge \\mu_0\\) and \\(H_a: \\mu &lt; \\mu_0\\). We reject \\(H_0\\) if \\(Z \\le -z_\\alpha\\)."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#one-sided-and-two-sided-tests",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#one-sided-and-two-sided-tests",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "One-sided and two-sided tests",
+    "text": "One-sided and two-sided tests\nA program aims to change mean systolic blood pressure (\\(\\sigma = 12\\) mmHg, \\(n = 25\\)). Let \\(\\mu\\) be the mean change, and compare two tests of size 0.05.\n\n\nCode\ntibble(mu = seq(-10, 10, by = 0.05)) |&gt;\n  mutate(shift = mu / (12 / sqrt(25)),\n         `Upper-tailed` = 1 - pnorm(qnorm(0.95) - shift),\n         `Two-sided` = 1 - pnorm(qnorm(0.975) - shift) + pnorm(-qnorm(0.975) - shift)) |&gt;\n  pivot_longer(c(`Upper-tailed`, `Two-sided`), names_to = \"test\", values_to = \"power\") |&gt;\n  ggplot(aes(x = mu, y = power, color = test)) +\n  geom_hline(yintercept = 0.05, linetype = \"dashed\") +\n  geom_line(linewidth = 1.6) +\n  scale_color_manual(values = c(\"Upper-tailed\" = \"#D0101A\", \"Two-sided\" = \"#1626C9\")) +\n  labs(x = expression(\"True mean change \"*mu*\" (mmHg)\"), y = expression(pi(mu)), color = NULL) +\n  theme(legend.position = \"top\")\n\n\n\n\n\n\n\n\n\n\nFor \\(\\mu &gt; 0\\) the upper-tailed test has more power, because its whole rejection region is on that side.\nFor \\(\\mu &lt; 0\\) it almost never rejects \\(H_0\\). If the program raises or lowers blood pressure, only the two-sided test can detect both.\nWe choose the direction before we see the data. If we choose it afterwards, the real size is 0.10."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#the-actual-size-of-an-approximate-test",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#the-actual-size-of-an-approximate-test",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "The actual size of an approximate test",
+    "text": "The actual size of an approximate test\nFor \\(H_0: p \\le 0.2\\) we could also use the large-sample \\(z\\) test, and reject \\(H_0\\) if \\(\\dfrac{\\hat{p} - 0.2}{\\sqrt{0.2(0.8)/n}} \\ge 1.645\\).\n\n\nCode\ntibble(patients = 10:150) |&gt;\n  mutate(`Exact binomial test` = 1 - pbinom(qbinom(0.95, patients, 0.2), patients, 0.2),\n         z_cutoff = ceiling(0.2 * patients + qnorm(0.95) * sqrt(patients * 0.2 * 0.8)),\n         `Large-sample z test` = 1 - pbinom(z_cutoff - 1, patients, 0.2)) |&gt;\n  pivot_longer(c(`Exact binomial test`, `Large-sample z test`), names_to = \"test\", values_to = \"size\") |&gt;\n  ggplot(aes(x = patients, y = size)) +\n  geom_hline(yintercept = 0.05, linetype = \"dashed\") +\n  geom_line(color = \"steelblue\", linewidth = 1) +\n  facet_wrap(~ test) +\n  labs(x = \"Sample size n\", y = \"Actual size\")\n\n\n\n\n\n\n\n\n\n\nThe number of responses is a whole number, so most sizes can’t be exactly 0.05.\nThe exact test always has size at most 0.05, and it is often well below.\nThe \\(z\\) test has an average size of 0.055 here, and it is above 0.05 for about two thirds of these sample sizes. We saw a similar pattern for the coverage of intervals in Module 22."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#if-we-dont-reject-h_0",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#if-we-dont-reject-h_0",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "If we don’t reject \\(H_0\\)",
+    "text": "If we don’t reject \\(H_0\\)\nSuppose that 7 of the 25 patients respond. The rule says that we do not reject \\(H_0\\).\n\nThis does not show that the drug has a response rate of 20% or less. If the true rate were 30%, the test would have a power of only 0.32, so we would fail to reject \\(H_0\\) in about two thirds of such trials.\n\n\n\n\n\n\n\n\nReporting a test that did not reject\n\n\n“There was no difference” is not a correct conclusion from a large p-value. We can report that the trial did not find evidence of a higher response rate, and give the estimate with its confidence interval: 7/25 = 28%, with a 95% score interval of 14% to 48%.\n\n\n\n\n\nIf the power against important alternatives is high, a result that does not reject \\(H_0\\) is more informative."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#activity-which-error-is-worse",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#activity-which-error-is-worse",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "Activity: which error is worse?",
+    "text": "Activity: which error is worse?\n\nEach group designs a binomial test. The class R file has a function that calculates the size and the power for any cutoff.\n\nGroup A: a rare cancer with no other treatment. 20 patients. \\(H_0: p \\le 0.10\\) for the response rate. A rate of 0.30 would be important.\nGroup B: a safety signal. 60 patients. \\(H_0: p \\le 0.05\\) for liver toxicity, and the trial stops if we reject \\(H_0\\). A rate of 0.15 would be unacceptable.\nGroup C: a new screening test. 50 patients with the disease. \\(H_0: p \\le 0.80\\) for the sensitivity of the test, which is that of the current test. The new test is expensive, and a sensitivity of 0.90 would justify it.\n\n\nDescribe a Type I and a Type II error for your study. Who is affected by each one?\nWhich one is worse? Choose a cutoff, and give its size and its power at the important value.\nHow many patients would you need for a size of at most 0.05 and a power of at least 0.90?\n\n17 minutes: 11 to work, 6 to report. Each group states its rule and defends it."
+  },
+  {
+    "objectID": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#references",
+    "href": "lessons/25_Tests_Power_Function/25_Tests_Power_Function.html#references",
+    "title": "Module 25: Tests as Decision Rules: Size and the Power Function",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 9.1, 9.2 and 9.5."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#today",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#today",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDefine the p-value as a statistic, and explain why it is a random variable.\nShow that the p-value has a Uniform(0, 1) distribution when \\(H_0\\) is true.\nRead the power of a test from the distribution of its p-value.\nCalculate power by simulation and, for a \\(z\\) test, with a formula.\nFind the sample size for a study, and explain what happens when a study is too small.\n\nReading: Devore 9.4, and the parts of 9.2 on power and sample size.\nR code for this module: code_26_PValues_Power.qmd"
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#warm-up",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#warm-up",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From BSTA 511\nIn your own words, what is a p-value?\n\nThe probability, if \\(H_0\\) is true, of a test statistic at least as far from \\(H_0\\) as the one we observed.\n\n\n\n\n2. From Module 25\nWhat is the size of a test, and what is its power?\n\nBoth are values of the power function. The size is its largest value under \\(H_0\\), and the power is its value at a parameter in \\(H_a\\)."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#example-a-blood-pressure-program",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#example-a-blood-pressure-program",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Example: a blood pressure program",
+    "text": "Example: a blood pressure program\nIn a pilot study, 25 patients follow a walking program for three months. The outcome is the reduction in systolic blood pressure (mmHg), and we assume that \\(\\sigma = 12\\) is known.\n\\[H_0: \\mu \\le 0 \\qquad H_a: \\mu &gt; 0\\]\n\nThe mean reduction is \\(\\bar{x} = 5\\) mmHg, so \\[z = \\frac{5 - 0}{12/\\sqrt{25}} = 2.08 \\qquad \\text{and} \\qquad \\text{p-value} = 1 - \\Phi(2.08) = 0.019\\]\n\n\n\n\n\n\n\n\nA question about the next study\n\n\nSuppose that another clinic runs the same study with 25 new patients. Write down the range in which you would expect its p-value to be."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#the-p-value-is-a-statistic",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#the-p-value-is-a-statistic",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "The p-value is a statistic",
+    "text": "The p-value is a statistic\nWe calculate the p-value from the data, in the same way as \\(\\bar{x}\\) or \\(z\\). With other patients we would get another p-value.\n\n\n\n\n\n\nDefinition: p-value (Devore 9.4)\n\n\nLet \\(T\\) be a test statistic for which large values are evidence against \\(H_0\\), and let \\(t\\) be its observed value. The p-value is \\[P(T \\ge t) \\quad \\text{calculated under } H_0\\]\nIf \\(F_0\\) is the cdf of \\(T\\) under \\(H_0\\) and \\(T\\) is continuous, the p-value is \\(1 - F_0(t)\\).\n\n\n\n\nTwo ways to state the same test. For a test of level \\(\\alpha\\) we can\n\nreject \\(H_0\\) if \\(t\\) is in the rejection region, or\nreject \\(H_0\\) if the p-value is at most \\(\\alpha\\).\n\n\n\nThe larger \\(t\\) is, the smaller the p-value, and at the cutoff the p-value is exactly \\(\\alpha\\). So the two rules always agree."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#repeating-the-blood-pressure-study",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#repeating-the-blood-pressure-study",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Repeating the blood pressure study",
+    "text": "Repeating the blood pressure study\nSuppose that the program really does reduce blood pressure, by \\(\\mu = 5\\) mmHg on average. We simulate 20 studies of 25 patients.\n\n\nCode\nset.seed(551)\ntibble(study = 1:20) |&gt;\n  mutate(xbar = map_dbl(study, \\(i) mean(rnorm(25, mean = 5, sd = 12))),\n         z = xbar / (12 / sqrt(25)),\n         p_value = 1 - pnorm(z)) |&gt;\n  ggplot(aes(x = study, y = p_value, color = p_value &lt;= 0.05)) +\n  geom_hline(yintercept = 0.05, linetype = \"dashed\") +\n  geom_segment(aes(xend = study, yend = 0), linewidth = 0.8) +\n  geom_point(size = 5) +\n  scale_color_manual(values = c(\"TRUE\" = \"#1626C9\", \"FALSE\" = \"#D0101A\"), guide = \"none\") +\n  labs(x = \"Study\", y = \"p-value\")\n\n\n\n\n\n\n\n\n\nAll of the studies have the same design and the same true effect, and their p-values are very different. We should keep this variation in mind when we interpret the p-value of a single study."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#simulation-the-p-value-when-h_0-is-true",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#simulation-the-p-value-when-h_0-is-true",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Simulation: the p-value when \\(H_0\\) is true",
+    "text": "Simulation: the p-value when \\(H_0\\) is true\nNow suppose that the program has no effect, so \\(\\mu = 0\\). Before we look at the result, sketch the histogram that you expect for 10,000 p-values.\n\nset.seed(551)\nnull_studies &lt;- tibble(study = 1:10000) |&gt;\n  mutate(xbar = map_dbl(study, \\(i) mean(rnorm(25, mean = 0, sd = 12))),\n         z = xbar / (12 / sqrt(25)),\n         p_value = 1 - pnorm(z))\n\nggplot(null_studies, aes(x = p_value)) +\n  geom_histogram(breaks = seq(0, 1, by = 0.05), fill = \"steelblue\", color = \"white\") +\n  labs(x = \"p-value\", y = \"Studies\")\n\n\n\nThe histogram is flat. A p-value between 0.90 and 0.95 is as likely as one between 0 and 0.05. The first bar has 5.4% of the studies, which are the Type I errors."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#why-the-distribution-is-uniform",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#why-the-distribution-is-uniform",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Why the distribution is uniform",
+    "text": "Why the distribution is uniform\n\n\n\n\n\n\nResult: distribution of the p-value under \\(H_0\\) (Devore 9.4)\n\n\nIf the test statistic is continuous and its distribution under \\(H_0\\) is known exactly, the p-value has a Uniform(0, 1) distribution when \\(H_0\\) is true.\n\n\n\n\nProof for the \\(z\\) test. Let \\(P = 1 - \\Phi(Z)\\) and choose any \\(u\\) between 0 and 1. Let \\(z_u\\) be the value with an area of \\(u\\) to its right. Then \\[P \\le u \\quad \\text{exactly when} \\quad Z \\ge z_u\\]\n\n\nUnder \\(H_0\\), \\(Z\\) is standard Normal, so \\(P(P \\le u) = P(Z \\ge z_u) = u\\). This is the cdf of a Uniform(0, 1) variable.\n\n\nThe same argument works for any continuous \\(T\\), if we replace \\(\\Phi\\) with \\(F_0\\).\n\n\n\n\n\n\n\n\nThe size of the test\n\n\nWith \\(u = \\alpha\\) we get \\(P(\\text{p-value} \\le \\alpha) = \\alpha\\). A test that rejects \\(H_0\\) when the p-value is at most \\(\\alpha\\) has size \\(\\alpha\\), for any test statistic."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#when-h_0-is-false",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#when-h_0-is-false",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "When \\(H_0\\) is false",
+    "text": "When \\(H_0\\) is false\n\n\nCode\nset.seed(551)\nexpand_grid(mu = c(0, 2.5, 5, 10), study = 1:10000) |&gt;\n  mutate(xbar = map_dbl(mu, \\(m) mean(rnorm(25, mean = m, sd = 12))),\n         p_value = 1 - pnorm(xbar / (12 / sqrt(25)))) |&gt;\n  mutate(rejected = mean(p_value &lt;= 0.05), .by = mu) |&gt;\n  mutate(panel = fct_inorder(paste0(\"Effect \", mu, \" mmHg: \", round(100 * rejected), \"% rejected\"))) |&gt;\n  ggplot(aes(x = p_value, fill = p_value &lt;= 0.05)) +\n  geom_histogram(breaks = seq(0, 1, by = 0.05), color = \"white\") +\n  scale_fill_manual(values = c(\"TRUE\" = \"#1626C9\", \"FALSE\" = \"steelblue\"), guide = \"none\") +\n  facet_wrap(~ panel, nrow = 1) +\n  scale_x_continuous(breaks = c(0, 0.5, 1)) +\n  labs(x = \"p-value\", y = \"Studies\")\n\n\n\n\n\n\n\n\n\n\nAs the effect gets larger, the p-values are more concentrated near 0.\nThe first bar (dark blue) is the proportion of studies in which we reject \\(H_0\\) at level 0.05, so its height is the power.\nThe p-value depends on the effect, the variability and the sample size together. A small p-value can come from a small effect in a large study."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#the-cdf-of-the-p-value-is-the-power",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#the-cdf-of-the-p-value-is-the-power",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "The cdf of the p-value is the power",
+    "text": "The cdf of the p-value is the power\nIf the true mean is \\(\\mu\\), the probability that the p-value is at most \\(u\\) is \\[P_\\mu(\\text{p-value} \\le u) = P_\\mu(Z \\ge z_u) = 1 - \\Phi\\left(z_u - \\frac{\\mu}{\\sigma/\\sqrt{n}}\\right)\\]\nThis is the power function from Module 25 for a test of level \\(u\\).\n\n\nCode\nexpand_grid(mu = c(0, 2.5, 5, 10), u = seq(0.0005, 0.9995, by = 0.0005)) |&gt;\n  mutate(power = 1 - pnorm(qnorm(1 - u) - mu / (12 / sqrt(25))),\n         effect = fct_inorder(paste(mu, \"mmHg\"))) |&gt;\n  ggplot(aes(x = u, y = power, color = effect)) +\n  geom_vline(xintercept = 0.05, linetype = \"dashed\") +\n  geom_line(linewidth = 1.6) +\n  scale_color_manual(values = c(\"grey40\", \"#0A7A1F\", \"#D0101A\", \"#1626C9\")) +\n  labs(x = \"u (level of the test)\", y = expression(P(\"p-value\" &lt;= u)), color = \"True effect\")\n\n\n\n\n\n\n\n\n\nAt the dashed line, \\(u = 0.05\\), we read the power of the usual test for each effect. The grey line for \\(\\mu = 0\\) is the uniform cdf."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#how-much-does-a-p-value-vary",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#how-much-does-a-p-value-vary",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "How much does a p-value vary?",
+    "text": "How much does a p-value vary?\nConsider a well-designed study: a two-sided \\(z\\) test with level 0.05 and a power of 80% for the true effect. Then the mean of \\(Z\\) is about 2.8. The percentiles of the p-value are\n\ntibble(percentile = c(10, 25, 50, 75, 90)) |&gt;\n  mutate(z = qnorm(1 - percentile / 100, mean = 2.8),\n         p_value = 2 * (1 - pnorm(abs(z)))) |&gt;\n  knitr::kable(digits = c(0, 2, 5))\n\n\n\n\npercentile\nz\np_value\n\n\n\n\n10\n4.08\n0.00004\n\n\n25\n3.47\n0.00051\n\n\n50\n2.80\n0.00511\n\n\n75\n2.13\n0.03354\n\n\n90\n1.52\n0.12890\n\n\n\n\n\n\nIn half of these studies the p-value is below 0.005, and in 20% of them it is above 0.05. Two studies of the same treatment can easily have p-values of 0.001 and 0.13, and this is not a contradiction.\n\n\nBack to the other clinic. If the true reduction is 5 mmHg, exactly what we observed, the next study has a p-value below 0.05 with probability \\(1 - \\Phi(1.645 - 2.083) = 0.67\\). Compare this with the range that you wrote down."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#power-by-simulation",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#power-by-simulation",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Power by simulation",
+    "text": "Power by simulation\nFor most tests there is no simple formula for the power. We can always simulate it: draw many studies from the alternative, and count how often we reject \\(H_0\\).\n\n\nset.seed(551)\nt_studies &lt;- tibble(study = 1:5000) |&gt;\n  mutate(x = map(study, \\(i) rnorm(25, mean = 5, sd = 12)),\n         p_value = map_dbl(x, \\(v) t.test(v)$p.value))\nmean(t_studies$p_value &lt;= 0.05)\n\n[1] 0.514\n\npower.t.test(n = 25, delta = 5, sd = 12, type = \"one.sample\")$power\n\n[1] 0.5158337\n\n\n\n\n\nThis is the two-sided \\(t\\) test, with \\(\\sigma\\) unknown. power.t.test() uses the exact distribution of the \\(t\\) statistic under \\(H_a\\), which is called a noncentral \\(t\\) distribution (Devore 9.2).\nWith a simulation we can replace rnorm() with skewed data, add missing values, or use a different analysis.\nA simulated power has a standard error: here \\(\\sqrt{0.5(0.5)/5000} \\approx 0.007\\)."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#sample-size-solve-the-power-equation",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#sample-size-solve-the-power-equation",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Sample size: solve the power equation",
+    "text": "Sample size: solve the power equation\nWe want a test with level \\(\\alpha\\) and power \\(1 - \\beta\\) when the true difference is \\(\\Delta = \\mu - \\mu_0\\). For the upper-tailed \\(z\\) test, \\[1 - \\Phi\\left(z_\\alpha - \\frac{\\Delta}{\\sigma/\\sqrt{n}}\\right) = 1 - \\beta\\]\n\nSo \\(z_\\alpha - \\dfrac{\\Delta\\sqrt{n}}{\\sigma}\\) is the Normal value with an area of \\(\\beta\\) to its left, which is \\(-z_\\beta\\). Solve for \\(n\\): \\[\\frac{\\Delta\\sqrt{n}}{\\sigma} = z_\\alpha + z_\\beta\\]\n\n\n\n\n\n\n\n\nResult: sample size for a one-sample \\(z\\) test (Devore 9.2)\n\n\n\\[n = \\left(\\frac{\\sigma\\,(z_\\alpha + z_\\beta)}{\\Delta}\\right)^2\\]\nFor a two-sided test, use \\(z_{\\alpha/2}\\) in place of \\(z_\\alpha\\) (a very good approximation). Always round \\(n\\) up."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#example-planning-the-next-study",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#example-planning-the-next-study",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Example: planning the next study",
+    "text": "Example: planning the next study\nWe plan a larger study with a two-sided test at level 0.05. We want a power of 80% for a mean reduction of 5 mmHg, with \\(\\sigma = 12\\).\n\\[n = \\left(\\frac{12\\,(1.96 + 0.84)}{5}\\right)^2 = 45.2, \\quad \\text{so 46 patients}\\]\n\n\nexpand_grid(delta = c(2.5, 5), sigma = c(12, 15)) |&gt;\n  mutate(n_80 = ceiling((sigma * (qnorm(0.975) + qnorm(0.80)) / delta)^2),\n         n_90 = ceiling((sigma * (qnorm(0.975) + qnorm(0.90)) / delta)^2)) |&gt;\n  knitr::kable()\n\n\n\n\ndelta\nsigma\nn_80\nn_90\n\n\n\n\n2.5\n12\n181\n243\n\n\n2.5\n15\n283\n379\n\n\n5.0\n12\n46\n61\n\n\n5.0\n15\n71\n95\n\n\n\n\n\n\n\nIf we halve \\(\\Delta\\), we need four times as many patients."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#simulation-significant-results-from-small-studies",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#simulation-significant-results-from-small-studies",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Simulation: significant results from small studies",
+    "text": "Simulation: significant results from small studies\nSuppose the true reduction is 3 mmHg (\\(\\sigma = 12\\)). We simulate 5,000 studies of each size, and keep the ones with a two-sided p-value of at most 0.05.\n\n\nCode\nset.seed(551)\nsmall_studies &lt;- expand_grid(patients = c(15, 50, 200), study = 1:5000) |&gt;\n  mutate(xbar = map_dbl(patients, \\(n) mean(rnorm(n, mean = 3, sd = 12))),\n         p_value = 2 * (1 - pnorm(abs(xbar) / (12 / sqrt(patients)))),\n         significant = p_value &lt;= 0.05)\nexaggeration &lt;- small_studies |&gt;\n  summarise(power = mean(significant), mean_all = mean(xbar), mean_significant = mean(xbar[significant]), .by = patients)\nsmall_studies |&gt;\n  mutate(panel = fct_inorder(paste(patients, \"patients\"))) |&gt;\n  ggplot(aes(x = xbar, fill = significant)) +\n  geom_histogram(binwidth = 0.75, boundary = 0) +\n  geom_vline(xintercept = 3, linewidth = 1, linetype = \"dashed\") +\n  scale_fill_manual(values = c(\"TRUE\" = \"#D0101A\", \"FALSE\" = \"grey75\"), labels = c(\"Not significant\", \"p-value at most 0.05\")) +\n  facet_wrap(~ panel, scales = \"free_y\") +\n  labs(x = \"Estimated reduction (mmHg); dashed line: true value\", y = \"Studies\", fill = NULL) +\n  theme(legend.position = \"top\")\n\n\n\n\n\n\n\n\n\nWith 15 patients the power is 17%, and the significant studies estimate a mean reduction of 7.7 mmHg, although the true value is 3. With 200 patients (power 94%) the average is 3.1. If only significant results are published, the literature on small studies exaggerates the effect."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#when-the-p-value-is-not-uniform",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#when-the-p-value-is-not-uniform",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "When the p-value is not uniform",
+    "text": "When the p-value is not uniform\nThe result needs a continuous test statistic and the correct distribution under \\(H_0\\).\n\n\nDiscrete data. In the phase II trial of Module 25, the p-value can only take 26 values. Then \\(P(\\text{p-value} \\le u) \\le u\\): the test is conservative, and its size is often below \\(\\alpha\\).\n\n\n\n\nAn approximate distribution. If we use the \\(t\\) test for a small sample of skewed data, the p-value is only approximately uniform. In Module 20 we saw the same problem for the coverage of the \\(t\\) interval.\n\n\n\n\nChoosing the test after we see the data. If we test 20 outcomes and report the smallest p-value, that p-value is not uniform under \\(H_0\\). When none of the 20 outcomes has an effect and they are independent, the probability that it is below 0.05 is \\(1 - 0.95^{20} = 0.64\\)."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#activity-true-false-or-it-depends",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#activity-true-false-or-it-depends",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Activity: true, false, or it depends?",
+    "text": "Activity: true, false, or it depends?\n\nDecide whether each statement is true, false, or depends on something. Correct the false ones. Each group starts with its own three statements and then tries the others.\n\nGroup A: (1) A p-value of 0.03 means that the probability that \\(H_0\\) is true is 3%. (2) If \\(H_0\\) is true, a p-value near 0.5 is more likely than one near 0.01. (3) If we make a study larger, its p-value gets smaller.\nGroup B: (4) A study with 80% power has an 80% probability of finding a significant result. (5) If we use level 0.05 in every study, 5% of our significant results are false. (6) Two studies with p-values of 0.04 and 0.20 disagree.\nGroup C: (7) A study found p = 0.60, so the treatment has no effect. (8) After the study, we calculate the power for the observed effect. If it is low, this explains why p was not significant. (9) With the same \\(n\\) and \\(\\sigma\\), a one-sided test has more power than a two-sided test.\n\nFor at least one of your statements, use the class R file to support your answer with a simulation.\n17 minutes: 11 to work, 6 to report."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#references",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#references",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Sections 9.2 and 9.4."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#today",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#today",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDistinguish simple and composite hypotheses.\nExplain why the likelihood ratio is the best way to choose a rejection region.\nState the Neyman-Pearson lemma, and follow its proof for discrete data.\nDerive the most powerful test for a one-parameter model, and find its cutoff, size and power.\nExplain what a uniformly most powerful test is, and why there is usually none for a two-sided alternative.\n\nReading: Devore 9.5, up to “Likelihood Ratio Tests”.\nR code for this module: code_27_Neyman_Pearson.qmd"
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#warm-up",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#warm-up",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 25\nFor a fixed sample size, how do we usually choose between tests?\n\nWe limit the size, for example to 0.05, and then look for as much power as possible.\n\n\n\n\n2. From Module 07\nWhat does the likelihood \\(L(\\theta)\\) describe?\n\nThe probability (or density) of the data that we observed, as a function of \\(\\theta\\). If \\(L(\\theta_1) &gt; L(\\theta_2)\\), the data are more probable under \\(\\theta_1\\)."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#example-three-tests-with-the-same-size",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#example-three-tests-with-the-same-size",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Example: three tests with the same size",
+    "text": "Example: three tests with the same size\nIn the blood pressure study, \\(X_1, \\dots, X_{25}\\) are Normal with \\(\\sigma = 12\\), and \\(H_0: \\mu = 0\\). We compare three test statistics: the mean, the median, and the first patient only. For each we choose the cutoff that gives size 0.05.\n\n\nCode\nset.seed(551)\nnull_medians &lt;- map_dbl(1:20000, \\(i) median(rnorm(25, 0, 12)))\nmedian_cutoff &lt;- quantile(null_medians, 0.95)\ntibble(mu = seq(0, 12, by = 0.25)) |&gt;\n  mutate(Mean = 1 - pnorm(qnorm(0.95) - mu / (12 / 5)),\n         Median = map_dbl(mu, \\(m) mean(null_medians + m &gt;= median_cutoff)),\n         `First patient` = 1 - pnorm(qnorm(0.95) - mu / 12)) |&gt;\n  pivot_longer(-mu, names_to = \"statistic\", values_to = \"power\") |&gt;\n  mutate(statistic = fct_inorder(statistic)) |&gt;\n  ggplot(aes(x = mu, y = power, color = statistic)) +\n  geom_hline(yintercept = 0.05, linetype = \"dashed\") +\n  geom_line(linewidth = 1.6) +\n  scale_color_manual(values = c(\"#1626C9\", \"#0A7A1F\", \"#D0101A\")) +\n  labs(x = expression(\"True mean reduction \"*mu*\" (mmHg)\"), y = \"Power\", color = NULL)\n\n\n\n\n\n\n\n\n\nThe test that uses the mean has the most power of these three. We could suggest many other statistics, and compare them one by one.\n\nFor estimators, the Cramér-Rao bound told us when we could stop looking (Module 12). The Neyman-Pearson lemma does the same for tests."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#simple-and-composite-hypotheses",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#simple-and-composite-hypotheses",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Simple and composite hypotheses",
+    "text": "Simple and composite hypotheses\n\n\n\n\n\n\nDefinition: simple hypothesis (Devore 9.5)\n\n\nA hypothesis is simple if it specifies the distribution of the data completely. Otherwise it is composite.\n\n\n\n\n\n\n\n\n\n\n\n\nModel\nHypothesis\nType\n\n\n\n\nPoisson\\((\\lambda)\\)\n\\(\\lambda = 2\\)\nsimple\n\n\nPoisson\\((\\lambda)\\)\n\\(\\lambda &gt; 2\\)\ncomposite: many possible values\n\n\nNormal, \\(\\sigma = 12\\) known\n\\(\\mu = 0\\)\nsimple\n\n\nNormal, \\(\\sigma\\) unknown\n\\(\\mu = 0\\)\ncomposite: \\(\\sigma\\) can have any value\n\n\n\n\n\nWe start with a simple \\(H_0\\) against a simple \\(H_a\\). In practice we almost never have only two possible values. We begin here because this problem has a complete solution, and we can extend it afterwards."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#a-small-example-six-possible-results",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#a-small-example-six-possible-results",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "A small example: six possible results",
+    "text": "A small example: six possible results\nA blood smear is classified into one of six patterns. We know how often each one occurs in healthy people (\\(H_0\\)) and in people with a certain disease (\\(H_a\\)).\n\n\n\nPattern \\(x\\)\n1\n2\n3\n4\n5\n6\n\n\n\n\nHealthy, \\(f_0(x)\\)\n0.05\n0.50\n0.06\n0.15\n0.04\n0.20\n\n\nDiseased, \\(f_a(x)\\)\n0.06\n0.10\n0.30\n0.15\n0.24\n0.15\n\n\n\n\nA test is a set \\(R\\) of patterns for which we decide “diseased”. Its size is the sum of \\(f_0(x)\\) over \\(R\\), and its power is the sum of \\(f_a(x)\\) over \\(R\\).\n\n\nWe would like the most power with a size of at most 0.10. Which patterns should we choose? Discuss this with a neighbor for two minutes before we continue."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#choosing-patterns-by-their-likelihood-ratio",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#choosing-patterns-by-their-likelihood-ratio",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Choosing patterns by their likelihood ratio",
+    "text": "Choosing patterns by their likelihood ratio\nWe can think of the size as a budget of 0.10. Each pattern costs \\(f_0(x)\\) and contributes \\(f_a(x)\\) to the power. So we choose the patterns with the most power per unit of cost, the largest ratio \\(f_a(x)/f_0(x)\\).\n\n\n\nPattern \\(x\\)\n1\n2\n3\n4\n5\n6\n\n\n\n\nCost \\(f_0(x)\\)\n0.05\n0.50\n0.06\n0.15\n0.04\n0.20\n\n\nContribution \\(f_a(x)\\)\n0.06\n0.10\n0.30\n0.15\n0.24\n0.15\n\n\nLikelihood ratio\n1.2\n0.2\n5\n1\n6\n0.75\n\n\n\n\nWe take pattern 5 first (ratio 6), and then pattern 3 (ratio 5). The size is \\(0.04 + 0.06 = 0.10\\), and the power is \\(0.24 + 0.30 = 0.54\\).\n\n\nPattern 1 is also rare in healthy people. But it is almost as rare in people with the disease, so it tells us little about which group the person belongs to."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#all-64-possible-tests",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#all-64-possible-tests",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "All 64 possible tests",
+    "text": "All 64 possible tests\nWith six patterns there are \\(2^6 = 64\\) possible rejection regions. We can calculate the size and the power of all of them.\n\n\nCode\nf0 &lt;- c(0.05, 0.50, 0.06, 0.15, 0.04, 0.20)\nfa &lt;- c(0.06, 0.10, 0.30, 0.15, 0.24, 0.15)\nall_tests &lt;- expand_grid(p1 = 0:1, p2 = 0:1, p3 = 0:1, p4 = 0:1, p5 = 0:1, p6 = 0:1) |&gt;\n  mutate(size = as.vector(as.matrix(pick(p1:p6)) %*% f0),\n         power = as.vector(as.matrix(pick(p1:p6)) %*% fa))\nlr_tests &lt;- tibble(x = 1:6, f0, fa) |&gt;\n  arrange(desc(fa / f0)) |&gt;\n  mutate(size = cumsum(f0), power = cumsum(fa)) |&gt;\n  add_row(size = 0, power = 0, .before = 1)\nggplot(all_tests, aes(x = size, y = power)) +\n  geom_abline(linetype = \"dashed\", color = \"grey50\") +\n  geom_point(size = 3, color = \"steelblue\") +\n  geom_line(data = lr_tests, color = \"#D0101A\", linewidth = 1.2) +\n  geom_point(data = lr_tests, color = \"#D0101A\", size = 5) +\n  annotate(\"text\", x = 0.1, y = 0.7, label = \"patterns 5 and 3\", hjust = 0.5, size = 6) +\n  labs(x = \"Size: P(reject | healthy)\", y = \"Power: P(reject | diseased)\")\n\n\n\n\n\n\n\n\n\nThe red points add patterns in order of their likelihood ratio. No test lies above the red line.\n\nYou may know this graph from diagnostic testing. It is an ROC curve, with the false positive rate on the horizontal axis and the sensitivity on the vertical axis."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#the-neyman-pearson-lemma",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#the-neyman-pearson-lemma",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "The Neyman-Pearson lemma",
+    "text": "The Neyman-Pearson lemma\n\n\n\n\n\n\nTheorem: Neyman-Pearson lemma (Devore 9.5)\n\n\nFor \\(H_0: \\theta = \\theta_0\\) and \\(H_a: \\theta = \\theta_a\\), let \\(k &gt; 0\\) and consider the test that rejects \\(H_0\\) when \\[\\frac{L(\\theta_a)}{L(\\theta_0)} \\ge k\\]\nLet \\(\\alpha^*\\) be the size of this test. Then every other test with size at most \\(\\alpha^*\\) has power at most equal to the power of this test at \\(\\theta_a\\).\n\n\n\n\nWe say that the likelihood ratio test is the most powerful test at its level.\n\n\n\nA sample is in the rejection region if it is at least \\(k\\) times as probable under \\(H_a\\) as under \\(H_0\\).\nWe don’t choose \\(k\\) directly. We choose the size, and \\(k\\) follows from it.\nThe lemma applies to every possible rule, so we do not have to search for a better test."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#proof-for-discrete-data",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#proof-for-discrete-data",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Proof for discrete data",
+    "text": "Proof for discrete data\nLet \\(f_0(x)\\) and \\(f_a(x)\\) be the probabilities of the whole sample \\(x = (x_1, \\dots, x_n)\\), and let \\(R\\) be any rejection region. Its size \\(\\alpha\\) and Type II error probability \\(\\beta\\) are \\[\\alpha = \\sum_{x \\in R} f_0(x) \\qquad \\beta = 1 - \\sum_{x \\in R} f_a(x)\\]\n\nStep 1. Consider the combination \\(k\\alpha + \\beta\\). It is a total cost if a Type I error costs \\(k\\) times as much as a Type II error. \\[k\\alpha + \\beta = 1 + \\sum_{x \\in R}\\big[k f_0(x) - f_a(x)\\big]\\]\n\n\nStep 2. To make this sum as small as possible, include \\(x\\) in \\(R\\) exactly when its term is negative or zero: \\[k f_0(x) - f_a(x) \\le 0 \\quad \\text{which is the same as} \\quad \\frac{f_a(x)}{f_0(x)} \\ge k\\]\n\n\nThis is the rejection region \\(R^*\\) of the likelihood ratio test. So no other test has a smaller \\(k\\alpha + \\beta\\)."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#proof-continued",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#proof-continued",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Proof, continued",
+    "text": "Proof, continued\nLet \\(\\alpha^*\\) and \\(\\beta^*\\) be the error probabilities of the likelihood ratio test. From Step 2, for every other test, \\[k\\alpha^* + \\beta^* \\le k\\alpha + \\beta\\]\n\nStep 3. Solve for \\(\\beta\\): \\[\\beta \\ge \\beta^* + k(\\alpha^* - \\alpha)\\]\n\n\nIf the other test has size \\(\\alpha \\le \\alpha^*\\), the last term is zero or positive. Therefore \\(\\beta \\ge \\beta^*\\), and the other test does not have more power. \\(\\qquad\\blacksquare\\)\n\n\nFor continuous data, the same proof works with integrals in place of the sums.\n\n\n\n\n\n\n\n\nThe idea of the proof\n\n\nBecause \\(k\\alpha + \\beta\\) is a sum over the possible samples, we can decide for each sample separately whether to include it in \\(R\\). We do not need to compare the tests with each other."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#example-a-normal-mean-devore-9.5-example-9.24",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#example-a-normal-mean-devore-9.5-example-9.24",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Example: a Normal mean (Devore 9.5, Example 9.24)",
+    "text": "Example: a Normal mean (Devore 9.5, Example 9.24)\nLet \\(X_1, \\dots, X_n\\) be Normal with known \\(\\sigma\\), and test \\(H_0: \\mu = \\mu_0\\) against \\(H_a: \\mu = \\mu_a\\) with \\(\\mu_a &gt; \\mu_0\\). The constants \\(1/(\\sigma\\sqrt{2\\pi})\\) cancel in the ratio: \\[\\frac{L(\\mu_a)}{L(\\mu_0)} = \\exp\\left\\{-\\frac{1}{2\\sigma^2}\\sum(x_i - \\mu_a)^2 + \\frac{1}{2\\sigma^2}\\sum(x_i - \\mu_0)^2\\right\\}\\]\n\nExpand the squares. The terms \\(\\sum x_i^2\\) cancel, and we get \\[\\frac{L(\\mu_a)}{L(\\mu_0)} = \\exp\\left\\{\\frac{n(\\mu_a - \\mu_0)}{\\sigma^2}\\,\\bar{x} - \\frac{n(\\mu_a^2 - \\mu_0^2)}{2\\sigma^2}\\right\\}\\]\n\n\nSince \\(\\mu_a - \\mu_0 &gt; 0\\), the ratio is an increasing function of \\(\\bar{x}\\). So “the ratio is at least \\(k\\)” is the same as “\\(\\bar{x}\\) is at least some constant \\(c\\)”.\n\n\nWe find \\(c\\) from the size. For size \\(\\alpha\\) we need \\(c = \\mu_0 + z_\\alpha\\,\\sigma/\\sqrt{n}\\), which is the upper-tailed \\(z\\) test. It is the most powerful test, so no statistic can improve on the mean in the blood pressure study."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#example-survival-times",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#example-survival-times",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Example: survival times",
+    "text": "Example: survival times\nA new treatment is meant to increase the time to progression. We model the times as Exponential, with \\(H_0\\): mean 12 months (\\(\\lambda_0 = 1/12\\)) and \\(H_a\\): mean 24 months (\\(\\lambda_a = 1/24\\)). There are \\(n = 10\\) patients. \\[\\frac{L(\\lambda_a)}{L(\\lambda_0)} = \\frac{\\lambda_a^n e^{-\\lambda_a \\sum x_i}}{\\lambda_0^n e^{-\\lambda_0\\sum x_i}} = \\left(\\frac{\\lambda_a}{\\lambda_0}\\right)^n e^{(\\lambda_0 - \\lambda_a)\\sum x_i}\\]\n\nSince \\(\\lambda_0 &gt; \\lambda_a\\), the ratio increases with \\(\\sum x_i\\), and we reject \\(H_0\\) when the total time is large. From Module 19, \\(2\\lambda\\sum X_i \\sim \\chi^2_{2n}\\).\n\n\n\ncutoff &lt;- qchisq(0.95, df = 20) / (2 * (1 / 12))     # size 0.05 when the mean is 12\npower &lt;- 1 - pchisq(2 * (1 / 24) * cutoff, df = 20)  # power when the mean is 24\nc(cutoff = cutoff, mean_time = cutoff / 10, power = power)\n\n     cutoff   mean_time       power \n188.4625971  18.8462597   0.7347355 \n\n\n\n\nWe reject \\(H_0\\) if the mean time is at least 18.8 months. The power is 0.73, and no other test of size 0.05 with 10 patients has more."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#the-likelihood-ratio-uses-a-sufficient-statistic",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#the-likelihood-ratio-uses-a-sufficient-statistic",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "The likelihood ratio uses a sufficient statistic",
+    "text": "The likelihood ratio uses a sufficient statistic\nIn both examples the test depends on the data only through a sufficient statistic, \\(\\bar{x}\\) or \\(\\sum x_i\\). This is always the case.\n\nIf \\(T\\) is sufficient, the factorization theorem (Module 14) says that \\(L(\\theta) = g(T, \\theta)\\,h(x)\\). Then \\[\\frac{L(\\theta_a)}{L(\\theta_0)} = \\frac{g(T, \\theta_a)\\,h(x)}{g(T, \\theta_0)\\,h(x)} = \\frac{g(T, \\theta_a)}{g(T, \\theta_0)}\\]\n\n\n\n\n\n\n\n\nSteps to derive a most powerful test\n\n\n\nWrite the likelihood ratio \\(L(\\theta_a)/L(\\theta_0)\\) and cancel the factors that do not depend on \\(\\theta\\).\nDecide whether the ratio is increasing or decreasing in the sufficient statistic \\(T\\).\nWrite the rejection region as \\(T \\ge c\\) or \\(T \\le c\\).\nFind the distribution of \\(T\\) under \\(H_0\\), and choose \\(c\\) to give the size that you want.\nUse the distribution of \\(T\\) under \\(H_a\\) to calculate the power."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#composite-alternatives-uniformly-most-powerful-tests",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#composite-alternatives-uniformly-most-powerful-tests",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Composite alternatives: uniformly most powerful tests",
+    "text": "Composite alternatives: uniformly most powerful tests\nIn the Normal example, the rejection region \\(\\bar{x} \\ge \\mu_0 + z_\\alpha\\,\\sigma/\\sqrt{n}\\) does not contain \\(\\mu_a\\). We only used the fact that \\(\\mu_a &gt; \\mu_0\\).\n\nSo the same test is most powerful against every \\(\\mu_a &gt; \\mu_0\\) at the same time.\n\n\n\n\n\n\n\n\nDefinition: uniformly most powerful (UMP) test (Devore 9.5)\n\n\nA level \\(\\alpha\\) test is uniformly most powerful for \\(H_0: \\theta \\in \\Theta_0\\) against \\(H_a: \\theta \\in \\Theta_a\\) if, for every \\(\\theta\\) in \\(\\Theta_a\\), no other level \\(\\alpha\\) test has more power.\n\n\n\n\n\n\nThe upper-tailed \\(z\\) test is UMP for \\(H_0: \\mu \\le \\mu_0\\) against \\(H_a: \\mu &gt; \\mu_0\\).\nThe test based on \\(\\sum x_i\\) is UMP for the mean of an Exponential distribution, in one direction.\nOne-sided tests in one-parameter exponential families (Module 15) work in the same way, because the likelihood ratio is increasing or decreasing in the sufficient statistic."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#for-two-sided-alternatives-there-is-usually-no-ump-test",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#for-two-sided-alternatives-there-is-usually-no-ump-test",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "For two-sided alternatives there is usually no UMP test",
+    "text": "For two-sided alternatives there is usually no UMP test\n\n\nCode\ntibble(shift = seq(-5, 5, by = 0.02)) |&gt;\n  mutate(`Upper-tailed` = 1 - pnorm(qnorm(0.95) - shift),\n         `Lower-tailed` = pnorm(-qnorm(0.95) - shift),\n         `Two-sided` = 1 - pnorm(qnorm(0.975) - shift) + pnorm(-qnorm(0.975) - shift)) |&gt;\n  pivot_longer(-shift, names_to = \"test\", values_to = \"power\") |&gt;\n  ggplot(aes(x = shift, y = power, color = test)) +\n  geom_hline(yintercept = 0.05, linetype = \"dashed\") +\n  geom_line(linewidth = 1.6) +\n  scale_color_manual(values = c(\"Upper-tailed\" = \"#D0101A\", \"Lower-tailed\" = \"#0A7A1F\", \"Two-sided\" = \"#1626C9\")) +\n  labs(x = expression((mu - mu[0])/(sigma/sqrt(n))), y = \"Power\", color = NULL)\n\n\n\n\n\n\n\n\n\n\nFor \\(\\mu &gt; \\mu_0\\) the upper-tailed test is the most powerful, and for \\(\\mu &lt; \\mu_0\\) it is the lower-tailed test. No single test is best on both sides.\nThe two-sided \\(z\\) test has a little less power than the best one-sided test on each side, but it has power on both.\nWhen there are other unknown parameters, such as \\(\\sigma\\), a UMP test usually does not exist either.\n\nIn Module 28 we look for a method that gives a good test in these situations."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#activity-derive-the-most-powerful-test",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#activity-derive-the-most-powerful-test",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "Activity: derive the most powerful test",
+    "text": "Activity: derive the most powerful test\n\nEach group derives a most powerful test of size 0.05. Follow the five steps, and use the class R file for the numbers.\n\nGroup A: response rate. \\(X_1, \\dots, X_{25}\\) are Bernoulli\\((p)\\). \\(H_0: p = 0.2\\) and \\(H_a: p = 0.4\\). (Null distribution: a binomial. Take the largest size that is at most 0.05.)\nGroup B: measurement error of an assay. \\(X_1, \\dots, X_{10}\\) are Normal with mean 0 and variance \\(\\sigma^2\\). \\(H_0: \\sigma^2 = 1\\) and \\(H_a: \\sigma^2 = 2\\). (Null distribution: Module 20.)\nGroup C: combining p-values. Five independent studies test the same \\(H_0\\). Their p-values have density \\(f(x; \\theta) = \\theta x^{\\theta - 1}\\) for \\(0 &lt; x &lt; 1\\). \\(H_0: \\theta = 1\\) and \\(H_a: \\theta = 0.5\\). (Hint: if \\(U\\) is Uniform(0, 1), then \\(-2\\ln U \\sim \\chi^2_2\\).)\n\n\nWhat is the rejection region, and what is the power?\nIs your test UMP for a one-sided composite alternative? Which one?\nGroup A: have we seen this rule before? Group B: what is the statistic when \\(H_a\\) has a smaller variance? Group C: apply your test to the p-values 0.12, 0.08, 0.30, 0.06 and 0.21.\n\n17 minutes: 11 to work, 6 to report."
+  },
+  {
+    "objectID": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#references",
+    "href": "lessons/27_Neyman_Pearson/27_Neyman_Pearson.html#references",
+    "title": "Module 27: The Neyman-Pearson Lemma",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Section 9.5."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#today",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#today",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Today",
+    "text": "Today\nBy the end of this module you should be able to:\n\nDefine the likelihood ratio statistic for composite hypotheses.\nDerive the likelihood ratio test for a one-parameter model, and calculate it in R.\nExplain why the one-sample \\(t\\) test is a likelihood ratio test.\nState Wilks’ theorem, and count its degrees of freedom.\nCheck the chi-squared approximation by simulation, and recognize models where it does not apply.\n\nReading: Devore 9.5, from “Likelihood Ratio Tests”.\nR code for this module: code_28_LRT_Wilks.qmd"
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#warm-up",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#warm-up",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Warm-up",
+    "text": "Warm-up\n\n\n1. From Module 27\nWhy is there usually no uniformly most powerful test for a two-sided alternative?\n\nThe most powerful test for values above \\(\\theta_0\\) is different from the most powerful test for values below \\(\\theta_0\\).\n\n\n\n\n2. From Module 13\nWhat is the approximate distribution of the MLE \\(\\hat\\theta\\) for large \\(n\\)?\n\nNormal, with mean \\(\\theta\\) and variance \\(\\dfrac{1}{nI(\\theta)}\\)."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#example-time-to-readmission",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#example-time-to-readmission",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Example: time to readmission",
+    "text": "Example: time to readmission\nIn a hospital, the mean time to readmission for patients with heart failure is 30 days. The hospital starts a new follow-up program and records the time to readmission for 20 patients (simulated data). The program could make this time longer or shorter, so we use a two-sided test.\n\nset.seed(40)\ndays &lt;- round(rexp(20, rate = 1 / 45))\nsort(days)\n\n [1]   3   4  12  16  17  17  18  23  31  38  41  42  53  56  68  87  88 104 111\n[20] 118\n\nmean(days)\n\n[1] 47.35\n\n\n\nWe model the times as Exponential\\((\\lambda)\\): \\[H_0: \\lambda = \\tfrac{1}{30} \\qquad H_a: \\lambda \\ne \\tfrac{1}{30}\\]\n\n\n\\(H_a\\) is composite, so we can’t write the ratio \\(L(\\lambda_a)/L(\\lambda_0)\\) from Module 27. We don’t know which \\(\\lambda_a\\) to use.\n\n\nWe could use the value of \\(\\lambda\\) that makes the data most probable. This is the maximum likelihood estimate."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#the-likelihood-ratio-statistic",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#the-likelihood-ratio-statistic",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "The likelihood ratio statistic",
+    "text": "The likelihood ratio statistic\n\n\n\n\n\n\nDefinition: likelihood ratio test (Devore 9.5)\n\n\nFor \\(H_0: \\theta \\in \\Theta_0\\) and \\(H_a: \\theta \\in \\Theta_a\\), let \\[\\Lambda = \\frac{\\text{largest likelihood under } H_0}{\\text{largest likelihood overall}} = \\frac{L(\\hat\\theta_0)}{L(\\hat\\theta)}\\]\n\\(\\hat\\theta\\) is the usual MLE, and \\(\\hat\\theta_0\\) is the MLE when we only allow values in \\(\\Theta_0\\). We reject \\(H_0\\) when \\(\\Lambda \\le k\\).\n\n\n\n\n\n\\(\\Lambda\\) is between 0 and 1, because the maximum over fewer values can’t be larger.\nIf \\(\\Lambda\\) is close to 1, some value in \\(H_0\\) explains the data almost as well as the best value.\nIf \\(\\Lambda\\) is close to 0, every value in \\(H_0\\) explains the data much less well.\n\n\n\n\n\n\n\n\n\nThe ratio is the other way around\n\n\nIn Module 27 the likelihood under \\(H_a\\) was in the numerator, and we rejected for large values. Here \\(H_0\\) is in the numerator, and we reject for small values. Books and software differ, so check which one is used."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#the-log-scale",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#the-log-scale",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "The log scale",
+    "text": "The log scale\nWe usually work with \\(-2\\ln\\Lambda = 2\\left[\\ell(\\hat\\theta) - \\ell(\\hat\\theta_0)\\right]\\), which is large when the data disagree with \\(H_0\\). For the readmission data:\n\n\nCode\nloglik &lt;- \\(rate) 20 * log(rate) - rate * sum(days)\nrate_hat &lt;- 1 / mean(days)\ntibble(rate = seq(0.011, 0.043, length.out = 400)) |&gt;\n  ggplot(aes(x = rate, y = loglik(rate))) +\n  geom_line(linewidth = 1.6, color = \"#1626C9\") +\n  annotate(\"segment\", x = 0.0125, xend = rate_hat, y = loglik(rate_hat), yend = loglik(rate_hat), linetype = \"dashed\") +\n  annotate(\"segment\", x = 0.0125, xend = 1 / 30, y = loglik(1 / 30), yend = loglik(1 / 30), linetype = \"dashed\") +\n  annotate(\"segment\", x = 0.0125, xend = 0.0125, y = loglik(1 / 30), yend = loglik(rate_hat), color = \"#D0101A\", linewidth = 2) +\n  annotate(\"point\", x = c(rate_hat, 1 / 30), y = loglik(c(rate_hat, 1 / 30)), size = 5) +\n  annotate(\"text\", x = rate_hat, y = loglik(rate_hat) + 0.45, label = \"hat(lambda)\", parse = TRUE, size = 8) +\n  annotate(\"text\", x = 1 / 30 + 0.0006, y = loglik(1 / 30) + 0.35, label = \"lambda[0]\", parse = TRUE, size = 8, hjust = 0) +\n  coord_cartesian(ylim = c(loglik(rate_hat) - 4, loglik(rate_hat) + 0.8)) +\n  labs(x = expression(lambda), y = expression(l(lambda)))\n\n\n\n\n\n\n\n\n\nThe red segment is the vertical distance \\(\\ell(\\hat\\lambda) - \\ell(\\lambda_0)\\), and the test statistic is twice this distance. We still need to decide how large it has to be before we reject \\(H_0\\)."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#derivation-for-exponential-data",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#derivation-for-exponential-data",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Derivation for Exponential data",
+    "text": "Derivation for Exponential data\n\\(H_0\\) has only one value, so \\(\\hat\\lambda_0 = \\lambda_0\\). The overall MLE is \\(\\hat\\lambda = 1/\\bar{x}\\) (Module 08), and \\(\\ell(\\lambda) = n\\ln\\lambda - \\lambda n\\bar{x}\\).\n\n\\[\\begin{aligned}\n-2\\ln\\Lambda &= 2\\left[\\ell(\\hat\\lambda) - \\ell(\\lambda_0)\\right] \\\\\n&= 2\\left[n\\ln\\hat\\lambda - n - n\\ln\\lambda_0 + \\lambda_0 n \\bar{x}\\right] \\\\\n&= 2n\\left[\\lambda_0\\bar{x} - 1 - \\ln(\\lambda_0\\bar{x})\\right]\n\\end{aligned}\\]\n\n\nThe statistic depends only on \\(\\lambda_0\\bar{x}\\), the ratio of the observed mean to the mean under \\(H_0\\). It is 0 when the ratio is 1, and it increases in both directions. So we reject \\(H_0\\) when \\(\\bar{x}\\) is far below or far above 30 days.\n\n\n\nratio &lt;- mean(days) / 30\n2 * 20 * (ratio - 1 - log(ratio))\n\n[1] 4.878556"
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#example-a-normal-mean-with-known-sigma",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#example-a-normal-mean-with-known-sigma",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Example: a Normal mean with known \\(\\sigma\\)",
+    "text": "Example: a Normal mean with known \\(\\sigma\\)\nFor \\(H_0: \\mu = \\mu_0\\), the MLE is \\(\\hat\\mu = \\bar{x}\\), and the constants cancel: \\[-2\\ln\\Lambda = \\frac{1}{\\sigma^2}\\left[\\sum(x_i - \\mu_0)^2 - \\sum(x_i - \\bar{x})^2\\right]\\]\n\nWe use \\(\\sum(x_i - \\mu_0)^2 = \\sum(x_i - \\bar{x})^2 + n(\\bar{x} - \\mu_0)^2\\), as in Module 20: \\[-2\\ln\\Lambda = \\frac{n(\\bar{x} - \\mu_0)^2}{\\sigma^2} = \\left(\\frac{\\bar{x} - \\mu_0}{\\sigma/\\sqrt{n}}\\right)^2 = z^2\\]\n\n\n\nRejecting when \\(-2\\ln\\Lambda\\) is large is the same as rejecting when \\(|z|\\) is large. The likelihood ratio test is the two-sided \\(z\\) test.\nUnder \\(H_0\\), \\(z\\) is standard Normal, so \\(-2\\ln\\Lambda\\) has exactly a \\(\\chi^2_1\\) distribution. For size 0.05 the cutoff is \\(1.96^2 = 3.84\\)."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#the-one-sample-t-test-is-a-likelihood-ratio-test",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#the-one-sample-t-test-is-a-likelihood-ratio-test",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "The one-sample \\(t\\) test is a likelihood ratio test",
+    "text": "The one-sample \\(t\\) test is a likelihood ratio test\nNow \\(\\sigma\\) is unknown, so \\(H_0: \\mu = \\mu_0\\) still has a free parameter (Devore 9.5, Example 9.27).\n\n\n\n\n\n\n\n\n\n\nMLE of \\(\\mu\\)\nMLE of \\(\\sigma^2\\)\nLargest likelihood\n\n\n\n\nOverall\n\\(\\bar{x}\\)\n\\(\\hat\\sigma^2 = \\frac{1}{n}\\sum(x_i - \\bar{x})^2\\)\n\\((2\\pi\\hat\\sigma^2)^{-n/2}e^{-n/2}\\)\n\n\nUnder \\(H_0\\)\n\\(\\mu_0\\)\n\\(\\hat\\sigma_0^2 = \\frac{1}{n}\\sum(x_i - \\mu_0)^2\\)\n\\((2\\pi\\hat\\sigma_0^2)^{-n/2}e^{-n/2}\\)\n\n\n\n\nThe ratio is \\[\\Lambda = \\left(\\frac{\\hat\\sigma^2}{\\hat\\sigma_0^2}\\right)^{n/2} = \\left(\\frac{\\sum(x_i - \\bar{x})^2}{\\sum(x_i - \\bar{x})^2 + n(\\bar{x} - \\mu_0)^2}\\right)^{n/2} = \\left(1 + \\frac{t^2}{n-1}\\right)^{-n/2}\\]\n\n\n\\(\\Lambda\\) is a decreasing function of \\(t^2\\), so rejecting for small \\(\\Lambda\\) is the same as rejecting for large \\(|t|\\). This is the two-sided \\(t\\) test that you know from BSTA 511.\n\n\nHere we know the exact distribution of \\(t\\), so we use it. The two-sample \\(t\\) test and the \\(F\\) tests in regression are also likelihood ratio tests."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#wilks-theorem",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#wilks-theorem",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Wilks’ theorem",
+    "text": "Wilks’ theorem\nFor most models we can’t find the exact distribution of \\(\\Lambda\\). For large samples there is a general result.\n\n\n\n\n\n\nTheorem: large-sample distribution of \\(-2\\ln\\Lambda\\) (Devore 9.5)\n\n\nIf \\(H_0\\) is true and \\(n\\) is large, \\(-2\\ln\\Lambda\\) has approximately a \\(\\chi^2_m\\) distribution, where\n\\[m = (\\text{number of free parameters overall}) - (\\text{number of free parameters under } H_0)\\]\n\n\n\n\nWe reject \\(H_0\\) at level \\(\\alpha\\) if \\(-2\\ln\\Lambda \\ge \\chi^2_{\\alpha, m}\\), the value with area \\(\\alpha\\) to its right. For \\(m = 1\\) and \\(\\alpha = 0.05\\) the cutoff is 3.84.\n\n\n\nlrt &lt;- 2 * 20 * (ratio - 1 - log(ratio))\nc(statistic = lrt, cutoff = qchisq(0.95, df = 1), p_value = 1 - pchisq(lrt, df = 1))\n\n statistic     cutoff    p_value \n4.87855581 3.84145882 0.02719236 \n\n\n\n\nThe theorem needs the same conditions as the large-sample theorem for the MLE in Module 13: a smooth likelihood, a support that does not depend on \\(\\theta\\), and a true value that is not on the edge of the parameter space."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#why-the-limit-is-chi-squared",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#why-the-limit-is-chi-squared",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Why the limit is chi-squared",
+    "text": "Why the limit is chi-squared\nFor one parameter, we can see it from a Taylor approximation of \\(\\ell(\\theta_0)\\) around \\(\\hat\\theta\\): \\[\\ell(\\theta_0) \\approx \\ell(\\hat\\theta) + \\ell'(\\hat\\theta)(\\theta_0 - \\hat\\theta) + \\tfrac12\\ell''(\\hat\\theta)(\\theta_0 - \\hat\\theta)^2\\]\n\nAt the maximum \\(\\ell'(\\hat\\theta) = 0\\), so the middle term is zero. For large \\(n\\), \\(-\\ell''(\\hat\\theta) \\approx nI(\\theta_0)\\) (Module 11). Then \\[-2\\ln\\Lambda = 2\\left[\\ell(\\hat\\theta) - \\ell(\\theta_0)\\right] \\approx nI(\\theta_0)(\\hat\\theta - \\theta_0)^2 = \\left(\\frac{\\hat\\theta - \\theta_0}{1/\\sqrt{nI(\\theta_0)}}\\right)^2\\]\n\n\nIn parentheses we have the MLE minus its mean under \\(H_0\\), divided by its large-sample standard error. This is approximately standard Normal, and the square of a standard Normal variable has a \\(\\chi^2_1\\) distribution (Module 20).\n\n\nFor large samples the log-likelihood is close to a parabola near its maximum, and then the test is almost the same as a \\(z\\) test. In Module 29 we compare these tests in small samples."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#simulation-how-large-does-n-need-to-be",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#simulation-how-large-does-n-need-to-be",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Simulation: how large does \\(n\\) need to be?",
+    "text": "Simulation: how large does \\(n\\) need to be?\nFor Exponential data with \\(H_0\\) true, we simulate 10,000 values of \\(-2\\ln\\Lambda\\) for three sample sizes, and compare their quantiles with \\(\\chi^2_1\\).\n\n\nCode\nset.seed(551)\nnull_lrt &lt;- expand_grid(patients = c(3, 10, 50), study = 1:10000) |&gt;\n  mutate(ratio = map_dbl(patients, \\(n) mean(rexp(n, rate = 1))),\n         statistic = 2 * patients * (ratio - 1 - log(ratio)))\nnull_lrt |&gt;\n  arrange(patients, statistic) |&gt;\n  mutate(theoretical = qchisq(ppoints(10000), df = 1), .by = patients) |&gt;\n  mutate(above = mean(statistic &gt;= qchisq(0.95, df = 1)), .by = patients) |&gt;\n  mutate(panel = fct_inorder(paste0(\"n = \", patients, \": \", round(100 * above, 1), \"% above 3.84\"))) |&gt;\n  ggplot(aes(x = theoretical, y = statistic)) +\n  geom_abline(color = \"#D0101A\", linewidth = 1) +\n  geom_point(color = \"steelblue\", size = 1.5) +\n  facet_wrap(~ panel) +\n  scale_x_continuous(breaks = c(0, 5, 10)) +\n  coord_cartesian(xlim = c(0, 12), ylim = c(0, 14)) +\n  labs(x = expression(\"Quantiles of \"*chi[1]^2), y = expression(\"Quantiles of \"*-2*ln(Lambda)))\n\n\n\n\n\n\n\n\n\nEach panel title gives the actual size of the test with the cutoff 3.84. For this model the approximation is good even with 3 patients. The required sample size depends on the model, so it is useful to check it with a simulation."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#counting-degrees-of-freedom",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#counting-degrees-of-freedom",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Counting degrees of freedom",
+    "text": "Counting degrees of freedom\n\n\n\n\n\n\n\n\n\nModel and \\(H_0\\)\nFree, overall\nFree, under \\(H_0\\)\n\\(m\\)\n\n\n\n\nExponential, \\(\\lambda = 1/30\\)\n1\n0\n1\n\n\nNormal, \\(\\mu = \\mu_0\\) with \\(\\sigma\\) unknown\n2\n1\n1\n\n\nNormal, \\(\\mu = \\mu_0\\) and \\(\\sigma = \\sigma_0\\)\n2\n0\n2\n\n\nThree hospitals with Poisson rates, \\(\\lambda_1 = \\lambda_2 = \\lambda_3\\)\n3\n1\n2\n\n\nRegression with 6 coefficients, two of them equal to 0\n6\n4\n2\n\n\n\n(The regression also has \\(\\sigma\\), which is free in both and does not change \\(m\\).)\n\n\\(m\\) is the number of restrictions that \\(H_0\\) places on the parameters. It does not depend on the sample size.\n\n\nThe last row is the most common use in practice. We use likelihood ratio tests to compare nested regression models, and for models fitted with glm() we can calculate them with anova()."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#example-infections-in-three-hospitals",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#example-infections-in-three-hospitals",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Example: infections in three hospitals",
+    "text": "Example: infections in three hospitals\nHospitals A, B and C record 14, 25 and 9 infections in 4, 5 and 3 thousand patient-days. We assume that the count in hospital \\(j\\) is Poisson\\((\\lambda_j t_j)\\), where \\(t_j\\) is the number of patient-days. \\(H_0\\): the three rates are equal.\n\nhospitals &lt;- tibble(infections = c(14, 25, 9), days_1000 = c(4, 5, 3)) |&gt;\n  mutate(rate = infections / days_1000,\n         common_rate = sum(infections) / sum(days_1000))\n\n\nEach likelihood is a product of Poisson probabilities, so each log-likelihood is a sum:\n\nhospitals |&gt;\n  mutate(loglik_all = dpois(infections, rate * days_1000, log = TRUE),\n         loglik_null = dpois(infections, common_rate * days_1000, log = TRUE)) |&gt;\n  summarise(statistic = 2 * (sum(loglik_all) - sum(loglik_null)),\n            p_value = 1 - pchisq(statistic, df = 2))\n\n# A tibble: 1 × 2\n  statistic p_value\n      &lt;dbl&gt;   &lt;dbl&gt;\n1      2.24   0.326\n\n\n\n\nThe three rates are 3.5, 5 and 3 per 1,000 patient-days. The common rate is 4. We do not have strong evidence that the rates differ (p = 0.33), but with so few infections the test has little power."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#activity-does-the-chi-squared-approximation-work",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#activity-does-the-chi-squared-approximation-work",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Activity: does the chi-squared approximation work?",
+    "text": "Activity: does the chi-squared approximation work?\n\nEach group has a model and a null hypothesis about one parameter. The class R file has a simulation for you to complete.\n\nGroup A: a rare side effect. 40 patients, Bernoulli\\((p)\\), \\(H_0: p = 0.05\\).\nGroup B: the variance of a lab measurement. 15 measurements, Normal with \\(\\mu\\) unknown, \\(H_0: \\sigma^2 = 1\\).\nGroup C: an incubation period. The time from infection to symptoms is at least \\(\\theta\\) days: \\(f(x; \\theta) = e^{-(x - \\theta)}\\) for \\(x \\ge \\theta\\). 50 patients, \\(H_0: \\theta = 2\\). The MLE is the smallest observation, \\(\\hat\\theta = x_{(1)}\\).\n\n\nDerive \\(-2\\ln\\Lambda\\), and complete the function in the R file.\nHow many degrees of freedom does Wilks’ theorem give? Predict whether the approximation will be good.\nSimulate the statistic under \\(H_0\\). How often is it above 3.84?\nChange the sample size. Does the approximation improve?\n\n17 minutes: 11 to work, 6 to report."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#when-wilks-theorem-does-not-apply",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#when-wilks-theorem-does-not-apply",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "When Wilks’ theorem does not apply",
+    "text": "When Wilks’ theorem does not apply\nTo derive the theorem we approximated the log-likelihood with a parabola near its maximum. When this approximation is poor, the theorem may not apply.\n\n\nThe support depends on the parameter. The MLE is then the smallest or largest observation, and the log-likelihood has no smooth maximum there (Module 09). A larger sample does not help.\n\n\n\n\n\\(H_0\\) is on the edge of the parameter space. An example is a variance component in a mixed model, with \\(H_0\\): the variance is 0. The estimate can’t be negative, so it is exactly 0 in about half of the studies, and the usual p-value is too large.\n\n\n\n\nThe sample is small, or events are rare. The theorem holds in the limit, but the approximation can still be poor for our \\(n\\).\n\n\n\nIn all three cases we can simulate the distribution of \\(-2\\ln\\Lambda\\) under \\(H_0\\), and use its quantiles instead of the chi-squared table."
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#references",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#references",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "References",
+    "text": "References\n\nDevore JL, Berk KN, Carlton MA. Modern Mathematical Statistics with Applications, 3rd ed. Springer; 2021. Section 9.5.\nCasella G, Berger RL. Statistical Inference, 2nd ed. Duxbury; 2002. Theorems 10.3.1 and 10.3.3 (the large-sample distribution of the likelihood ratio statistic; optional)."
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#exit-ticket",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#exit-ticket",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/6ZRLjG4eic\nDue 7 days after class"
+  },
+  {
+    "objectID": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#exit-ticket",
+    "href": "lessons/28_LRT_Wilks/28_LRT_Wilks.html#exit-ticket",
+    "title": "Module 28: Likelihood Ratio Tests and Wilks’ Theorem",
+    "section": "Exit ticket",
+    "text": "Exit ticket\n\n\nhttps://forms.cloud.microsoft/r/E7U7j1mEkZ\nDue 7 days after class"
+  },
+  {
+    "objectID": "homework/HW_07.html",
+    "href": "homework/HW_07.html",
+    "title": "Homework 7",
+    "section": "",
+    "text": "Due 03/04 at 11pm"
+  },
+  {
+    "objectID": "homework/HW_07.html#directions",
+    "href": "homework/HW_07.html#directions",
+    "title": "Homework 7",
+    "section": "Directions",
+    "text": "Directions\nPlease turn in this homework on Brightspace: HW 7 submission. Submit a pdf, or an html file rendered from a qmd. Please include the source qmd too. You can type your work or submit photos of handwritten work in a single file.\nShow your work. Homework is graded on completion, so a clear attempt with a wrong answer still counts.\nThis homework covers Modules 23-28: the bootstrap, tests as decision rules, p-values and power, the Neyman-Pearson lemma, and likelihood ratio tests. For simulations, use set.seed(551). Load the tidyverse with library(tidyverse).\nThe qmd for this page is on GitHub."
+  },
+  {
+    "objectID": "homework/HW_07.html#questions",
+    "href": "homework/HW_07.html#questions",
+    "title": "Homework 7",
+    "section": "Questions",
+    "text": "Questions\n\nProblem 1: Iron therapy and ferritin (Modules 23-24)\nTwelve patients with iron deficiency have their ferritin (ng/mL) measured before and after eight weeks of iron therapy. The values are in the same order in both rows.\n\nbefore &lt;- c(12, 18,  9, 25, 14, 21,  8, 16, 30, 11, 19, 13)\nafter  &lt;- c(31, 29, 22, 38, 41, 27, 15, 52, 37, 18, 85, 24)\n\nWe are interested in the change in ferritin, after minus before. The changes are skewed, so we also consider the median change.\nPart a. An analyst suggests drawing one resample from before and another, independent resample from after. Explain why this is not appropriate for these data. Describe how you would draw one bootstrap resample instead.\nPart b. Use 5,000 resamples to find the bootstrap standard error of the mean change and of the median change. For the mean, compare the bootstrap standard error with \\(s/\\sqrt{n}\\). Explain why they are not exactly equal, and why we can’t make the same comparison for the median.\n\nset.seed(551)\nchange &lt;- after - before\n\n# replace each NA; x should hold one resample for each row\nboot &lt;- tibble(resample = 1:5000) |&gt;\n  mutate(x = map(resample, \\(i) NA),\n         boot_mean = map_dbl(x, mean),\n         boot_median = map_dbl(x, median))\n\nPart c. Calculate two 95% intervals for the median change: the bootstrap standard error interval (with a \\(t\\) critical value) and the percentile interval. Look at a histogram of boot_median. Which interval would you report, and what would you say about its reliability with 12 patients?\n\n\nProblem 2: Checking a glucose meter (Module 25)\nA clinic checks its glucose meters with a control solution that contains exactly 120 mg/dL. A meter that reads too high on average has to be sent for repair. The readings of one meter are Normal with a standard deviation of \\(\\sigma = 12\\) mg/dL. The clinic takes 36 readings and tests \\(H_0: \\mu \\le 120\\) against \\(H_a: \\mu &gt; 120\\).\nPart a. Describe a Type I error and a Type II error in this situation. What are the consequences of each one for the clinic and for its patients?\nPart b. For level 0.05 and for level 0.01, find the rejection region in terms of \\(\\bar{x}\\). Then derive the power function \\(\\pi(\\mu)\\) and calculate it at \\(\\mu = 123\\) and \\(\\mu = 125\\) for both levels. Sketch or plot the two power functions on the same axes.\nPart c. The clinic considers a mean error of 5 mg/dL to be clinically important. Which of the two levels would you recommend? Use your answers to parts a and b. If neither of them is satisfactory, what else could the clinic change?\n\n\nProblem 3: Recovery after surgery (Module 26)\nAfter colorectal surgery, patients stay in the hospital for 6 days on average, with a standard deviation of 2.4 days. A hospital plans a study of an enhanced recovery program. A reduction of 1 day would be clinically important. The hospital will use a two-sided \\(z\\) test of \\(H_0: \\mu = 6\\) at level 0.05, with \\(\\sigma = 2.4\\).\nPart a. Starting from the power function, derive the formula for the sample size. Find the number of patients needed for a power of 90% to detect a mean of 5 days. What would the power be with this sample size if the standard deviation were 3 days instead?\nPart b. Before you simulate, sketch the histogram that you expect for the p-values of 5,000 studies in two situations: the program has no effect (\\(\\mu = 6\\)), and the program reduces the mean stay to 5 days. For each one, write down the proportion of p-values that you expect to be at most 0.05. Then complete the code, using your sample size from part a, and compare the results with your predictions.\n\nset.seed(551)\npatients &lt;- NA      # your sample size from part a\n\np_values &lt;- expand_grid(mu = c(6, 5), study = 1:5000) |&gt;\n  mutate(xbar = map_dbl(mu, \\(m) mean(rnorm(patients, mean = m, sd = 2.4))),\n         p_value = NA)      # two-sided p-value of the z test of mu = 6\n\nggplot(p_values, aes(x = p_value)) +\n  geom_histogram(breaks = seq(0, 1, by = 0.05)) +\n  facet_wrap(~ mu)\n\nPart c. The study is carried out with this number of patients, and the mean stay is 5.3 days. Calculate the p-value and a 95% confidence interval for the mean. A surgeon concludes: “There is only a 2% chance that the program does not work, and we have shown that it shortens the stay by at least a day.” Write a short paragraph for the surgical team that corrects these two statements and summarizes the result.\n\n\nProblem 4: Monitoring adverse events (Modules 27-28)\nA safety committee monitors the number of serious adverse events per month in a trial. The monthly counts \\(X_1, \\dots, X_8\\) are modeled as independent Poisson\\((\\lambda)\\). The expected rate is \\(\\lambda_0 = 2\\) events per month, and a rate of 3.5 would be a serious concern.\nPart a. Use the Neyman-Pearson lemma to derive the form of the most powerful test of \\(H_0: \\lambda = 2\\) against \\(H_a: \\lambda = 3.5\\). Then find the cutoff for the total number of events \\(Y = \\sum X_i\\) that gives the largest size that is at most 0.05. What are the size and the power? (Hint: \\(Y\\) has a Poisson distribution. In R, use ppois().)\nPart b. Is this test uniformly most powerful for \\(H_a: \\lambda &gt; 2\\)? Explain which part of your derivation in part a supports your answer. Is it uniformly most powerful for \\(H_a: \\lambda \\ne 2\\)?\nPart c. In eight months there are 24 serious adverse events. Show that the likelihood ratio statistic for \\(H_0: \\lambda = 2\\) against \\(H_a: \\lambda \\ne 2\\) is \\[-2\\ln\\Lambda = 2n\\left[\\bar{x}\\ln\\left(\\frac{\\bar{x}}{\\lambda_0}\\right) - (\\bar{x} - \\lambda_0)\\right]\\] Calculate it, and find the p-value with Wilks’ theorem. Compare your conclusion with that of the test in part a, at level 0.05. Why can the two tests lead to different conclusions, and which one would you recommend to the committee?"
+  },
+  {
+    "objectID": "lessons/26_PValues_Power/26_PValues_Power.html#choosing-the-values-for-the-calculation",
+    "href": "lessons/26_PValues_Power/26_PValues_Power.html#choosing-the-values-for-the-calculation",
+    "title": "Module 26: P-values as Random Variables; Power and Sample Size",
+    "section": "Choosing the values for the calculation",
+    "text": "Choosing the values for the calculation\n\nThe difference \\(\\Delta\\) should be the smallest difference that would be important to patients. The estimate from a small pilot study is usually not a good choice, because it has a large standard error. In our pilot study of 25 patients, the 95% confidence interval for the mean reduction is \\(5 \\pm 1.96 \\times 12/\\sqrt{25}\\), or 0.3 to 9.7 mmHg.\n\n\n\nThe standard deviation \\(\\sigma\\) is rarely known well. If we plan with 12 and the true value is 15, our study with 46 patients has a power of only 62% instead of 80%. It is common to report the sample size for several values.\n\n\n\n\nThe power is usually 80% or 90%. With 80%, one in five studies of an effective treatment would not reject \\(H_0\\).\n\n\n\nYou will see these calculations again in BSTA 517."
   }
 ]

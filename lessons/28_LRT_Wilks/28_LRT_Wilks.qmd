@@ -1,0 +1,418 @@
+---
+title: "Module 28: Likelihood Ratio Tests and Wilks' Theorem"
+subtitle: "BSTA 551: Statistical Inference"
+author: "Jessica Minnier"
+title-slide-attributes:
+    data-background-color: "#1626C9"
+date: "`r library(here); source(here('class_dates.R')); w8d2`"
+format:
+  revealjs:
+    theme: "../simple_NW.scss"
+    chalkboard:
+      buttons: true
+      boardmarker-width: 4
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    width: 1955
+    height: 1100
+    footer: Module 28 - Likelihood Ratio Tests
+    html-math-method: mathjax
+    highlight-style: atom-one
+execute:
+  echo: true
+  warning: false
+  message: false
+# est-minutes: 50 (estimate, not rehearsed)
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(here)
+set.seed(551)
+theme_set(theme_minimal(base_size = 18))
+```
+
+## Today
+
+By the end of this module you should be able to:
+
+1.  Define the likelihood ratio statistic for composite hypotheses.
+2.  Derive the likelihood ratio test for a one-parameter model, and calculate it in R.
+3.  Explain why the one-sample $t$ test is a likelihood ratio test.
+4.  State Wilks' theorem, and count its degrees of freedom.
+5.  Check the chi-squared approximation by simulation, and recognize models where it does not apply.
+
+**Reading:** Devore 9.5, from "Likelihood Ratio Tests".
+
+**R code for this module:** <a href="code_28_LRT_Wilks.qmd" download>code_28_LRT_Wilks.qmd</a>
+
+## Warm-up
+
+:::: columns
+::: {.column width="48%"}
+**1. From Module 27**
+
+Why is there usually no uniformly most powerful test for a two-sided alternative?
+
+::: fragment
+The most powerful test for values above $\theta_0$ is different from the most powerful test for values below $\theta_0$.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**2. From Module 13**
+
+What is the approximate distribution of the MLE $\hat\theta$ for large $n$?
+
+::: fragment
+Normal, with mean $\theta$ and variance $\dfrac{1}{nI(\theta)}$.
+:::
+:::
+::::
+
+## Example: time to readmission
+
+In a hospital, the mean time to readmission for patients with heart failure is 30 days. The hospital starts a new follow-up program and records the time to readmission for 20 patients (simulated data). The program could make this time longer or shorter, so we use a two-sided test.
+
+```{r}
+#| label: readmission-data
+set.seed(40)
+days <- round(rexp(20, rate = 1 / 45))
+sort(days)
+mean(days)
+```
+
+. . .
+
+We model the times as Exponential$(\lambda)$:
+$$H_0: \lambda = \tfrac{1}{30} \qquad H_a: \lambda \ne \tfrac{1}{30}$$
+
+. . .
+
+$H_a$ is composite, so we can't write the ratio $L(\lambda_a)/L(\lambda_0)$ from Module 27. We don't know which $\lambda_a$ to use.
+
+. . .
+
+We could use the value of $\lambda$ that makes the data most probable. This is the maximum likelihood estimate.
+
+## The likelihood ratio statistic
+
+::: callout-important
+## Definition: likelihood ratio test (Devore 9.5)
+
+For $H_0: \theta \in \Theta_0$ and $H_a: \theta \in \Theta_a$, let
+$$\Lambda = \frac{\text{largest likelihood under } H_0}{\text{largest likelihood overall}} = \frac{L(\hat\theta_0)}{L(\hat\theta)}$$
+
+$\hat\theta$ is the usual MLE, and $\hat\theta_0$ is the MLE when we only allow values in $\Theta_0$. We reject $H_0$ when $\Lambda \le k$.
+:::
+
+. . .
+
+-   $\Lambda$ is between 0 and 1, because the maximum over fewer values can't be larger.
+-   If $\Lambda$ is close to 1, some value in $H_0$ explains the data almost as well as the best value.
+-   If $\Lambda$ is close to 0, every value in $H_0$ explains the data much less well.
+
+. . .
+
+::: callout-warning
+## The ratio is the other way around
+
+In Module 27 the likelihood under $H_a$ was in the numerator, and we rejected for large values. Here $H_0$ is in the numerator, and we reject for small values. Books and software differ, so check which one is used.
+:::
+
+## The log scale {.nostretch}
+
+We usually work with $-2\ln\Lambda = 2\left[\ell(\hat\theta) - \ell(\hat\theta_0)\right]$, which is large when the data disagree with $H_0$. For the readmission data:
+
+```{r}
+#| label: plot-loglik
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.5
+#| out-width: "90%"
+loglik <- \(rate) 20 * log(rate) - rate * sum(days)
+rate_hat <- 1 / mean(days)
+tibble(rate = seq(0.011, 0.043, length.out = 400)) |>
+  ggplot(aes(x = rate, y = loglik(rate))) +
+  geom_line(linewidth = 1.6, color = "#1626C9") +
+  annotate("segment", x = 0.0125, xend = rate_hat, y = loglik(rate_hat), yend = loglik(rate_hat), linetype = "dashed") +
+  annotate("segment", x = 0.0125, xend = 1 / 30, y = loglik(1 / 30), yend = loglik(1 / 30), linetype = "dashed") +
+  annotate("segment", x = 0.0125, xend = 0.0125, y = loglik(1 / 30), yend = loglik(rate_hat), color = "#D0101A", linewidth = 2) +
+  annotate("point", x = c(rate_hat, 1 / 30), y = loglik(c(rate_hat, 1 / 30)), size = 5) +
+  annotate("text", x = rate_hat, y = loglik(rate_hat) + 0.45, label = "hat(lambda)", parse = TRUE, size = 8) +
+  annotate("text", x = 1 / 30 + 0.0006, y = loglik(1 / 30) + 0.35, label = "lambda[0]", parse = TRUE, size = 8, hjust = 0) +
+  coord_cartesian(ylim = c(loglik(rate_hat) - 4, loglik(rate_hat) + 0.8)) +
+  labs(x = expression(lambda), y = expression(l(lambda)))
+```
+
+The red segment is the vertical distance $\ell(\hat\lambda) - \ell(\lambda_0)$, and the test statistic is twice this distance. We still need to decide how large it has to be before we reject $H_0$.
+
+## Derivation for Exponential data
+
+$H_0$ has only one value, so $\hat\lambda_0 = \lambda_0$. The overall MLE is $\hat\lambda = 1/\bar{x}$ (Module 08), and $\ell(\lambda) = n\ln\lambda - \lambda n\bar{x}$.
+
+. . .
+
+$$\begin{aligned}
+-2\ln\Lambda &= 2\left[\ell(\hat\lambda) - \ell(\lambda_0)\right] \\
+&= 2\left[n\ln\hat\lambda - n - n\ln\lambda_0 + \lambda_0 n \bar{x}\right] \\
+&= 2n\left[\lambda_0\bar{x} - 1 - \ln(\lambda_0\bar{x})\right]
+\end{aligned}$$
+
+. . .
+
+The statistic depends only on $\lambda_0\bar{x}$, the ratio of the observed mean to the mean under $H_0$. It is 0 when the ratio is 1, and it increases in both directions. So we reject $H_0$ when $\bar{x}$ is far below **or** far above 30 days.
+
+. . .
+
+```{r}
+#| label: lrt-days
+ratio <- mean(days) / 30
+2 * 20 * (ratio - 1 - log(ratio))
+```
+
+## Example: a Normal mean with known $\sigma$
+
+For $H_0: \mu = \mu_0$, the MLE is $\hat\mu = \bar{x}$, and the constants cancel:
+$$-2\ln\Lambda = \frac{1}{\sigma^2}\left[\sum(x_i - \mu_0)^2 - \sum(x_i - \bar{x})^2\right]$$
+
+. . .
+
+We use $\sum(x_i - \mu_0)^2 = \sum(x_i - \bar{x})^2 + n(\bar{x} - \mu_0)^2$, as in Module 20:
+$$-2\ln\Lambda = \frac{n(\bar{x} - \mu_0)^2}{\sigma^2} = \left(\frac{\bar{x} - \mu_0}{\sigma/\sqrt{n}}\right)^2 = z^2$$
+
+. . .
+
+-   Rejecting when $-2\ln\Lambda$ is large is the same as rejecting when $|z|$ is large. The likelihood ratio test is the two-sided $z$ test.
+-   Under $H_0$, $z$ is standard Normal, so $-2\ln\Lambda$ has exactly a $\chi^2_1$ distribution. For size 0.05 the cutoff is $1.96^2 = 3.84$.
+
+## The one-sample $t$ test is a likelihood ratio test
+
+Now $\sigma$ is unknown, so $H_0: \mu = \mu_0$ still has a free parameter (Devore 9.5, Example 9.27).
+
+| | MLE of $\mu$ | MLE of $\sigma^2$ | Largest likelihood |
+|:-----------------|:---------------:|:-----------------------------------:|:----------------------------------------:|
+| Overall | $\bar{x}$ | $\hat\sigma^2 = \frac{1}{n}\sum(x_i - \bar{x})^2$ | $(2\pi\hat\sigma^2)^{-n/2}e^{-n/2}$ |
+| Under $H_0$ | $\mu_0$ | $\hat\sigma_0^2 = \frac{1}{n}\sum(x_i - \mu_0)^2$ | $(2\pi\hat\sigma_0^2)^{-n/2}e^{-n/2}$ |
+
+. . .
+
+The ratio is
+$$\Lambda = \left(\frac{\hat\sigma^2}{\hat\sigma_0^2}\right)^{n/2} = \left(\frac{\sum(x_i - \bar{x})^2}{\sum(x_i - \bar{x})^2 + n(\bar{x} - \mu_0)^2}\right)^{n/2} = \left(1 + \frac{t^2}{n-1}\right)^{-n/2}$$
+
+. . .
+
+$\Lambda$ is a decreasing function of $t^2$, so rejecting for small $\Lambda$ is the same as rejecting for large $|t|$. This is the two-sided $t$ test that you know from BSTA 511.
+
+. . .
+
+Here we know the exact distribution of $t$, so we use it. The two-sample $t$ test and the $F$ tests in regression are also likelihood ratio tests.
+
+## Wilks' theorem
+
+For most models we can't find the exact distribution of $\Lambda$. For large samples there is a general result.
+
+::: callout-important
+## Theorem: large-sample distribution of $-2\ln\Lambda$ (Devore 9.5)
+
+If $H_0$ is true and $n$ is large, $-2\ln\Lambda$ has approximately a $\chi^2_m$ distribution, where
+
+$$m = (\text{number of free parameters overall}) - (\text{number of free parameters under } H_0)$$
+:::
+
+. . .
+
+We reject $H_0$ at level $\alpha$ if $-2\ln\Lambda \ge \chi^2_{\alpha, m}$, the value with area $\alpha$ to its right. For $m = 1$ and $\alpha = 0.05$ the cutoff is 3.84.
+
+. . .
+
+```{r}
+#| label: wilks-days
+lrt <- 2 * 20 * (ratio - 1 - log(ratio))
+c(statistic = lrt, cutoff = qchisq(0.95, df = 1), p_value = 1 - pchisq(lrt, df = 1))
+```
+
+. . .
+
+The theorem needs the same conditions as the large-sample theorem for the MLE in Module 13: a smooth likelihood, a support that does not depend on $\theta$, and a true value that is not on the edge of the parameter space.
+
+## Why the limit is chi-squared
+
+For one parameter, we can see it from a Taylor approximation of $\ell(\theta_0)$ around $\hat\theta$:
+$$\ell(\theta_0) \approx \ell(\hat\theta) + \ell'(\hat\theta)(\theta_0 - \hat\theta) + \tfrac12\ell''(\hat\theta)(\theta_0 - \hat\theta)^2$$
+
+. . .
+
+At the maximum $\ell'(\hat\theta) = 0$, so the middle term is zero. For large $n$, $-\ell''(\hat\theta) \approx nI(\theta_0)$ (Module 11). Then
+$$-2\ln\Lambda = 2\left[\ell(\hat\theta) - \ell(\theta_0)\right] \approx nI(\theta_0)(\hat\theta - \theta_0)^2 = \left(\frac{\hat\theta - \theta_0}{1/\sqrt{nI(\theta_0)}}\right)^2$$
+
+. . .
+
+In parentheses we have the MLE minus its mean under $H_0$, divided by its large-sample standard error. This is approximately standard Normal, and the square of a standard Normal variable has a $\chi^2_1$ distribution (Module 20).
+
+. . .
+
+For large samples the log-likelihood is close to a parabola near its maximum, and then the test is almost the same as a $z$ test. In Module 29 we compare these tests in small samples.
+
+## Simulation: how large does $n$ need to be? {.nostretch}
+
+For Exponential data with $H_0$ true, we simulate 10,000 values of $-2\ln\Lambda$ for three sample sizes, and compare their quantiles with $\chi^2_1$.
+
+```{r}
+#| label: plot-qq
+#| code-fold: true
+#| fig-width: 14
+#| fig-height: 4.2
+#| out-width: "92%"
+set.seed(551)
+null_lrt <- expand_grid(patients = c(3, 10, 50), study = 1:10000) |>
+  mutate(ratio = map_dbl(patients, \(n) mean(rexp(n, rate = 1))),
+         statistic = 2 * patients * (ratio - 1 - log(ratio)))
+null_lrt |>
+  arrange(patients, statistic) |>
+  mutate(theoretical = qchisq(ppoints(10000), df = 1), .by = patients) |>
+  mutate(above = mean(statistic >= qchisq(0.95, df = 1)), .by = patients) |>
+  mutate(panel = fct_inorder(paste0("n = ", patients, ": ", round(100 * above, 1), "% above 3.84"))) |>
+  ggplot(aes(x = theoretical, y = statistic)) +
+  geom_abline(color = "#D0101A", linewidth = 1) +
+  geom_point(color = "steelblue", size = 1.5) +
+  facet_wrap(~ panel) +
+  scale_x_continuous(breaks = c(0, 5, 10)) +
+  coord_cartesian(xlim = c(0, 12), ylim = c(0, 14)) +
+  labs(x = expression("Quantiles of "*chi[1]^2), y = expression("Quantiles of "*-2*ln(Lambda)))
+```
+
+Each panel title gives the actual size of the test with the cutoff 3.84. For this model the approximation is good even with 3 patients. The required sample size depends on the model, so it is useful to check it with a simulation.
+
+## Counting degrees of freedom
+
+| Model and $H_0$ | Free, overall | Free, under $H_0$ | $m$ |
+|:------------------------------------------------------------|:-------:|:-------:|:---:|
+| Exponential, $\lambda = 1/30$ | 1 | 0 | 1 |
+| Normal, $\mu = \mu_0$ with $\sigma$ unknown | 2 | 1 | 1 |
+| Normal, $\mu = \mu_0$ and $\sigma = \sigma_0$ | 2 | 0 | 2 |
+| Three hospitals with Poisson rates, $\lambda_1 = \lambda_2 = \lambda_3$ | 3 | 1 | 2 |
+| Regression with 6 coefficients, two of them equal to 0 | 6 | 4 | 2 |
+
+(The regression also has $\sigma$, which is free in both and does not change $m$.)
+
+. . .
+
+$m$ is the number of restrictions that $H_0$ places on the parameters. It does not depend on the sample size.
+
+. . .
+
+The last row is the most common use in practice. We use likelihood ratio tests to compare nested regression models, and for models fitted with `glm()` we can calculate them with `anova()`.
+
+## Example: infections in three hospitals
+
+Hospitals A, B and C record 14, 25 and 9 infections in 4, 5 and 3 thousand patient-days. We assume that the count in hospital $j$ is Poisson$(\lambda_j t_j)$, where $t_j$ is the number of patient-days. $H_0$: the three rates are equal.
+
+```{r}
+#| label: hospital-rates
+hospitals <- tibble(infections = c(14, 25, 9), days_1000 = c(4, 5, 3)) |>
+  mutate(rate = infections / days_1000,
+         common_rate = sum(infections) / sum(days_1000))
+```
+
+. . .
+
+Each likelihood is a product of Poisson probabilities, so each log-likelihood is a sum:
+
+```{r}
+#| label: hospital-lrt
+hospitals |>
+  mutate(loglik_all = dpois(infections, rate * days_1000, log = TRUE),
+         loglik_null = dpois(infections, common_rate * days_1000, log = TRUE)) |>
+  summarise(statistic = 2 * (sum(loglik_all) - sum(loglik_null)),
+            p_value = 1 - pchisq(statistic, df = 2))
+```
+
+. . .
+
+The three rates are 3.5, 5 and 3 per 1,000 patient-days. The common rate is 4. We do not have strong evidence that the rates differ (p = 0.33), but with so few infections the test has little power.
+
+## Activity: does the chi-squared approximation work? {.activity background-color="#E4D422"}
+
+::: act-box
+Each group has a model and a null hypothesis about one parameter. The class R file has a simulation for you to complete.
+
+-   **Group A: a rare side effect.** 40 patients, Bernoulli$(p)$, $H_0: p = 0.05$.
+-   **Group B: the variance of a lab measurement.** 15 measurements, Normal with $\mu$ unknown, $H_0: \sigma^2 = 1$.
+-   **Group C: an incubation period.** The time from infection to symptoms is at least $\theta$ days: $f(x; \theta) = e^{-(x - \theta)}$ for $x \ge \theta$. 50 patients, $H_0: \theta = 2$. The MLE is the smallest observation, $\hat\theta = x_{(1)}$.
+
+1.  Derive $-2\ln\Lambda$, and complete the function in the R file.
+2.  How many degrees of freedom does Wilks' theorem give? Predict whether the approximation will be good.
+3.  Simulate the statistic under $H_0$. How often is it above 3.84?
+4.  Change the sample size. Does the approximation improve?
+
+**17 minutes:** 11 to work, 6 to report.
+:::
+
+## When Wilks' theorem does not apply
+
+To derive the theorem we approximated the log-likelihood with a parabola near its maximum. When this approximation is poor, the theorem may not apply.
+
+. . .
+
+-   **The support depends on the parameter.** The MLE is then the smallest or largest observation, and the log-likelihood has no smooth maximum there (Module 09). A larger sample does not help.
+
+. . .
+
+-   **$H_0$ is on the edge of the parameter space.** An example is a variance component in a mixed model, with $H_0$: the variance is 0. The estimate can't be negative, so it is exactly 0 in about half of the studies, and the usual p-value is too large.
+
+. . .
+
+-   **The sample is small, or events are rare.** The theorem holds in the limit, but the approximation can still be poor for our $n$.
+
+. . .
+
+In all three cases we can simulate the distribution of $-2\ln\Lambda$ under $H_0$, and use its quantiles instead of the chi-squared table.
+
+# Key Takeaways {background-color="#1626C9"}
+
+-   The **likelihood ratio statistic** compares the largest likelihood under $H_0$ with the largest likelihood overall: $\Lambda = L(\hat\theta_0)/L(\hat\theta)$.
+-   We usually calculate $-2\ln\Lambda = 2[\ell(\hat\theta) - \ell(\hat\theta_0)]$ and reject $H_0$ when it is large.
+-   The two-sided $z$ test and the $t$ test are likelihood ratio tests.
+-   **Wilks' theorem:** for large $n$, $-2\ln\Lambda$ is approximately $\chi^2_m$ under $H_0$, where $m$ is the number of restrictions in $H_0$.
+
+**Next:** Module 29 compares the likelihood ratio test with the Wald and score tests.
+
+# Homework Problems {background-color="#0A7A1F"}
+
+Homework 7 (due `r library(here); source(here('class_dates.R')); format(hw7, '%a %b %d')`) uses this module for:
+
+-   A likelihood ratio test for the rate of adverse events, compared with the most powerful one-sided test from Module 27.
+
+Homework 7 covers Modules 23 to 28, so you can now complete all of it.
+
+Optional practice: Devore Exercises 9.70 (a Normal mean) and 9.73 (the $t$ test as a likelihood ratio test).
+
+## References
+
+::: nonincremental
+-   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 9.5.
+-   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Theorems 10.3.1 and 10.3.3 (the large-sample distribution of the likelihood ratio statistic; optional).
+:::
+
+## Exit ticket
+
+::: {style="text-align: center;"}
+![](../../images/exit_ticket_qr/exit_ticket_14_qr.png){fig-alt="QR code that opens the exit ticket form for class meeting 14" height="640px"}
+
+[https://forms.cloud.microsoft/r/E7U7j1mEkZ](https://forms.cloud.microsoft/r/E7U7j1mEkZ){target="_blank"}
+
+Due 7 days after class
+:::
+
+```{bash}
+#| eval: false
+#| include: false
+decktape reveal --fragments docs/lessons/28_LRT_Wilks/28_LRT_Wilks.html lessons/28_LRT_Wilks/28_LRT_Wilks.pdf
+```
