@@ -411,6 +411,7 @@ Optional practice: Devore Exercises 9.9 (a binomial test), 9.10 (prothrombin) an
 
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 9.1, 9.2 and 9.5.
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ```{bash}

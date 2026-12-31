@@ -462,6 +462,7 @@ Homework 1 (due `r library(here); source(here('class_dates.R')); format(hw1, '%a
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 5.2 (covariance and correlation), Section 5.3 (linear combinations), Section 6.1 (Example 6.2), Section 6.2 (mean and variance of $\bar{X}$).
 -   2026 BSTA 551 Lesson 1 slides (source for part of this module).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

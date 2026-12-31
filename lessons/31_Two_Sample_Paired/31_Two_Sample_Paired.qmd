@@ -421,6 +421,7 @@ Optional practice: Devore Exercises 10.39 and 10.40 (the pooled $t$ distribution
 
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 10.1-10.4.
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ```{bash}

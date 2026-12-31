@@ -86,3 +86,5 @@ These links to [Paul's Online Math Notes](https://tutorial.math.lamar.edu/) come
 - [Exponential and logarithm functions](http://tutorial.math.lamar.edu/Classes/Alg/ExpAndLog.aspx)
 - Calculus I: differentiation formulas, derivatives of exponential and log functions, chain rule ([notes](http://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx), [practice problems](http://tutorial.math.lamar.edu/Problems/CalcI/CalcI.aspx))
 - [Summation notation](http://tutorial.math.lamar.edu/Classes/CalcI/SummationNotation.aspx)
+
+Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.

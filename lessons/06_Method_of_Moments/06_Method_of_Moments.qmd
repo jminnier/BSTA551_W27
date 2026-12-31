@@ -402,6 +402,7 @@ Homework 2 (due `r library(here); source(here('class_dates.R')); format(hw2, '%a
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.2 (Examples 7.13, 7.14, 7.15; Exercise 7.27) and Section 4.4.
 -   Ebola data: "Chains of Transmission and Control of Ebola Virus Disease in Conakry, Guinea, in 2014: an Observational Study." *Lancet Infectious Diseases* 2015: 320-326, as given in Devore Example 7.15.
 -   2026 BSTA 551 Lesson 4 slides (source for this module; recovery times are simulated teaching data).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

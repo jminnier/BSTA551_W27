@@ -44,3 +44,5 @@ For a random sample of size $n$. "Efficient" means that the variance equals the 
 -   Rejecting every biased estimator, or choosing an unbiased one without looking at its variance.
 -   Reporting an estimate that is impossible, such as a negative variance, or a minimum value that is larger than some of the data.
 -   Leaving out how the data were collected. Values below a detection limit and patients who are still being followed should be included in the likelihood, because they are also informative.
+
+Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.

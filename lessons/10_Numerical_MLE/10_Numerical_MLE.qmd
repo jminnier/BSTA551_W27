@@ -452,6 +452,7 @@ Homework 3 (due `r library(here); source(here('class_dates.R')); format(hw3, '%a
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.2 (Example 7.20; Exercises 7.32 and 7.35).
 -   2026 BSTA 551 Lesson 4 slides (source for part of this module; recovery times are simulated teaching data).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

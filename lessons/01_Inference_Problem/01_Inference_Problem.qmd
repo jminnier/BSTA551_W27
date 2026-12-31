@@ -385,6 +385,7 @@ Optional practice: the location-scale problem at the end of Homework 1.
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 1.1 (populations and samples), Section 3.2 (parameters and families), Section 4.6 (location and scale parameters), Section 6.1 (statistics and random samples).
 -   2026 BSTA 551 Lesson 1 slides (source for the blood pressure example).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ```{bash}

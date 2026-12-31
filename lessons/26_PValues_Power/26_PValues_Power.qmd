@@ -433,6 +433,7 @@ Optional practice: Devore Exercises 9.51 (p-values for $z$ tests) and 9.55 (seru
 
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 9.2 and 9.4.
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

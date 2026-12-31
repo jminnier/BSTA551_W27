@@ -427,6 +427,7 @@ Optional practice: Devore Exercises 7.48 and 7.49, and the problem on completene
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 5.4 and 7.3 (Example 7.30).
 -   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Devore does not cover these topics: exponential families (Section 3.4), complete statistics (Section 6.2.4, Theorem 6.2.25) and the Lehmann-Scheffé result (Theorem 7.3.23 and Section 7.5.3).
 -   Ross K. *An Introduction to Probability and Simulation*. [Section 5.6](https://bookdown.org/kevin_davisross/probsim-book/ce.html) (conditional expected value and the law of total expectation).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ```{bash}

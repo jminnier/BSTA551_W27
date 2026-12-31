@@ -414,6 +414,7 @@ Optional practice: Devore Exercises 8.3 and 8.5.
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 8.1 (including Example 8.5 for the Exponential pivot).
 -   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Section 9.2.2, "Pivotal Quantities" (optional).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ```{bash}

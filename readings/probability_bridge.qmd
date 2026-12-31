@@ -169,3 +169,5 @@ With a Beta$(a, b)$ prior on a response rate and $x$ responders out of $n$, the 
 draws <- tibble(theta = rbeta(1e6, 2, 2)) |> mutate(x = rbinom(n(), size = 10, prob = theta))
 draws |> filter(x == 7) |> summarise(post_mean = mean(theta), theory = 9 / 14)
 ```
+
+Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.

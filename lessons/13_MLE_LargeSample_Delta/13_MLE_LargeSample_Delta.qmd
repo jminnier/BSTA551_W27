@@ -371,6 +371,7 @@ Homework 4 (due `r library(here); source(here('class_dates.R')); format(hw4, '%a
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.4 (theorem on the large-sample distribution of the mle; Exercises 7.54, 7.62) and Section 4.2 (Proposition: the delta method).
 -   2026 BSTA 551 Lessons 4 and 11 slides (source for this module).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ```{bash}

@@ -456,6 +456,7 @@ Optional practice: Devore Exercises 8.17 and 8.18.
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 6.3, 6.4, 8.2 and 8.4.
 -   The proofs that $\bar{X}$ and $S^2$ are independent and that $(n-1)S^2/\sigma^2$ is chi-squared are in Devore 6.4 (optional).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

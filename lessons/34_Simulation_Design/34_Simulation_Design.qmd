@@ -353,6 +353,7 @@ Optional practice:
 
 ::: nonincremental
 -   Morris TP, White IR, Crowther MJ. Using simulation studies to evaluate statistical methods. *Statistics in Medicine*. 2019;38(11):2074-2102. PMID 30652356. [doi:10.1002/sim.8086](https://doi.org/10.1002/sim.8086)
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

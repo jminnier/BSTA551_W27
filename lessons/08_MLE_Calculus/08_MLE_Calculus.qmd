@@ -344,6 +344,7 @@ Homework 2 (due `r library(here); source(here('class_dates.R')); format(hw2, '%a
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.2 (definition of the mle; Examples 7.16, 7.17; Exercises 7.17, 7.27, 7.33). Geometric pmf as in Exercise 7.51.
 -   [Calculus toolkit](../../readings/calculus_toolkit.qmd) and [probability bridge](../../readings/probability_bridge.qmd) handouts.
 -   2026 BSTA 551 Lesson 4 slides (source for this module).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

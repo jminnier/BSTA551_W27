@@ -7,7 +7,7 @@ format:
     link-external-newwindow: true
     toc: true
   pdf:
-    geometry: margin=0.5in
+    geometry: "margin=0.47in, footskip=0.22in"
     fontsize: 9pt
     linestretch: 0.95
     include-in-header:
@@ -129,3 +129,4 @@ This table is based on the Winter 2026 schedule, so the weeks may be a little di
 | 8 | writing functions, lists, `[[ ]]` |
 | 9 | `for` loops, `map()`, `map_dbl()`, `list_rbind()` |
 
+Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.

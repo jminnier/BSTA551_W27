@@ -452,6 +452,7 @@ Optional practice: Devore Exercises 10.93 (bootstrap and permutation tests compa
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Sections 9.6 and 10.6.
 -   Chihara LM, Hesterberg TC. *Mathematical Statistics with Resampling and R*. Wiley. Section 3.3 (permutation tests; optional).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

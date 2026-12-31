@@ -480,6 +480,7 @@ Homework 2 (due `r library(here); source(here('class_dates.R')); format(hw2, '%a
 -   BSTA 550 Fall 2026, Lesson 18 (urgent care wait times).
 -   [Calculus toolkit](../../readings/calculus_toolkit.qmd) handout.
 -   2026 BSTA 551 Lesson 4 slides (source for this module).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ```{bash}

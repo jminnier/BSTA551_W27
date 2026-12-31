@@ -400,6 +400,7 @@ Optional practice: Devore Exercises 9.76 (sample size and practical significance
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 9.6.
 -   Casella G, Berger RL. *Statistical Inference*, 2nd ed. Duxbury; 2002. Theorem 9.2.2 (inverting a test; optional).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

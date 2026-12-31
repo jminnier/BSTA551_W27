@@ -353,6 +353,7 @@ Homework 4 (due `r library(here); source(here('class_dates.R')); format(hw4, '%a
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.4 (Cramér-Rao inequality and proof; Example 7.35; Exercise 7.53) and Section 7.1 (MVUE).
 -   Altman DG, Royston P. The cost of dichotomising continuous variables. *BMJ*. 2006;332(7549):1080. PMID 16675816.
 -   2026 BSTA 551 Lessons 3 and 6 slides (source for part of this module).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

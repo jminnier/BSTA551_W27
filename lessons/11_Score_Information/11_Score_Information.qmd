@@ -407,6 +407,7 @@ Homework 4 (due `r library(here); source(here('class_dates.R')); format(hw4, '%a
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 7.4 (definition of Fisher information; Examples 7.31, 7.33 and 7.34; additive principle; geometric model as in Exercise 7.51).
 -   [Calculus toolkit](../../readings/calculus_toolkit.qmd) handout.
 -   2026 BSTA 551 Lesson 3 slides (source for part of this module). The safety study is a made-up example.
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ```{bash}

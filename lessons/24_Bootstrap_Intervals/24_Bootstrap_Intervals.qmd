@@ -490,6 +490,7 @@ Optional practice: Devore Exercises 8.63 and 8.64 (weekly study hours, the mean 
 ::: nonincremental
 -   Devore JL, Berk KN, Carlton MA. *Modern Mathematical Statistics with Applications*, 3rd ed. Springer; 2021. Section 8.5.
 -   Chihara LM, Hesterberg TC. *Mathematical Statistics with Resampling and R*. Wiley. Sections 5.3, 5.8 and 7.5 (optional).
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
 :::
 
 ## Exit ticket

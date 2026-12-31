@@ -121,6 +121,12 @@ Homework 5 (due `r library(here); source(here('class_dates.R')); format(hw5, '%a
 
 
 
+## References
+
+::: nonincremental
+-   Developed with help from Claude (Anthropic, 2026). See the [syllabus](https://jessicaminnier.com/BSTA551_W27/syllabus.html) for details.
+:::
+
 ## Exit ticket
 
 ::: {style="text-align: center;"}
